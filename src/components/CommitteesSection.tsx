@@ -374,7 +374,7 @@ export const CommitteesSection = React.memo(function CommitteesSection({
                       }}
                       className="inline-flex min-h-[42px] items-center gap-2 rounded-full bg-gradient-to-r from-[#D4AF37] to-[#E5C667] px-6 py-2 text-xs font-semibold text-[#1A100A]"
                     >
-                      <span>Apply for Secretariat</span>
+                      <span>Secretariat Status</span>
                       <ArrowUpRight className="h-3.5 w-3.5" />
                     </button>
                   </div>

@@ -339,6 +339,12 @@ export const MiniAiAssistant = React.memo(function MiniAiAssistant() {
       handleOpenSpeechReview();
       return;
     }
+    if (lower.includes('secretariat') || lower.includes('apply')) {
+      appendExchange(trimmed, {
+        text: 'Applications for Aurora Summit 1.0 Secretariat are now CLOSED. Thank you to everyone who applied! Our team will review the submissions and get back to you soon.',
+      });
+      return;
+    }
     if (
       lower.includes('founder') ||
       lower.includes('trisha') ||

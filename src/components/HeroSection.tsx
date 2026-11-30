@@ -120,7 +120,7 @@ export function HeroSection({
               onClick={onSecretariatClick}
               className="group relative inline-flex min-h-[46px] items-center gap-2 overflow-hidden rounded-full border border-[#F3E5AB]/50 bg-gradient-to-r from-[#D4AF37] via-[#E5C667] to-[#C69C2B] px-7 py-3 text-sm font-semibold text-[#1A100A] shadow-[0_14px_36px_-10px_rgba(212,175,55,0.55)] transition-transform duration-200 hover:scale-[1.03] active:scale-[0.98]"
             >
-              <span>Secretariat Application</span>
+              <span>Secretariat Status</span>
               <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </button>
 
