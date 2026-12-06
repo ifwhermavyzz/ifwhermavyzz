@@ -12,7 +12,7 @@ export function RegistrationSection() {
     >
       <div className="mb-10 text-center">
         <p className="text-xs font-medium tracking-[0.18em] text-[#D4AF37]">
-          04. Secretariat Intake
+          05. Secretariat Intake
         </p>
         <h2
           id="secretariat-status-heading"

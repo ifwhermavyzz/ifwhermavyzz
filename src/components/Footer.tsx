@@ -37,21 +37,32 @@ export function Footer({ onNavigate }: FooterProps) {
               aria-label="Footer Navigation"
               className="flex flex-wrap items-center gap-5 text-xs text-[#D6C7B2] sm:text-sm"
             >
-              {(['home', 'about', 'committees', 'experience', 'game', 'contact'] as NavSectionId[]).map(
-                (id) => (
-                  <a
-                    key={id}
-                    href={`#${id}`}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      onNavigate(id);
-                    }}
-                    className="capitalize transition-colors hover:text-[#F3E5AB]"
-                  >
-                    {id === 'contact' ? 'Secretariat' : id}
-                  </a>
-                )
-              )}
+              {(
+                [
+                  'home',
+                  'about',
+                  'committees',
+                  'experience',
+                  'delegate-registration',
+                  'contact',
+                ] as NavSectionId[]
+              ).map((id) => (
+                <a
+                  key={id}
+                  href={`#${id}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate(id);
+                  }}
+                  className="capitalize transition-colors hover:text-[#F3E5AB]"
+                >
+                  {id === 'contact'
+                    ? 'Secretariat'
+                    : id === 'delegate-registration'
+                      ? 'Register'
+                      : id}
+                </a>
+              ))}
             </nav>
 
             <a

@@ -1,5 +1,5 @@
 import { ReactNode, useState } from 'react';
-import { useIsMobileViewport } from '../../hooks/useIsMobileViewport';
+import { useIsTouchDevice } from '../../hooks/useIsMobileViewport';
 
 interface CardSpotlightProps {
   children: ReactNode;
@@ -17,7 +17,7 @@ export function CardSpotlight({
   className = '',
   radius = 360,
 }: CardSpotlightProps) {
-  const isMobile = useIsMobileViewport();
+  const isMobile = useIsTouchDevice();
   const [pos, setPos] = useState({ x: 120, y: 120, active: false });
 
   const updatePosition = (clientX: number, clientY: number, el: HTMLDivElement) => {

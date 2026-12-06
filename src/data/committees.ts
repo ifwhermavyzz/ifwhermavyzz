@@ -3,6 +3,7 @@ export const BRAND_ASSETS = {
   spaceBg: '/assets/aistudio/WhatsApp_Image_2026-11-19_at_3.41.30_PM_33705e9b.jpeg',
   eclipseSpaceBg: '/assets/aistudio/WhatsApp_Image_2026-11-19_at_3.32.30_PM__1__e9cb2aac.jpeg',
   bannerSpaceBg: '/assets/aistudio/WhatsApp_Image_2026-11-19_at_3.32.31_PM_047c32c3.jpeg',
+  paymentQr: '/assets/aistudio/image_02edbc3d.png',
 } as const;
 
 export interface Committee {

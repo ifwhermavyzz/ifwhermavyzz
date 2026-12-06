@@ -1,6 +1,6 @@
 import { ReactNode, useRef, useState } from 'react';
 import { motion, useMotionValue, useSpring, useReducedMotion } from 'motion/react';
-import { useIsMobileViewport } from '../../hooks/useIsMobileViewport';
+import { useIsTouchDevice } from '../../hooks/useIsMobileViewport';
 
 interface WobbleCardProps {
   children: ReactNode;
@@ -22,7 +22,7 @@ export function WobbleCard({
 }: WobbleCardProps) {
   const ref = useRef<HTMLDivElement | null>(null);
   const prefersReducedMotion = useReducedMotion();
-  const isMobile = useIsMobileViewport();
+  const isMobile = useIsTouchDevice();
   const [isActive, setIsActive] = useState(false);
 
   const rawX = useMotionValue(0);

@@ -3,7 +3,14 @@ import { motion, AnimatePresence, useScroll, useSpring } from 'motion/react';
 import { Menu, X } from 'lucide-react';
 import { BRAND_ASSETS } from '../data/committees';
 
-export type NavSectionId = 'home' | 'about' | 'committees' | 'experience' | 'game' | 'contact';
+export type NavSectionId =
+  | 'home'
+  | 'about'
+  | 'committees'
+  | 'experience'
+  | 'game'
+  | 'delegate-registration'
+  | 'contact';
 
 interface NavbarProps {
   activeSection: NavSectionId;
@@ -34,7 +41,7 @@ export function Navbar({ activeSection, onNavigate }: NavbarProps) {
 
   return (
     <header className="pointer-events-none fixed inset-x-0 top-0 z-50 flex flex-col items-center px-4 pt-3.5 sm:px-6 sm:pt-5">
-      <div className="pointer-events-auto aurora-glass-pill flex w-full max-w-5xl items-center justify-between gap-6 rounded-full px-4 py-2 sm:px-6 sm:py-2.5">
+      <div className="pointer-events-auto aurora-glass-pill flex w-full max-w-5xl items-center justify-between gap-3 rounded-full px-4 py-2 sm:px-5 lg:gap-6 lg:px-6 lg:py-2.5">
         {/* Brand Logo & Wordmark */}
         <a
           href="#home"
@@ -55,8 +62,8 @@ export function Navbar({ activeSection, onNavigate }: NavbarProps) {
           </span>
         </a>
 
-        {/* Desktop Links */}
-        <nav aria-label="Primary" className="hidden items-center gap-6 md:flex">
+        {/* Desktop & Tablet Links */}
+        <nav aria-label="Primary" className="hidden items-center gap-3.5 md:flex lg:gap-6">
           {NAV_ITEMS.map((item) => {
             const isActive = activeSection === item.id;
             return (
@@ -67,7 +74,7 @@ export function Navbar({ activeSection, onNavigate }: NavbarProps) {
                   e.preventDefault();
                   handleLinkClick(item.id);
                 }}
-                className={`relative py-1 text-sm font-medium tracking-wide whitespace-nowrap shrink-0 transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D4AF37] ${
+                className={`relative py-1 text-xs font-medium tracking-wide whitespace-nowrap shrink-0 transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D4AF37] lg:text-sm ${
                   isActive ? 'text-[#F3E5AB]' : 'text-[#D6C7B2] hover:text-[#FAF6EE]'
                 }`}
               >
@@ -84,16 +91,27 @@ export function Navbar({ activeSection, onNavigate }: NavbarProps) {
           })}
         </nav>
 
-        {/* Mobile Menu Trigger */}
-        <button
-          type="button"
-          onClick={() => setMobileOpen((prev) => !prev)}
-          aria-expanded={mobileOpen}
-          aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-          className="inline-flex h-10 w-10 items-center justify-center rounded-full text-[#FAF6EE] transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4AF37] md:hidden"
-        >
-          {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-        </button>
+        <div className="flex items-center gap-2.5 shrink-0">
+          {/* Primary Action */}
+          <button
+            type="button"
+            onClick={() => handleLinkClick('delegate-registration')}
+            className="hidden min-h-[38px] items-center justify-center rounded-full bg-gradient-to-r from-[#D4AF37] via-[#E5C667] to-[#C69C2B] px-5 py-1.5 text-xs font-semibold tracking-wide text-[#1A100A] whitespace-nowrap shrink-0 shadow-[0_6px_20px_-6px_rgba(212,175,55,0.65)] transition-transform duration-150 hover:scale-[1.03] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F3E5AB] md:inline-flex"
+          >
+            Register
+          </button>
+
+          {/* Mobile Menu Trigger */}
+          <button
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-expanded={mobileOpen}
+            aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full text-[#FAF6EE] transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4AF37] md:hidden"
+          >
+            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </div>
       </div>
 
       {/* 1px Golden Scroll Progress Bar directly beneath the Floating Navbar */}
@@ -139,6 +157,13 @@ export function Navbar({ activeSection, onNavigate }: NavbarProps) {
                 </a>
               );
             })}
+            <button
+              type="button"
+              onClick={() => handleLinkClick('delegate-registration')}
+              className="mt-1 flex min-h-[44px] w-full items-center justify-center rounded-xl bg-gradient-to-r from-[#D4AF37] via-[#E5C667] to-[#C69C2B] px-4 text-sm font-semibold text-[#1A100A] whitespace-nowrap"
+            >
+              Register as Delegate
+            </button>
           </motion.nav>
         )}
       </AnimatePresence>

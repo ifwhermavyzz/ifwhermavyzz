@@ -339,6 +339,12 @@ export const MiniAiAssistant = React.memo(function MiniAiAssistant() {
       handleOpenSpeechReview();
       return;
     }
+    if (lower.includes('delegate') || lower.includes('register') || lower.includes('registration')) {
+      appendExchange(trimmed, {
+        text: 'Delegate Registration is open! Head to the Delegate Registration section on this page and choose Single Delegation (UNCSW, UNEP, AIPPM, IPC), Double Delegation (CBI), or Triple Delegation (IPL).',
+      });
+      return;
+    }
     if (lower.includes('secretariat') || lower.includes('apply')) {
       appendExchange(trimmed, {
         text: 'Applications for Aurora Summit 1.0 Secretariat are now CLOSED. Thank you to everyone who applied! Our team will review the submissions and get back to you soon.',

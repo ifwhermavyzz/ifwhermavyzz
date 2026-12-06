@@ -10,12 +10,17 @@ import { HeroSection } from './components/HeroSection';
 import { AboutSection } from './components/AboutSection';
 import { CommitteesSection } from './components/CommitteesSection';
 import { ExperienceSection } from './components/ExperienceSection';
+import {
+  DelegateRegistrationSection,
+  RegistrationTarget,
+} from './components/DelegateRegistrationSection';
 import { RegistrationSection } from './components/RegistrationSection';
 import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
 import { MiniAiAssistant } from './components/MiniAiAssistant';
 import { CustomGlowingCursor } from './components/CustomGlowingCursor';
-import { useIsMobileViewport } from './hooks/useIsMobileViewport';
+import { useIsTouchDevice } from './hooks/useIsMobileViewport';
+import type { Committee } from './data/committees';
 
 const AuroraDriftGame = lazy(() =>
   import('./components/AuroraDriftGame').then((m) => ({ default: m.AuroraDriftGame }))
@@ -24,10 +29,11 @@ const AuroraDriftGame = lazy(() =>
 gsap.registerPlugin(ScrollTrigger);
 
 export default function App() {
-  const isMobile = useIsMobileViewport();
+  const isMobile = useIsTouchDevice();
   const [activeSection, setActiveSection] = useState<NavSectionId>('home');
   const [spotlightPos, setSpotlightPos] = useState({ x: 50, y: 35, active: false });
   const [shouldLoadGame, setShouldLoadGame] = useState(false);
+  const [registrationTarget, setRegistrationTarget] = useState<RegistrationTarget | null>(null);
   const lenisRef = useRef<Lenis | null>(null);
   const mainRef = useRef<HTMLElement | null>(null);
   const gameSentinelRef = useRef<HTMLDivElement | null>(null);
@@ -131,6 +137,7 @@ export default function App() {
       'committees',
       'experience',
       'game',
+      'delegate-registration',
       'contact',
     ];
     const observers: IntersectionObserver[] = [];
@@ -162,9 +169,26 @@ export default function App() {
     };
   }, []);
 
-  const handleSecretariatClick = () => {
-    scrollToSection('contact');
-  };
+  const handleRegisterClick = useCallback(() => {
+    scrollToSection('delegate-registration');
+  }, [scrollToSection]);
+
+  const handleRegisterCommittee = useCallback(
+    (committeeId: Committee['id']) => {
+      const nonce = Date.now();
+      if (committeeId === 'CBI') {
+        setRegistrationTarget({ tab: 'double', nonce });
+      } else if (committeeId === 'IPL') {
+        setRegistrationTarget({ tab: 'triple', nonce });
+      } else if (committeeId === 'IPC') {
+        setRegistrationTarget({ tab: 'single', committee: 'IPC - Journalism', nonce });
+      } else {
+        setRegistrationTarget({ tab: 'single', committee: committeeId, nonce });
+      }
+      scrollToSection('delegate-registration');
+    },
+    [scrollToSection]
+  );
 
   return (
     <MotionConfig reducedMotion="user">
@@ -193,14 +217,14 @@ export default function App() {
         {/* Main Content */}
         <main ref={mainRef} className="relative z-10">
           <HeroSection
-            onSecretariatClick={handleSecretariatClick}
+            onRegisterClick={handleRegisterClick}
             onPlayGameClick={() => scrollToSection('game')}
             onExploreAbout={() => scrollToSection('about')}
           />
 
           <AboutSection />
 
-          <CommitteesSection onRegisterCommittee={handleSecretariatClick} />
+          <CommitteesSection onRegisterCommittee={handleRegisterCommittee} />
 
           <ExperienceSection />
 
@@ -227,6 +251,8 @@ export default function App() {
               </section>
             )}
           </div>
+
+          <DelegateRegistrationSection preselectedTarget={registrationTarget} />
 
           <RegistrationSection />
 

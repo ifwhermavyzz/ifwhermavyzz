@@ -1,6 +1,6 @@
 import { createContext, ReactNode, useContext, useRef, useState } from 'react';
 import { motion, useMotionValue, useSpring, useReducedMotion } from 'motion/react';
-import { useIsMobileViewport } from '../../hooks/useIsMobileViewport';
+import { useIsTouchDevice } from '../../hooks/useIsMobileViewport';
 
 const MouseEnterContext = createContext<[boolean, (v: boolean) => void]>([false, () => {}]);
 
@@ -21,7 +21,7 @@ export function CardContainer({
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [isMouseEntered, setIsMouseEntered] = useState(false);
   const prefersReducedMotion = useReducedMotion();
-  const isMobile = useIsMobileViewport();
+  const isMobile = useIsTouchDevice();
 
   const rawRotateX = useMotionValue(0);
   const rawRotateY = useMotionValue(0);
@@ -90,7 +90,7 @@ export function CardBody({
   children: ReactNode;
   className?: string;
 }) {
-  const isMobile = useIsMobileViewport();
+  const isMobile = useIsTouchDevice();
 
   return (
     <div
@@ -114,7 +114,7 @@ export function CardItem({
 }) {
   const [isMouseEntered] = useContext(MouseEnterContext);
   const prefersReducedMotion = useReducedMotion();
-  const isMobile = useIsMobileViewport();
+  const isMobile = useIsTouchDevice();
 
   if (isMobile) {
     return <div className={className}>{children}</div>;

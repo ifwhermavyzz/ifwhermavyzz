@@ -66,7 +66,7 @@ export function ContactSection() {
       >
         <div className="mb-8 text-center">
           <p className="text-xs font-medium tracking-[0.18em] text-[#D4AF37]">
-            05. Direct Inquiries &amp; Leadership
+            06. Direct Inquiries &amp; Leadership
           </p>
           <h2
             id="founder-contact-heading"

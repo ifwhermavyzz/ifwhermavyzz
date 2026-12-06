@@ -19,3 +19,33 @@ export function useIsMobileViewport(): boolean {
 
   return isMobile;
 }
+
+/**
+ * Tracks touch-primary devices (phones, iPads, tablets) including larger
+ * tablet viewports (>= 768px) where mouse-hover 3D tilt or pointer spotlights
+ * feel sticky or unnecessary.
+ */
+export function useIsTouchDevice(): boolean {
+  const [isTouch, setIsTouch] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return (
+      window.innerWidth < 768 ||
+      window.matchMedia('(hover: none), (pointer: coarse)').matches
+    );
+  });
+
+  useEffect(() => {
+    const widthMq = window.matchMedia('(max-width: 767px)');
+    const pointerMq = window.matchMedia('(hover: none), (pointer: coarse)');
+    const sync = () => setIsTouch(widthMq.matches || pointerMq.matches);
+    sync();
+    widthMq.addEventListener('change', sync);
+    pointerMq.addEventListener('change', sync);
+    return () => {
+      widthMq.removeEventListener('change', sync);
+      pointerMq.removeEventListener('change', sync);
+    };
+  }, []);
+
+  return isTouch;
+}

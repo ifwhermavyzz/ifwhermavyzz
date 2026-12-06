@@ -6,10 +6,10 @@ import { CardContainer, CardBody, CardItem } from './aceternity/ThreeDCard';
 import { WobbleCard } from './aceternity/WobbleCard';
 import { HoverBorderGradient } from './aceternity/HoverBorderGradient';
 import { CardSpotlight } from './aceternity/CardSpotlight';
-import { useIsMobileViewport } from '../hooks/useIsMobileViewport';
+import { useIsTouchDevice } from '../hooks/useIsMobileViewport';
 
 interface CommitteesSectionProps {
-  onRegisterCommittee: () => void;
+  onRegisterCommittee: (committeeId: Committee['id']) => void;
 }
 
 function ScrollAnimatedCommitteeCard({
@@ -23,7 +23,7 @@ function ScrollAnimatedCommitteeCard({
 }) {
   const cardRef = useRef<HTMLDivElement | null>(null);
   const prefersReducedMotion = useReducedMotion();
-  const isMobile = useIsMobileViewport();
+  const isMobile = useIsTouchDevice();
   const { scrollYProgress } = useScroll({
     target: cardRef,
     offset: ['start 0.98', 'end 0.2'],
@@ -369,12 +369,13 @@ export const CommitteesSection = React.memo(function CommitteesSection({
                     <button
                       type="button"
                       onClick={() => {
+                        const chosenId = selectedCommittee.id;
                         setSelectedCommittee(null);
-                        onRegisterCommittee();
+                        onRegisterCommittee(chosenId);
                       }}
                       className="inline-flex min-h-[42px] items-center gap-2 rounded-full bg-gradient-to-r from-[#D4AF37] to-[#E5C667] px-6 py-2 text-xs font-semibold text-[#1A100A]"
                     >
-                      <span>Secretariat Status</span>
+                      <span>Register for Chamber</span>
                       <ArrowUpRight className="h-3.5 w-3.5" />
                     </button>
                   </div>
