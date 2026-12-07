@@ -12,6 +12,7 @@ import {
   Users,
 } from 'lucide-react';
 import { BRAND_ASSETS } from '../data/committees';
+import { submitRegistration, type GoogleAppsScriptPayload } from '../lib/api';
 import { HoverBorderGradient } from './aceternity/HoverBorderGradient';
 import { CardSpotlight } from './aceternity/CardSpotlight';
 
@@ -121,36 +122,6 @@ const TAB_OPTIONS: { id: DelegationTab; label: string; subtitle: string }[] = [
   { id: 'triple', label: 'Triple Delegation', subtitle: '3 Delegates · IPL' },
 ];
 
-const GOOGLE_APPS_SCRIPT_URL =
-  'https://script.google.com/macros/s/AKfycbySRBOVNzMf_O4_PHHJlSYCuEBEqRuYrLhebtRvkg81--M5QKWLVhEOBOBzp3cGj_9Q/exec';
-
-interface GoogleAppsScriptPayload {
-  type: string;
-  del1Name: string;
-  del1Mobile: string;
-  del1Email: string;
-  del1Inst: string;
-  del1Grade: string;
-  del1Age: string;
-  del1PrevExp: string;
-  del1Ref: string;
-  del2Name: string;
-  del2Mobile: string;
-  del2Email: string;
-  del2Inst: string;
-  del2Grade: string;
-  del2Age: string;
-  del3Name: string;
-  del3Mobile: string;
-  del3Email: string;
-  del3Inst: string;
-  del3Grade: string;
-  del3Age: string;
-  pref1: string;
-  pref2: string;
-  utr: string;
-}
-
 const INPUT_CLASS =
   'min-h-[44px] w-full rounded-xl border border-[#D4AF37]/28 bg-[#120A06]/85 px-4 py-2.5 text-base sm:text-sm text-[#FAF6EE] placeholder:text-[#A9967B]/75 transition-colors duration-200 focus:border-[#D4AF37] focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/30';
 
@@ -169,6 +140,9 @@ function isValidAge(age: string): boolean {
   const n = Number(age);
   return Number.isFinite(n) && n >= 10 && n <= 40;
 }
+
+const UTR_PATTERN = /^[A-Za-z0-9]+$/;
+const UTR_FORMAT_ERROR = 'UTR / Transaction ID can contain only letters and numbers (no spaces or symbols).';
 
 function validateDelegatePerson(person: DelegatePersonFields, labelPrefix: string): string | null {
   if (!person.name.trim()) return `${labelPrefix}: Please enter full name.`;
@@ -409,6 +383,8 @@ function PaymentSection({
               id={inputId}
               type="text"
               required
+              pattern="[A-Za-z0-9]+"
+              autoComplete="off"
               value={transactionId}
               onChange={(e) => onTransactionIdChange(e.target.value)}
               placeholder="Enter UPI Transaction ID / 12-digit UTR"
@@ -502,6 +478,10 @@ export function DelegateRegistrationSection({
         setErrorMessage('Please enter your UPI Transaction ID / UTR.');
         return;
       }
+      if (!UTR_PATTERN.test(singleForm.transactionId.trim())) {
+        setErrorMessage(UTR_FORMAT_ERROR);
+        return;
+      }
 
       payload = {
         type: `Single Delegation - ${singleForm.committee}`,
@@ -557,6 +537,10 @@ export function DelegateRegistrationSection({
       }
       if (!doubleForm.transactionId.trim()) {
         setErrorMessage('Please enter your UPI Transaction ID / UTR.');
+        return;
+      }
+      if (!UTR_PATTERN.test(doubleForm.transactionId.trim())) {
+        setErrorMessage(UTR_FORMAT_ERROR);
         return;
       }
 
@@ -622,6 +606,10 @@ export function DelegateRegistrationSection({
         setErrorMessage('Please enter your UPI Transaction ID / UTR.');
         return;
       }
+      if (!UTR_PATTERN.test(tripleForm.transactionId.trim())) {
+        setErrorMessage(UTR_FORMAT_ERROR);
+        return;
+      }
 
       payload = {
         type: 'Triple Delegation - IPL',
@@ -660,12 +648,7 @@ export function DelegateRegistrationSection({
 
     setIsSubmitting(true);
     try {
-      await fetch(GOOGLE_APPS_SCRIPT_URL, {
-        method: 'POST',
-        mode: 'no-cors',
-        headers: { 'Content-Type': 'text/plain' },
-        body: JSON.stringify(payload),
-      });
+      await submitRegistration(payload);
 
       if (activeTab === 'single') setSingleForm(INITIAL_SINGLE('UNCSW'));
       if (activeTab === 'double') setDoubleForm(INITIAL_DOUBLE());

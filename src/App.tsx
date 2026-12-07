@@ -4,6 +4,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { MotionConfig } from 'motion/react';
 import { Preloader } from './components/Preloader';
+import { BackgroundSpotlight } from './components/BackgroundSpotlight';
 import { SpaceParallaxBackground } from './components/SpaceParallaxBackground';
 import { Navbar, NavSectionId } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
@@ -31,7 +32,6 @@ gsap.registerPlugin(ScrollTrigger);
 export default function App() {
   const isMobile = useIsTouchDevice();
   const [activeSection, setActiveSection] = useState<NavSectionId>('home');
-  const [spotlightPos, setSpotlightPos] = useState({ x: 50, y: 35, active: false });
   const [shouldLoadGame, setShouldLoadGame] = useState(false);
   const [registrationTarget, setRegistrationTarget] = useState<RegistrationTarget | null>(null);
   const lenisRef = useRef<Lenis | null>(null);
@@ -87,18 +87,6 @@ export default function App() {
       lenisRef.current = null;
     };
   }, []);
-
-  useEffect(() => {
-    if (isMobile) return;
-    const onPointerMove = (e: PointerEvent) => {
-      if (e.pointerType === 'touch') return;
-      const x = (e.clientX / Math.max(1, window.innerWidth)) * 100;
-      const y = (e.clientY / Math.max(1, window.innerHeight)) * 100;
-      setSpotlightPos({ x, y, active: true });
-    };
-    window.addEventListener('pointermove', onPointerMove, { passive: true });
-    return () => window.removeEventListener('pointermove', onPointerMove);
-  }, [isMobile]);
 
   useEffect(() => {
     const el = gameSentinelRef.current;
@@ -200,16 +188,7 @@ export default function App() {
         <SpaceParallaxBackground />
 
         {/* Global Cursor-Following Golden Background Spotlight (Desktop only) */}
-        {!isMobile && (
-          <div
-            aria-hidden="true"
-            className="pointer-events-none fixed inset-0 z-[3] transition-opacity duration-300"
-            style={{
-              opacity: spotlightPos.active ? 1 : 0.45,
-              background: `radial-gradient(560px circle at ${spotlightPos.x}% ${spotlightPos.y}%, rgba(212, 175, 55, 0.14), rgba(243, 229, 171, 0.04) 42%, transparent 72%)`,
-            }}
-          />
-        )}
+        {!isMobile && <BackgroundSpotlight />}
 
         {/* Floating Pill Navbar with 1px Scroll Progress Indicator */}
         <Navbar activeSection={activeSection} onNavigate={scrollToSection} />
