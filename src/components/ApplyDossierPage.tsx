@@ -12,6 +12,7 @@ import {
   Users,
 } from 'lucide-react';
 import { BRAND_ASSETS } from '../data/committees';
+import { getDelegationFeeDisplay } from '../data/fees';
 import { submitRegistration, type GoogleAppsScriptPayload } from '../lib/api';
 import { GOOGLE_APPS_SCRIPT_URL } from '../lib/config';
 
@@ -468,17 +469,20 @@ function DelegateFieldsBlock({ heading, idPrefix, values, onChange }: DelegateFi
 }
 
 interface PaymentSectionProps {
+  tab: DelegationTab;
   inputId: string;
   transactionId: string;
   onTransactionIdChange: (value: string) => void;
 }
 
 function PaymentSection({
+  tab,
   inputId,
   transactionId,
   onTransactionIdChange,
 }: PaymentSectionProps) {
   const [qrLoadError, setQrLoadError] = useState(false);
+  const fee = getDelegationFeeDisplay(tab);
 
   return (
     <div className="space-y-6 border-t border-[#1C1710]/20 pt-7">
@@ -494,6 +498,36 @@ function PaymentSection({
       <div className="flex flex-col items-center gap-6 md:flex-row md:items-start md:gap-8">
         {/* Clipped Photo-Print UPI QR Code */}
         <div className="flex shrink-0 flex-col items-center text-center">
+          <div className="mb-6 flex flex-col items-center">
+            <p className="font-serif text-2xl font-bold tracking-tight text-[#1C1710] sm:text-3xl">
+              Amount to pay:{' '}
+              {fee.struckAmount !== null && (
+                <span className="mr-2 font-sans text-lg font-medium line-through text-[#1C1710]/45 tabular-nums sm:text-xl">
+                  Rs {fee.struckAmount}
+                </span>
+              )}
+              <span
+                className={
+                  fee.isEarlyBird
+                    ? 'inline-block border-b-2 border-[#8E2A1E] px-1 text-[#8E2A1E] tabular-nums'
+                    : 'text-[#1C1710] tabular-nums'
+                }
+              >
+                Rs {fee.currentAmount}
+              </span>
+            </p>
+            {fee.isEarlyBird && (
+              <span className="mt-1 font-typewriter text-[10px] tracking-[0.14em] uppercase text-[#8E2A1E]">
+                Early Bird (Single Delegation)
+              </span>
+            )}
+            {fee.unit && (
+              <span className="mt-0.5 font-typewriter text-[11px] tracking-[0.12em] uppercase text-[#1C1710]/70">
+                {fee.unit}
+              </span>
+            )}
+          </div>
+
           <div className="relative border border-[#1C1710]/25 bg-[#FBF7EC] p-3 shadow-[0_10px_24px_rgba(28,23,16,0.18)]">
             <div className="absolute -top-4 left-3 z-10">
               <PaperClipMark />
@@ -1121,6 +1155,7 @@ export function ApplyDossierPage({
                   >
                     {TAB_OPTIONS.map((tab) => {
                       const isSelected = activeTab === tab.id;
+                      const fee = getDelegationFeeDisplay(tab.id);
                       return (
                         <button
                           key={tab.id}
@@ -1128,7 +1163,7 @@ export function ApplyDossierPage({
                           role="tab"
                           aria-selected={isSelected}
                           onClick={() => handleTabChange(tab.id)}
-                          className={`relative flex min-h-[54px] flex-col items-start justify-center border-x border-t px-2.5 py-2 text-left transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C9A84C] sm:min-w-[160px] sm:px-5 ${
+                          className={`relative flex min-h-[54px] flex-col items-start justify-center border-x border-t px-2.5 py-2 text-left transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C9A84C] sm:min-w-[168px] sm:px-5 ${
                             isSelected
                               ? 'z-10 border-[#1C1710]/30 border-t-2 border-t-[#C9A84C] bg-[#E9DFC7] text-[#1C1710]'
                               : 'border-[#1C1710]/25 bg-[#CFC2A2] text-[#1C1710]/70 hover:bg-[#DDD1B3] hover:text-[#1C1710]'
@@ -1142,6 +1177,27 @@ export function ApplyDossierPage({
                           </span>
                           <span className="font-sans text-[10px] opacity-75 sm:text-[11px]">
                             {tab.subtitle}
+                          </span>
+                          <span className="mt-1.5 flex flex-wrap items-baseline gap-x-1.5 font-typewriter text-[11px] leading-tight sm:text-xs">
+                            {fee.struckAmount !== null && (
+                              <span className="line-through text-[#1C1710]/50 tabular-nums">
+                                Rs {fee.struckAmount}
+                              </span>
+                            )}
+                            <span
+                              className={`font-bold tabular-nums ${
+                                fee.isEarlyBird
+                                  ? 'bg-[#8E2A1E]/12 px-1 py-0.5 text-[#8E2A1E]'
+                                  : 'text-[#1C1710]'
+                              }`}
+                            >
+                              Rs {fee.currentAmount}
+                            </span>
+                            {fee.unit && (
+                              <span className="font-sans text-[10px] font-medium opacity-80">
+                                {fee.unit}
+                              </span>
+                            )}
                           </span>
                         </button>
                       );
@@ -1408,6 +1464,7 @@ export function ApplyDossierPage({
                             </div>
 
                             <PaymentSection
+                              tab="single"
                               inputId={`${baseId}-single-utr`}
                               transactionId={singleForm.transactionId}
                               onTransactionIdChange={(val) =>
@@ -1478,6 +1535,7 @@ export function ApplyDossierPage({
                             </div>
 
                             <PaymentSection
+                              tab="double"
                               inputId={`${baseId}-double-utr`}
                               transactionId={doubleForm.transactionId}
                               onTransactionIdChange={(val) =>
@@ -1562,6 +1620,7 @@ export function ApplyDossierPage({
                             </div>
 
                             <PaymentSection
+                              tab="triple"
                               inputId={`${baseId}-triple-utr`}
                               transactionId={tripleForm.transactionId}
                               onTransactionIdChange={(val) =>
@@ -1609,6 +1668,26 @@ export function ApplyDossierPage({
                               </>
                             )}
                           </button>
+                        </div>
+
+                        {/* Post-Submit Process Steps */}
+                        <div className="border-t border-[#1C1710]/15 pt-4 text-center sm:text-right">
+                          <p className="font-typewriter text-xs tracking-[0.06em] text-[#1C1710]/85 sm:text-[13px]">
+                            <span className="font-semibold text-[#1C1710]">File received</span>
+                            <span className="mx-2 text-[#8E2A1E]" aria-hidden="true">
+                              →
+                            </span>
+                            <span className="font-semibold text-[#1C1710]">Payment verified</span>
+                            <span className="mx-2 text-[#8E2A1E]" aria-hidden="true">
+                              →
+                            </span>
+                            <span className="font-semibold text-[#1C1710]">
+                              Portfolio allotted by email
+                            </span>{' '}
+                            <span className="font-semibold text-[#8E2A1E] underline decoration-[#8E2A1E]/40 underline-offset-2">
+                              check your email
+                            </span>
+                          </p>
                         </div>
                       </motion.form>
                     )}

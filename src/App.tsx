@@ -1,4 +1,5 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
+import { ArrowUpRight } from 'lucide-react';
 import Lenis from 'lenis';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -245,6 +246,39 @@ export default function App() {
               onPlayGameClick={() => scrollToSection('game')}
               onExploreAbout={() => scrollToSection('about')}
             />
+
+            {/* Announcement Strip */}
+            <div
+              role="region"
+              aria-label="Delegate applications announcement"
+              className="relative z-10 mx-auto w-full max-w-4xl px-4 pb-6 sm:px-6 lg:px-8"
+            >
+              <a
+                href="/apply"
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleRegisterClick();
+                }}
+                className="group flex flex-col items-center justify-between gap-3 rounded-2xl border border-[#C9A84C]/30 bg-[#0B0B10]/92 px-5 py-3.5 shadow-[0_12px_32px_rgba(0,0,0,0.6)] transition-colors duration-200 hover:border-[#C9A84C]/65 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C9A84C] sm:flex-row sm:px-6"
+              >
+                <div className="flex flex-wrap items-center justify-center gap-3 text-center sm:justify-start sm:text-left">
+                  <span className="inline-block -rotate-3 border-2 border-[#8E2A1E] bg-[#8E2A1E]/15 px-2.5 py-0.5 font-typewriter text-[10px] font-bold tracking-[0.2em] uppercase text-[#D85648] shadow-[inset_0_0_0_1px_rgba(142,42,30,0.28)]">
+                    OPEN
+                  </span>
+                  <span className="font-sans text-sm font-medium text-[#F3EFE6] sm:text-base">
+                    Delegate applications are now open.
+                  </span>
+                </div>
+
+                <span className="inline-flex shrink-0 items-center gap-1.5 font-typewriter text-xs font-semibold tracking-[0.12em] uppercase text-[#C9A84C] transition-colors group-hover:text-[#E6D399]">
+                  <span>Open your file</span>
+                  <ArrowUpRight
+                    className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    aria-hidden="true"
+                  />
+                </span>
+              </a>
+            </div>
 
             <AboutSection />
 
