@@ -1,5 +1,6 @@
 import { motion } from 'motion/react';
 import { Phone } from 'lucide-react';
+import { MaskedLine } from './motion/EditorialPrimitives';
 
 function WhatsAppIcon({ className = 'h-4 w-4' }: { className?: string }) {
   return (
@@ -19,16 +20,28 @@ function WhatsAppIcon({ className = 'h-4 w-4' }: { className?: string }) {
   );
 }
 
-interface SecretariatHead {
+interface LeadershipEntry {
+  index: string;
   role: string;
   name: string;
   title: string;
   phoneDisplay: string;
   waNumber: string;
+  featured?: boolean;
 }
 
-const SECRETARIAT_HEADS: SecretariatHead[] = [
+const LEADERSHIP_CONTACTS: LeadershipEntry[] = [
   {
+    index: '01',
+    role: 'Founder',
+    name: 'Trisha Goyal',
+    title: 'Founder & Director',
+    phoneDisplay: '+91 9625048317',
+    waNumber: '919625048317',
+    featured: true,
+  },
+  {
+    index: '02',
     role: 'Director General',
     name: 'Navya',
     title: 'Director General',
@@ -36,6 +49,7 @@ const SECRETARIAT_HEADS: SecretariatHead[] = [
     waNumber: '918130780648',
   },
   {
+    index: '03',
     role: 'President',
     name: 'Ishana',
     title: 'President',
@@ -43,6 +57,7 @@ const SECRETARIAT_HEADS: SecretariatHead[] = [
     waNumber: '918287139193',
   },
   {
+    index: '04',
     role: 'Head of Tech',
     name: 'Mayank',
     title: 'Digital Infrastructure & Systems',
@@ -64,85 +79,73 @@ export function ContactSection() {
         viewport={{ once: true, amount: 0.15 }}
         transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
       >
-        <div className="mb-10 text-center">
-          <p className="text-[11px] font-medium tracking-[0.22em] uppercase text-[#C9A84C]">
-            06 · Direct Inquiries &amp; Leadership
-          </p>
-          <h2
-            id="founder-contact-heading"
-            className="mt-3 font-serif text-3xl leading-tight font-medium tracking-tight text-[#F3EFE6] sm:text-4xl lg:text-5xl [text-wrap:balance]"
-          >
-            Secretariat Heads &amp; Contact
-          </h2>
-        </div>
-
-        {/* Founder Primary Full-Width Strip */}
-        <div className="obsidian-surface relative overflow-hidden rounded-2xl border border-[#C9A84C]/30 px-6 py-7 transition-colors duration-300 hover:border-[#C9A84C]/55 sm:px-10 sm:py-8">
-          <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
-            <div className="space-y-1">
-              <p className="text-[11px] font-medium tracking-[0.2em] uppercase text-[#C9A84C]">
-                Founder
-              </p>
-              <h3 className="font-serif text-2xl font-medium tracking-tight text-[#F3EFE6] sm:text-3xl">
-                Trisha Goyal
-              </h3>
-              <p className="text-sm text-[#9A958C]">Founder &amp; Director</p>
-            </div>
-
-            <div className="flex flex-col items-start gap-2 sm:items-end">
-              <span className="text-[10px] font-medium tracking-[0.2em] uppercase text-[#9A958C]">
-                WhatsApp Direct
-              </span>
-
-              <a
-                href="https://wa.me/919625048317"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="WhatsApp Trisha Goyal at +91 9625048317"
-                className="group inline-flex min-h-[44px] items-center gap-3 rounded-full border border-[#C9A84C]/35 bg-[#060608] px-4 py-2 text-sm font-medium text-[#F3EFE6] whitespace-nowrap shrink-0 transition-all duration-200 hover:border-[#C9A84C] hover:text-[#E6D399] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C9A84C]"
+        <div className="mb-12 flex flex-col justify-between gap-4 border-b border-white/[0.09] pb-8 md:flex-row md:items-end">
+          <div>
+            <p className="font-mono text-[11px] font-medium tracking-[0.22em] uppercase text-[#C9A84C]">
+              06 // DIRECT INQUIRIES &amp; LEADERSHIP
+            </p>
+            <MaskedLine delay={0.05}>
+              <h2
+                id="founder-contact-heading"
+                className="mt-3 font-serif text-4xl leading-[1.08] font-medium tracking-tight text-[#F3EFE6] sm:text-5xl [text-wrap:balance]"
               >
-                <Phone className="h-3.5 w-3.5 text-[#C9A84C]" aria-hidden="true" />
-                <span className="tabular-nums tracking-wide">+91 9625048317</span>
-                <span className="flex h-7 w-7 items-center justify-center rounded-full border border-[#C9A84C]/35 bg-[#C9A84C]/12 text-[#E6D399] transition-colors duration-200 group-hover:bg-[#C9A84C] group-hover:text-[#060608]">
-                  <WhatsAppIcon className="h-3.5 w-3.5" />
-                </span>
-              </a>
-            </div>
+                Secretariat Heads &amp; Contact
+              </h2>
+            </MaskedLine>
           </div>
+          <p className="max-w-sm text-sm leading-relaxed text-[#9A958C]">
+            Connect directly with the Aurora Summit 1.0 Secretariat via WhatsApp for delegation
+            allotments and conference support.
+          </p>
         </div>
 
-        {/* Secretariat Heads 3-Column Grid */}
-        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
-          {SECRETARIAT_HEADS.map((head) => (
+        {/* Clean 1px-Hairline Editorial Rows */}
+        <div>
+          {LEADERSHIP_CONTACTS.map((person) => (
             <div
-              key={head.role}
-              className="obsidian-surface flex flex-col justify-between gap-5 rounded-2xl border border-white/[0.08] px-5 py-6 transition-colors duration-200 hover:border-white/[0.16]"
+              key={person.waNumber}
+              className="flex flex-col justify-between gap-5 border-t border-white/[0.1] py-6 last:border-b sm:flex-row sm:items-center sm:py-7"
             >
-              <div>
-                <p className="text-[10px] font-medium tracking-[0.2em] uppercase text-[#C9A84C]">
-                  {head.role}
-                </p>
-                <h3 className="mt-1.5 font-serif text-xl font-medium text-[#F3EFE6]">
-                  {head.name}
-                </h3>
-                <p className="mt-1 text-xs leading-relaxed text-[#9A958C]">{head.title}</p>
+              <div className="flex items-baseline gap-4 sm:gap-6">
+                <span className="font-mono text-xs tracking-[0.18em] text-[#C9A84C]">
+                  {person.index}
+                </span>
+                <div>
+                  <p className="font-mono text-[10px] font-medium tracking-[0.2em] uppercase text-[#C9A84C]">
+                    {person.role}
+                  </p>
+                  <h3
+                    className={`mt-1 font-serif font-medium tracking-tight text-[#F3EFE6] ${
+                      person.featured ? 'text-3xl sm:text-4xl' : 'text-2xl sm:text-3xl'
+                    }`}
+                  >
+                    {person.name}
+                  </h3>
+                  <p className="mt-0.5 text-xs text-[#9A958C] sm:text-sm">{person.title}</p>
+                </div>
               </div>
 
-              <a
-                href={`https://wa.me/${head.waNumber}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`WhatsApp ${head.name} (${head.role}) at ${head.phoneDisplay}`}
-                className="group inline-flex min-h-[44px] w-full items-center justify-between gap-2.5 rounded-full border border-white/[0.12] bg-[#060608] px-4 py-2 text-xs font-medium text-[#F3EFE6] whitespace-nowrap transition-colors duration-200 hover:border-[#C9A84C]/60 hover:text-[#E6D399] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C9A84C]"
-              >
-                <span className="inline-flex items-center gap-2">
+              <div className="flex items-center sm:justify-end">
+                <a
+                  href={`https://wa.me/${person.waNumber}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`WhatsApp ${person.name} (${person.role}) at ${person.phoneDisplay}`}
+                  className={`group inline-flex min-h-[44px] items-center gap-3 rounded-full border px-4 py-2 text-xs font-medium whitespace-nowrap shrink-0 transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C9A84C] sm:text-sm ${
+                    person.featured
+                      ? 'border-[#C9A84C]/45 bg-[#0B0B10] text-[#F3EFE6] hover:border-[#C9A84C] hover:text-[#E6D399]'
+                      : 'border-white/[0.12] bg-[#0B0B10]/80 text-[#F3EFE6] hover:border-[#C9A84C]/60 hover:text-[#E6D399]'
+                  }`}
+                >
                   <Phone className="h-3.5 w-3.5 text-[#C9A84C]" aria-hidden="true" />
-                  <span className="tabular-nums tracking-wide">{head.phoneDisplay}</span>
-                </span>
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#C9A84C]/35 bg-[#C9A84C]/12 text-[#E6D399] transition-colors duration-200 group-hover:bg-[#C9A84C] group-hover:text-[#060608]">
-                  <WhatsAppIcon className="h-3.5 w-3.5" />
-                </span>
-              </a>
+                  <span className="font-mono text-xs tracking-wide tabular-nums sm:text-sm">
+                    {person.phoneDisplay}
+                  </span>
+                  <span className="flex h-7 w-7 items-center justify-center rounded-full border border-[#C9A84C]/35 bg-[#C9A84C]/12 text-[#E6D399] transition-colors duration-200 group-hover:bg-[#C9A84C] group-hover:text-[#060608]">
+                    <WhatsAppIcon className="h-3.5 w-3.5" />
+                  </span>
+                </a>
+              </div>
             </div>
           ))}
         </div>

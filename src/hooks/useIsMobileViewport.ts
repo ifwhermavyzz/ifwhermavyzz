@@ -49,3 +49,23 @@ export function useIsTouchDevice(): boolean {
 
   return isTouch;
 }
+
+/**
+ * Tracks desktop >= 1024px (Tailwind lg breakpoint) so orbital layouts
+ * only mount one set of shared-element layoutId cards at a time.
+ */
+export function useIsDesktopViewport(): boolean {
+  const [isDesktop, setIsDesktop] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 1024 : true
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const sync = () => setIsDesktop(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
+
+  return isDesktop;
+}

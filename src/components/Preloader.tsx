@@ -93,7 +93,7 @@ export function Preloader() {
             <div className="mt-7 font-serif text-sm tracking-[0.28em] text-[#F3EFE6]">
               AURORA SUMMIT 1.0
             </div>
-            <div className="mt-2 font-sans text-[11px] font-medium tracking-[0.24em] text-[#C9A84C] tabular-nums">
+            <div className="mt-2 font-mono text-[11px] font-medium tracking-[0.24em] text-[#C9A84C] tabular-nums">
               {progress}%
             </div>
             <div className="mt-3 h-px w-44 overflow-hidden bg-white/[0.1]">

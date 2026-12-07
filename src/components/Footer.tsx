@@ -9,7 +9,7 @@ interface FooterProps {
 
 export function Footer({ onNavigate }: FooterProps) {
   return (
-    <footer className="relative z-10 mt-10 border-t border-white/[0.08] bg-[#060608]/95">
+    <footer className="relative z-10 mt-10 border-t border-white/[0.09] bg-[#060608]/95">
       <Marquee3D text="AURORA SUMMIT 1.0 • A CONSTELLATION OF VOICES" />
 
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
@@ -25,7 +25,7 @@ export function Footer({ onNavigate }: FooterProps) {
               <div className="font-serif text-lg font-medium text-[#F3EFE6]">
                 The Aurora Summit
               </div>
-              <p className="text-xs text-[#9A958C]">
+              <p className="font-mono text-[11px] text-[#9A958C]">
                 &copy; 2026 Aurora Summit 1.0. All rights reserved.
               </p>
             </div>
@@ -69,7 +69,7 @@ export function Footer({ onNavigate }: FooterProps) {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Follow The Aurora Summit on Instagram"
-              className="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-white/[0.12] bg-[#0B0B0F] px-4 py-1.5 text-xs font-medium text-[#F3EFE6] whitespace-nowrap shrink-0 transition-colors hover:border-[#C9A84C]/60 hover:text-[#E6D399]"
+              className="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-white/[0.12] bg-[#0B0B10] px-4 py-1.5 text-xs font-medium text-[#F3EFE6] whitespace-nowrap shrink-0 transition-colors hover:border-[#C9A84C]/60 hover:text-[#E6D399]"
             >
               <Instagram className="h-3.5 w-3.5 text-[#C9A84C]" />
               <span>Instagram</span>

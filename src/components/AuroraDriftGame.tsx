@@ -808,9 +808,9 @@ export const AuroraDriftGame = React.memo(function AuroraDriftGame() {
       id="game"
       className="relative z-10 mx-auto w-full max-w-6xl px-4 py-20 sm:px-6 lg:px-8 lg:py-32"
     >
-      <div className="mb-10 flex flex-col justify-between gap-4 border-b border-white/[0.08] pb-7 md:flex-row md:items-end">
+      <div className="mb-10 flex flex-col justify-between gap-4 border-b border-white/[0.09] pb-7 md:flex-row md:items-end">
         <div className="max-w-2xl">
-          <p className="text-[11px] font-medium tracking-[0.22em] uppercase text-[#C9A84C]">
+          <p className="font-mono text-[11px] font-medium tracking-[0.22em] uppercase text-[#C9A84C]">
             Interactive Arcade
           </p>
           <h2 className="mt-3 font-serif text-3xl font-medium tracking-tight text-[#F3EFE6] sm:text-4xl lg:text-5xl [text-wrap:balance]">
@@ -822,7 +822,7 @@ export const AuroraDriftGame = React.memo(function AuroraDriftGame() {
         </p>
       </div>
 
-      <div className="rounded-2xl border border-white/[0.1] bg-[#09090D] p-3 sm:p-4">
+      <div className="rounded-2xl border border-white/[0.1] bg-[#08080C] p-3 sm:p-4">
         {/* Playable Frame */}
         <div
           className="relative h-[430px] w-full overflow-hidden rounded-xl border border-white/[0.08] bg-[#060608] sm:h-[490px]"
@@ -841,11 +841,11 @@ export const AuroraDriftGame = React.memo(function AuroraDriftGame() {
 
           {/* Top-Left Live Odometer & Zone */}
           <div className="pointer-events-none absolute top-4 left-4 z-10">
-            <div className="flex items-baseline gap-1.5 font-sans text-2xl font-semibold text-[#F3EFE6] tabular-nums sm:text-3xl">
+            <div className="flex items-baseline gap-1.5 font-mono text-2xl font-semibold text-[#F3EFE6] tabular-nums sm:text-3xl">
               <span>{altitudeKm.toLocaleString()}</span>
               <span className="text-xs font-medium tracking-wider text-[#9A958C]">KM</span>
             </div>
-            <div className="text-[11px] font-medium tracking-[0.2em] text-[#C9A84C] tabular-nums">
+            <div className="font-mono text-[11px] font-medium tracking-[0.2em] text-[#C9A84C] tabular-nums">
               {getZoneName(altitudeKm)}
               {multiplier > 1 ? ` · x${multiplier}` : ''}
             </div>

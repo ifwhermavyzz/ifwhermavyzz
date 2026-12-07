@@ -913,13 +913,13 @@ export function DelegateRegistrationSection({
       >
         {/* Editorial Section Heading */}
         <div className="mb-12 text-center">
-          <p className="text-[11px] font-medium tracking-[0.26em] uppercase text-[#C9A84C]">
-            05 / Delegate Intake
+          <p className="font-mono text-[11px] font-medium tracking-[0.24em] uppercase text-[#C9A84C]">
+            04 // DELEGATE INTAKE
           </p>
           <MaskedLine delay={0.05}>
             <h2
               id="delegate-registration-heading"
-              className="mt-3 font-serif text-4xl leading-[1.08] font-normal tracking-tight text-[#F3EFE6] sm:text-5xl [text-wrap:balance]"
+              className="mt-3 font-serif text-4xl leading-[1.08] font-medium tracking-tight text-[#F3EFE6] sm:text-5xl [text-wrap:balance]"
             >
               Delegate Registration
             </h2>
@@ -967,15 +967,15 @@ export function DelegateRegistrationSection({
               </svg>
 
               <div className="relative z-10 flex flex-col items-center">
-                <p className="text-[10px] font-medium tracking-[0.28em] uppercase text-[#C9A84C]">
-                  Official Delegate Dossier · Aurora Summit 1.0
+                <p className="font-mono text-[10px] font-medium tracking-[0.26em] uppercase text-[#C9A84C]">
+                  Official Delegate Application · Aurora Summit 1.0
                 </p>
 
-                <h3 className="mt-4 font-serif text-3xl font-normal tracking-tight text-[#F3EFE6] sm:text-4xl">
+                <h3 className="mt-4 font-serif text-3xl font-medium tracking-tight text-[#F3EFE6] sm:text-4xl">
                   Diplomatic Intake Portfolio
                 </h3>
 
-                <p className="mt-3 text-xs tracking-[0.14em] uppercase text-[#9A958C]">
+                <p className="mt-3 font-mono text-[11px] tracking-[0.14em] uppercase text-[#9A958C]">
                   Single Delegation · Double Delegation (CBI) · Triple Delegation (IPL)
                 </p>
 

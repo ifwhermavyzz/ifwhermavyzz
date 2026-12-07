@@ -3,6 +3,7 @@ import { ArrowDown, ArrowUpRight, Gamepad2 } from 'lucide-react';
 import { motion, useScroll, useTransform, useReducedMotion } from 'motion/react';
 import { BRAND_ASSETS } from '../data/committees';
 import { MaskedLine } from './motion/EditorialPrimitives';
+import { useIsTouchDevice } from '../hooks/useIsMobileViewport';
 
 interface HeroSectionProps {
   onRegisterClick: () => void;
@@ -17,15 +18,18 @@ export function HeroSection({
 }: HeroSectionProps) {
   const heroRef = useRef<HTMLElement | null>(null);
   const prefersReducedMotion = useReducedMotion();
+  const isTouch = useIsTouchDevice();
 
   const { scrollYProgress } = useScroll({
     target: heroRef,
     offset: ['start start', 'end start'],
   });
 
-  const crestY = useTransform(scrollYProgress, [0, 1], [0, -56]);
-  const textY = useTransform(scrollYProgress, [0, 1], [0, -28]);
+  const crestY = useTransform(scrollYProgress, [0, 1], [0, -100]);
+  const textY = useTransform(scrollYProgress, [0, 1], [0, -40]);
   const heroOpacity = useTransform(scrollYProgress, [0, 0.85], [1, 0.12]);
+
+  const disableScrub = Boolean(prefersReducedMotion || isTouch);
 
   return (
     <section
@@ -34,15 +38,15 @@ export function HeroSection({
       className="relative flex min-h-[100dvh] w-full flex-col items-center justify-center overflow-hidden px-4 pt-24 pb-16 sm:px-6 lg:px-8"
     >
       <motion.div
-        style={prefersReducedMotion ? undefined : { opacity: heroOpacity }}
+        style={disableScrub ? undefined : { opacity: heroOpacity }}
         className="mx-auto flex w-full max-w-5xl flex-col items-center text-center"
       >
-        {/* Crest centered inside a pure 1px rotating geometric celestial astrolabe ring */}
+        {/* Crest centered inside rotating 1px geometric astrolabe rings with scroll scrub */}
         <motion.div
-          style={prefersReducedMotion ? undefined : { y: crestY }}
-          initial={{ opacity: 0, scale: 0.9 }}
+          style={disableScrub ? undefined : { y: crestY }}
+          initial={{ opacity: 0, scale: 0.92 }}
           animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.75, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 0.75, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
           className="relative mb-8 flex h-36 w-36 items-center justify-center sm:h-44 sm:w-44"
         >
           <motion.svg
@@ -94,15 +98,15 @@ export function HeroSection({
         </motion.div>
 
         <motion.div
-          style={prefersReducedMotion ? undefined : { y: textY }}
+          style={disableScrub ? undefined : { y: textY }}
           className="flex flex-col items-center"
         >
-          {/* Tracked Uppercase Micro Metadata */}
+          {/* Mono Micro Metadata */}
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.25 }}
-            className="mb-5 flex flex-wrap items-center justify-center gap-2.5 text-[11px] font-medium tracking-[0.22em] uppercase text-[#C9A84C] sm:text-xs"
+            transition={{ duration: 0.5, delay: 0.24 }}
+            className="mb-5 flex flex-wrap items-center justify-center gap-2.5 font-mono text-[11px] font-medium tracking-[0.22em] uppercase text-[#C9A84C]"
           >
             <span>Aurora Summit 1.0</span>
             <span className="text-[#9A958C]" aria-hidden="true">
@@ -116,7 +120,7 @@ export function HeroSection({
           </motion.div>
 
           {/* Masked Editorial Display Headline */}
-          <h1 className="max-w-4xl font-serif text-[clamp(2.4rem,6vw,5.25rem)] leading-[1.03] font-medium tracking-[-0.025em] text-[#F3EFE6] [text-wrap:balance]">
+          <h1 className="max-w-4xl font-serif text-[clamp(2.45rem,6.2vw,5.4rem)] leading-[1.02] font-medium tracking-[-0.025em] text-[#F3EFE6] [text-wrap:balance]">
             <MaskedLine delay={0.3}>The Aurora Summit —</MaskedLine>
             <MaskedLine delay={0.44} className="mt-1">
               <span className="hero-gold-shimmer inline-block italic font-normal">
@@ -145,7 +149,7 @@ export function HeroSection({
             <button
               type="button"
               onClick={onRegisterClick}
-              className="group inline-flex min-h-[46px] items-center gap-2 rounded-full bg-[#C9A84C] px-7 py-3 text-sm font-semibold text-[#060608] whitespace-nowrap shrink-0 transition-colors duration-200 hover:bg-[#E6D399] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E6D399]"
+              className="group inline-flex min-h-[46px] items-center gap-2 rounded-full bg-gradient-to-r from-[#C9A84C] via-[#E6D399] to-[#B59238] px-7 py-3 text-sm font-semibold text-[#060608] whitespace-nowrap shrink-0 transition-transform duration-200 hover:scale-[1.02] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E6D399]"
             >
               <span>Delegate Registration</span>
               <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -154,7 +158,7 @@ export function HeroSection({
             <button
               type="button"
               onClick={onPlayGameClick}
-              className="inline-flex min-h-[46px] items-center gap-2 rounded-full border border-white/[0.14] bg-[#0B0B0F]/80 px-6 py-3 text-sm font-medium text-[#F3EFE6] whitespace-nowrap shrink-0 transition-colors duration-200 hover:border-[#C9A84C]/60 hover:text-[#E6D399] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C9A84C]"
+              className="inline-flex min-h-[46px] items-center gap-2 rounded-full border border-white/[0.14] bg-[#0B0B10]/80 px-6 py-3 text-sm font-medium text-[#F3EFE6] whitespace-nowrap shrink-0 transition-colors duration-200 hover:border-[#C9A84C]/60 hover:text-[#E6D399] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C9A84C]"
             >
               <Gamepad2 className="h-4 w-4 text-[#C9A84C]" />
               <span>Play Aurora Ascent</span>
@@ -168,7 +172,7 @@ export function HeroSection({
             animate={{ opacity: 1 }}
             transition={{ duration: 0.6, delay: 1.15 }}
             aria-label="Scroll to About section"
-            className="mt-14 inline-flex min-h-[44px] items-center gap-2 px-4 py-2 text-[11px] font-medium tracking-[0.22em] uppercase text-[#9A958C] transition-colors hover:text-[#E6D399]"
+            className="mt-14 inline-flex min-h-[44px] items-center gap-2 px-4 py-2 font-mono text-[11px] font-medium tracking-[0.22em] uppercase text-[#9A958C] transition-colors hover:text-[#E6D399]"
           >
             <span>Scroll to Explore</span>
             <ArrowDown className="h-3.5 w-3.5 text-[#C9A84C]" />
