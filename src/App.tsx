@@ -112,7 +112,7 @@ export default function App() {
     const el = document.getElementById(id);
     if (!el) return;
     if (lenisRef.current) {
-      lenisRef.current.scrollTo(el, { offset: -20 });
+      lenisRef.current.scrollTo(el, { offset: -96 });
     } else {
       el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
@@ -194,7 +194,7 @@ export default function App() {
         <Navbar activeSection={activeSection} onNavigate={scrollToSection} />
 
         {/* Main Content */}
-        <main ref={mainRef} className="relative z-10">
+        <main ref={mainRef} className="relative z-10 pt-24">
           <HeroSection
             onRegisterClick={handleRegisterClick}
             onPlayGameClick={() => scrollToSection('game')}

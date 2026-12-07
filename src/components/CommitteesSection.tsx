@@ -148,10 +148,10 @@ function OrbitalCommitteeCard({
       style={{ touchAction: 'pan-y' }}
       transition={{ type: 'spring', stiffness: 320, damping: 32 }}
     >
-      {/* Frameless Floating Poster */}
+      {/* Frameless Transparent Floating Poster */}
       <motion.div
         layoutId={`chamber-poster-${committee.id}`}
-        className="relative aspect-[4/5] w-full overflow-hidden rounded-xl border border-white/[0.1] bg-[#0B0B10] transition-colors duration-300 group-hover:border-[#C9A84C]/45"
+        className="relative aspect-[4/5] w-full overflow-hidden rounded-xl border-0 bg-transparent shadow-none"
       >
         <img
           src={committee.posterUrl}
@@ -163,28 +163,22 @@ function OrbitalCommitteeCard({
 
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#060608]/75 via-transparent to-[#060608]/20"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#060608]/65 via-transparent to-[#060608]/55"
         />
 
-        {/* Tiny Floating Frosted-Glass Corner Badge */}
-        <div className="pointer-events-none absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
-          <div className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-white/[0.12] bg-[#0B0B10]/78 px-3 py-1 backdrop-blur-md">
-            <span className="font-mono text-[10px] tracking-[0.16em] text-[#C9A84C] tabular-nums">
-              {indexNum}
-            </span>
-            <span className="text-[10px] text-[#9A958C]" aria-hidden="true">
-              ·
-            </span>
-            <span className="truncate text-[10px] font-medium tracking-wider uppercase text-[#F3EFE6]">
-              {committee.tier}
-            </span>
-            <span className="text-[10px] text-[#9A958C]" aria-hidden="true">
-              ·
-            </span>
-            <span className="shrink-0 font-mono text-[10px] text-[#E6D399] tabular-nums">
-              {committee.delegatesCount} Seats
-            </span>
-          </div>
+        {/* Box-Free Plain Floating Index & Seat Label */}
+        <div className="pointer-events-none absolute top-3 right-3 left-3 flex items-center gap-1.5 font-mono text-[10px] font-medium tracking-[0.16em] uppercase text-[#F3EFE6] drop-shadow-[0_1px_10px_rgba(6,6,8,0.95)]">
+          <span className="text-[#C9A84C] tabular-nums">{indexNum}</span>
+          <span className="text-[#9A958C]" aria-hidden="true">
+            ·
+          </span>
+          <span className="truncate">{committee.tier}</span>
+          <span className="text-[#9A958C]" aria-hidden="true">
+            ·
+          </span>
+          <span className="shrink-0 text-[#E6D399] tabular-nums">
+            {committee.delegatesCount} Seats
+          </span>
         </div>
       </motion.div>
 
@@ -380,7 +374,7 @@ export const CommitteesSection = React.memo(function CommitteesSection({
               }
             }}
             aria-label="Classified Committee Surprise — Hover or tap to inspect"
-            className="obsidian-surface relative flex min-h-[240px] cursor-pointer flex-col items-center justify-center overflow-hidden rounded-2xl border border-white/[0.09] p-8 text-center transition-colors duration-300 hover:border-[#C9A84C]/35 sm:min-h-[280px] sm:p-12"
+            className="relative flex min-h-[240px] cursor-pointer flex-col items-center justify-center overflow-hidden border-0 bg-transparent p-8 text-center shadow-none sm:min-h-[280px] sm:p-12"
           >
             <img
               src={BRAND_ASSETS.eclipseSpaceBg}
@@ -390,18 +384,24 @@ export const CommitteesSection = React.memo(function CommitteesSection({
               className={`pointer-events-none absolute inset-0 h-full w-full object-cover transition-all duration-500 ${
                 surpriseRevealed ? 'scale-105 opacity-35 blur-0' : 'opacity-20 blur-sm'
               }`}
+              style={{
+                maskImage:
+                  'radial-gradient(ellipse 75% 70% at 50% 50%, black 30%, transparent 100%)',
+                WebkitMaskImage:
+                  'radial-gradient(ellipse 75% 70% at 50% 50%, black 30%, transparent 100%)',
+              }}
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#060608]/82 via-[#060608]/68 to-[#060608]/94"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#060608]/80 via-[#060608]/45 to-[#060608]/90"
             />
 
             <div className="relative z-10 flex flex-col items-center">
               <div
                 className={`flex h-13 w-13 items-center justify-center rounded-full border transition-all duration-300 ${
                   surpriseRevealed
-                    ? 'border-[#C9A84C] bg-[#C9A84C]/15'
-                    : 'border-white/[0.14] bg-[#0B0B10]/85'
+                    ? 'border-[#C9A84C]/65 bg-transparent'
+                    : 'border-white/[0.14] bg-transparent'
                 }`}
               >
                 {surpriseRevealed ? (
