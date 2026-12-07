@@ -1,8 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { Play, RotateCcw, Rocket, Trophy, Volume2, VolumeX, Pause } from 'lucide-react';
-import { HoverBorderGradient } from './aceternity/HoverBorderGradient';
-import { CardSpotlight } from './aceternity/CardSpotlight';
 
 type GameState =
   | 'TITLE_MENU'
@@ -808,250 +806,230 @@ export const AuroraDriftGame = React.memo(function AuroraDriftGame() {
   return (
     <section
       id="game"
-      className="relative z-10 mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24"
+      className="relative z-10 mx-auto w-full max-w-6xl px-4 py-20 sm:px-6 lg:px-8 lg:py-32"
     >
-      <div className="mb-8 flex flex-col justify-between gap-4 md:flex-row md:items-end">
+      <div className="mb-10 flex flex-col justify-between gap-4 border-b border-white/[0.08] pb-7 md:flex-row md:items-end">
         <div className="max-w-2xl">
-          <p className="text-xs font-medium tracking-[0.18em] text-[#D4AF37]">
+          <p className="text-[11px] font-medium tracking-[0.22em] uppercase text-[#C9A84C]">
             Interactive Arcade
           </p>
-          <h2 className="mt-2 font-serif text-3xl font-semibold tracking-tight text-[#FAF6EE] sm:text-4xl">
+          <h2 className="mt-3 font-serif text-3xl font-medium tracking-tight text-[#F3EFE6] sm:text-4xl lg:text-5xl [text-wrap:balance]">
             Aurora Ascent: Journey to Orbit
           </h2>
         </div>
-        <p className="max-w-md text-sm text-[#D6C7B2]">
+        <p className="max-w-md text-sm text-[#9A958C]">
           Pilot the golden envoy through cosmic boosts and red-tape barriers to reach the summit.
         </p>
       </div>
 
-      <HoverBorderGradient roundedClassName="rounded-3xl">
-        <CardSpotlight className="rounded-3xl p-4 sm:p-6">
-          {/* Playable Frame */}
-          <div
-            className="relative h-[430px] w-full overflow-hidden rounded-2xl border-2 border-[#D4AF37]/35 bg-[#100905] sm:h-[490px]"
-            style={{ touchAction: 'none' }}
-          >
-            <canvas
-              ref={canvasRef}
-              onPointerDown={(e) => {
-                if (stateRef.current === 'PLAYING') updatePointerTarget(e.clientX, e.clientY);
-              }}
-              onPointerMove={(e) => {
-                if (stateRef.current === 'PLAYING') updatePointerTarget(e.clientX, e.clientY);
-              }}
-              className="block h-full w-full cursor-crosshair"
-            />
+      <div className="rounded-2xl border border-white/[0.1] bg-[#09090D] p-3 sm:p-4">
+        {/* Playable Frame */}
+        <div
+          className="relative h-[430px] w-full overflow-hidden rounded-xl border border-white/[0.08] bg-[#060608] sm:h-[490px]"
+          style={{ touchAction: 'none' }}
+        >
+          <canvas
+            ref={canvasRef}
+            onPointerDown={(e) => {
+              if (stateRef.current === 'PLAYING') updatePointerTarget(e.clientX, e.clientY);
+            }}
+            onPointerMove={(e) => {
+              if (stateRef.current === 'PLAYING') updatePointerTarget(e.clientX, e.clientY);
+            }}
+            className="block h-full w-full cursor-crosshair"
+          />
 
-            {/* Top-Left Live Odometer & Zone (like book.sequel.co) */}
-            <div className="pointer-events-none absolute top-4 left-4 z-10">
-              <div className="flex items-baseline gap-1.5 font-sans text-2xl font-bold text-[#FAF6EE] tabular-nums sm:text-3xl">
-                <span>{altitudeKm.toLocaleString()}</span>
-                <span className="text-xs font-medium tracking-wider text-[#C5B49A]">KM</span>
-              </div>
-              <div className="text-[11px] font-medium tracking-[0.2em] text-[#D4AF37]">
-                {getZoneName(altitudeKm)}
-                {multiplier > 1 ? ` · x${multiplier}` : ''}
-              </div>
+          {/* Top-Left Live Odometer & Zone */}
+          <div className="pointer-events-none absolute top-4 left-4 z-10">
+            <div className="flex items-baseline gap-1.5 font-sans text-2xl font-semibold text-[#F3EFE6] tabular-nums sm:text-3xl">
+              <span>{altitudeKm.toLocaleString()}</span>
+              <span className="text-xs font-medium tracking-wider text-[#9A958C]">KM</span>
+            </div>
+            <div className="text-[11px] font-medium tracking-[0.2em] text-[#C9A84C] tabular-nums">
+              {getZoneName(altitudeKm)}
+              {multiplier > 1 ? ` · x${multiplier}` : ''}
+            </div>
+          </div>
+
+          {/* Top-Right Controls */}
+          <div className="absolute top-4 right-5 z-20 flex items-center gap-2">
+            <div className="obsidian-hud hidden items-center gap-1.5 rounded-full px-3 py-1 text-xs text-[#F3EFE6] tabular-nums sm:flex">
+              <Trophy className="h-3.5 w-3.5 text-[#C9A84C]" />
+              <span>Best: {bestKm.toLocaleString()} KM</span>
             </div>
 
-            {/* Top-Right Controls */}
-            <div className="absolute top-4 right-5 z-20 flex items-center gap-2">
-              <div className="hidden items-center gap-1.5 rounded-full border border-[#D4AF37]/25 bg-[#1A100A]/80 px-3 py-1 text-xs text-[#D6C7B2] tabular-nums sm:flex">
-                <Trophy className="h-3.5 w-3.5 text-[#D4AF37]" />
-                <span>Best: {bestKm.toLocaleString()} KM</span>
-              </div>
-
-              {gameState === 'PLAYING' && (
-                <motion.button
-                  type="button"
-                  whileHover={{ scale: 1.08 }}
-                  whileTap={{ scale: 0.92 }}
-                  onClick={() => setGameState('PAUSED')}
-                  aria-label="Pause game"
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#D4AF37]/35 bg-[#1A100A]/85 text-[#FAF6EE] transition-all duration-200 hover:border-[#D4AF37] hover:shadow-[0_0_18px_rgba(212,175,55,0.45)]"
-                >
-                  <Pause className="h-4 w-4" />
-                </motion.button>
-              )}
-
+            {gameState === 'PLAYING' && (
               <motion.button
                 type="button"
-                whileHover={{ scale: 1.08 }}
-                whileTap={{ scale: 0.92 }}
-                onClick={() => setMuted((m) => !m)}
-                aria-label={muted ? 'Unmute audio' : 'Mute audio'}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#D4AF37]/35 bg-[#1A100A]/85 text-[#F3E5AB] transition-all duration-200 hover:border-[#D4AF37] hover:shadow-[0_0_18px_rgba(212,175,55,0.45)]"
+                whileHover={{ scale: 1.06 }}
+                whileTap={{ scale: 0.94 }}
+                onClick={() => setGameState('PAUSED')}
+                aria-label="Pause game"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/[0.14] bg-[#0B0B0F]/85 text-[#F3EFE6] transition-colors hover:border-[#C9A84C]/60"
               >
-                {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+                <Pause className="h-4 w-4" />
               </motion.button>
-            </div>
+            )}
 
-            {/* Center Mid-Flight Callout Flash */}
-            {flashLabel && gameState === 'PLAYING' && (
-              <div className="pointer-events-none absolute inset-x-0 top-1/3 z-10 text-center">
-                <span className="font-serif text-xl font-semibold text-[#F3E5AB] drop-shadow sm:text-2xl">
-                  {flashLabel}
+            <motion.button
+              type="button"
+              whileHover={{ scale: 1.06 }}
+              whileTap={{ scale: 0.94 }}
+              onClick={() => setMuted((m) => !m)}
+              aria-label={muted ? 'Unmute audio' : 'Mute audio'}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/[0.14] bg-[#0B0B0F]/85 text-[#E6D399] transition-colors hover:border-[#C9A84C]/60"
+            >
+              {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+            </motion.button>
+          </div>
+
+          {/* Center Mid-Flight Callout Flash */}
+          {flashLabel && gameState === 'PLAYING' && (
+            <div className="pointer-events-none absolute inset-x-0 top-1/3 z-10 text-center">
+              <span className="font-serif text-xl font-medium text-[#E6D399] drop-shadow sm:text-2xl">
+                {flashLabel}
+              </span>
+            </div>
+          )}
+
+          {/* Bottom Runway Fuel Bar */}
+          <div className="pointer-events-none absolute right-6 bottom-3.5 left-4 z-10 flex items-center justify-between gap-4">
+            <div className="flex-1 max-w-xs">
+              <div className="mb-1 flex items-center justify-between text-[10px] font-medium tracking-[0.18em] text-[#9A958C]">
+                <span>{runwayPct < 25 && gameState === 'PLAYING' ? 'LOW RUNWAY' : 'RUNWAY'}</span>
+                <span className="tabular-nums">
+                  ✦ {orbsCollected} · {boostsCollected} BOOSTS
                 </span>
               </div>
-            )}
-
-            {/* Bottom Runway Fuel Bar (like book.sequel.co) */}
-            <div className="pointer-events-none absolute right-6 bottom-3.5 left-4 z-10 flex items-center justify-between gap-4">
-              <div className="flex-1 max-w-xs">
-                <div className="mb-1 flex items-center justify-between text-[10px] font-semibold tracking-[0.18em] text-[#C5B49A]">
-                  <span>{runwayPct < 25 && gameState === 'PLAYING' ? 'LOW RUNWAY' : 'RUNWAY'}</span>
-                  <span className="tabular-nums">
-                    ✦ {orbsCollected} · 🚀 {boostsCollected}
-                  </span>
-                </div>
-                <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/15">
-                  <div
-                    className={`h-full rounded-full transition-[width] duration-100 ${
-                      runwayPct < 25 ? 'bg-rose-500' : 'bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB]'
-                    }`}
-                    style={{ width: `${runwayPct}%` }}
-                  />
-                </div>
+              <div className="h-1 w-full overflow-hidden rounded-full bg-white/[0.12]">
+                <div
+                  className={`h-full rounded-full transition-[width] duration-100 ${
+                    runwayPct < 25 ? 'bg-rose-500' : 'bg-[#C9A84C]'
+                  }`}
+                  style={{ width: `${runwayPct}%` }}
+                />
               </div>
             </div>
-
-            {/* Title Screen */}
-            {gameState === 'TITLE_MENU' && (
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-[#1A100A]/75 p-6 text-center backdrop-blur-sm"
-              >
-                <div className="flex h-14 w-14 items-center justify-center rounded-full border border-[#D4AF37]/45 bg-[#1A100A]">
-                  <Rocket className="h-6 w-6 text-[#F3E5AB]" />
-                </div>
-                <h3 className="mt-4 font-serif text-2xl font-semibold text-[#FAF6EE] sm:text-3xl">
-                  Launch Into Aurora Orbit
-                </h3>
-                <p className="mt-2 max-w-md text-xs leading-relaxed text-[#D6C7B2] sm:text-sm">
-                  Collect golden stars &amp; boosts to sustain your Runway fuel. Dodge red
-                  asteroids and Red Tape gates. Reach 100,000 KM to bank your score or risk x2!
-                </p>
-                <motion.button
-                  type="button"
-                  whileHover={{ y: -2, scale: 1.03 }}
-                  whileTap={{ scale: 0.96 }}
-                  onClick={resetAndStart}
-                  className="group relative mt-6 inline-flex min-h-[46px] items-center gap-2 overflow-hidden rounded-full border border-[#F3E5AB]/55 bg-gradient-to-r from-[#D4AF37] via-[#E5C667] to-[#C69C2B] px-7 py-2.5 text-sm font-semibold text-[#1A100A] shadow-[0_12px_32px_-8px_rgba(212,175,55,0.55)] transition-shadow duration-200 hover:shadow-[0_0_32px_rgba(212,175,55,0.72)]"
-                >
-                  <span
-                    aria-hidden="true"
-                    className="shimmer-sweep-bar pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/50 to-transparent"
-                  />
-                  <Play className="relative z-10 h-4 w-4 fill-current transition-transform duration-200 group-hover:scale-110" />
-                  <span className="relative z-10">Tap to Launch</span>
-                </motion.button>
-              </motion.div>
-            )}
-
-            {/* Checkpoint Modal ("Bank it" vs "Keep going") */}
-            {gameState === 'CHECKPOINT' && (
-              <div className="absolute inset-0 z-30 flex items-center justify-center bg-[#1A100A]/85 p-5 backdrop-blur-md">
-                <div className="w-full max-w-sm space-y-3 text-center">
-                  <p className="text-xs font-medium tracking-[0.2em] text-[#D4AF37]">
-                    AURORA ORBIT · 100,000 KM
-                  </p>
-                  <h3 className="font-serif text-3xl font-semibold text-[#FAF6EE]">
-                    Orbital Milestone
-                  </h3>
-                  <motion.button
-                    type="button"
-                    whileHover={{ y: -2, scale: 1.015 }}
-                    whileTap={{ scale: 0.97 }}
-                    onClick={handleBankScore}
-                    className="w-full rounded-2xl border border-[#D4AF37]/35 bg-[#24160E] p-4 text-left transition-all duration-200 hover:border-[#D4AF37] hover:shadow-[0_0_24px_rgba(212,175,55,0.3)]"
-                  >
-                    <div className="text-sm font-semibold text-[#FAF6EE]">Bank it</div>
-                    <div className="text-xs text-[#C5B49A]">
-                      End here safely with x1.5 altitude bonus
-                    </div>
-                  </motion.button>
-                  <motion.button
-                    type="button"
-                    whileHover={{ y: -2, scale: 1.015 }}
-                    whileTap={{ scale: 0.97 }}
-                    onClick={handleKeepGoing}
-                    className="w-full rounded-2xl border border-[#F3E5AB]/50 bg-gradient-to-r from-[#D4AF37] to-[#E5C667] p-4 text-left text-[#1A100A] shadow-[0_8px_24px_-6px_rgba(212,175,55,0.45)] transition-shadow duration-200 hover:shadow-[0_0_28px_rgba(243,229,171,0.6)]"
-                  >
-                    <div className="text-sm font-semibold">Keep going</div>
-                    <div className="text-xs opacity-85">
-                      Deep Space x2 climb &amp; +25% Runway boost
-                    </div>
-                  </motion.button>
-                </div>
-              </div>
-            )}
-
-            {/* Paused */}
-            {gameState === 'PAUSED' && (
-              <div className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-[#1A100A]/80 p-6 text-center backdrop-blur-sm">
-                <h3 className="font-serif text-2xl font-semibold text-[#FAF6EE]">Flight Paused</h3>
-                <div className="mt-5 flex items-center gap-3">
-                  <motion.button
-                    type="button"
-                    whileHover={{ y: -2, scale: 1.03 }}
-                    whileTap={{ scale: 0.96 }}
-                    onClick={() => setGameState('PLAYING')}
-                    className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#F3E5AB]/50 bg-gradient-to-r from-[#D4AF37] to-[#E5C667] px-6 py-2 text-sm font-semibold text-[#1A100A] shadow-[0_8px_22px_-6px_rgba(212,175,55,0.5)] transition-shadow duration-200 hover:shadow-[0_0_24px_rgba(212,175,55,0.65)]"
-                  >
-                    <Play className="h-4 w-4 fill-current" />
-                    <span>Resume</span>
-                  </motion.button>
-                  <motion.button
-                    type="button"
-                    whileHover={{ y: -2, scale: 1.03 }}
-                    whileTap={{ scale: 0.96 }}
-                    onClick={resetAndStart}
-                    className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#D4AF37]/40 bg-[#1A100A]/75 px-5 py-2 text-sm font-medium text-[#FAF6EE] transition-all duration-200 hover:border-[#D4AF37] hover:shadow-[0_0_20px_rgba(212,175,55,0.35)]"
-                  >
-                    <RotateCcw className="h-4 w-4" />
-                    <span>Restart</span>
-                  </motion.button>
-                </div>
-              </div>
-            )}
-
-            {/* Game Over Summary */}
-            {gameState === 'GAME_OVER' && (
-              <motion.div
-                initial={{ opacity: 0, scale: 0.96 }}
-                animate={{ opacity: 1, scale: 1 }}
-                className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-[#1A100A]/85 p-6 text-center backdrop-blur-md"
-              >
-                <p className="text-xs font-medium tracking-[0.18em] text-[#D4AF37]">
-                  {getZoneName(altitudeKm)}
-                </p>
-                <h3 className="mt-2 font-serif text-3xl font-semibold text-[#FAF6EE] tabular-nums">
-                  Reached {altitudeKm.toLocaleString()} km
-                </h3>
-                <p className="mt-1.5 text-xs text-[#D6C7B2] tabular-nums sm:text-sm">
-                  ✦ {orbsCollected} Stars · 🚀 {boostsCollected} Boosts · Best:{' '}
-                  {bestKm.toLocaleString()} km
-                </p>
-                <motion.button
-                  type="button"
-                  whileHover={{ y: -2, scale: 1.03 }}
-                  whileTap={{ scale: 0.96 }}
-                  onClick={resetAndStart}
-                  className="group relative mt-6 inline-flex min-h-[46px] items-center gap-2 overflow-hidden rounded-full border border-[#F3E5AB]/55 bg-gradient-to-r from-[#D4AF37] via-[#E5C667] to-[#C69C2B] px-7 py-2.5 text-sm font-semibold text-[#1A100A] shadow-[0_12px_32px_-8px_rgba(212,175,55,0.55)] transition-shadow duration-200 hover:shadow-[0_0_32px_rgba(212,175,55,0.72)]"
-                >
-                  <span
-                    aria-hidden="true"
-                    className="shimmer-sweep-bar pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/50 to-transparent"
-                  />
-                  <RotateCcw className="relative z-10 h-4 w-4 transition-transform duration-200 group-hover:-rotate-45" />
-                  <span className="relative z-10">Next Launch</span>
-                </motion.button>
-              </motion.div>
-            )}
           </div>
-        </CardSpotlight>
-      </HoverBorderGradient>
+
+          {/* Title Screen */}
+          {gameState === 'TITLE_MENU' && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-[#060608]/80 p-6 text-center backdrop-blur-md"
+            >
+              <div className="flex h-14 w-14 items-center justify-center rounded-full border border-[#C9A84C]/40 bg-[#0B0B0F]">
+                <Rocket className="h-6 w-6 text-[#E6D399]" />
+              </div>
+              <h3 className="mt-4 font-serif text-2xl font-medium text-[#F3EFE6] sm:text-3xl">
+                Launch Into Aurora Orbit
+              </h3>
+              <p className="mt-2 max-w-md text-xs leading-relaxed text-[#9A958C] sm:text-sm">
+                Collect golden stars &amp; boosts to sustain your Runway fuel. Dodge red asteroids
+                and Red Tape gates. Reach 100,000 KM to bank your score or risk x2!
+              </p>
+              <motion.button
+                type="button"
+                whileHover={{ y: -1, scale: 1.02 }}
+                whileTap={{ scale: 0.97 }}
+                onClick={resetAndStart}
+                className="group relative mt-6 inline-flex min-h-[46px] items-center gap-2 overflow-hidden rounded-full bg-[#C9A84C] px-7 py-2.5 text-sm font-semibold text-[#060608] transition-colors hover:bg-[#E6D399]"
+              >
+                <Play className="relative z-10 h-4 w-4 fill-current" />
+                <span className="relative z-10">Tap to Launch</span>
+              </motion.button>
+            </motion.div>
+          )}
+
+          {/* Checkpoint Modal ("Bank it" vs "Keep going") */}
+          {gameState === 'CHECKPOINT' && (
+            <div className="absolute inset-0 z-30 flex items-center justify-center bg-[#060608]/85 p-5 backdrop-blur-md">
+              <div className="obsidian-surface w-full max-w-sm space-y-3 rounded-2xl p-6 text-center">
+                <p className="text-[11px] font-medium tracking-[0.2em] uppercase text-[#C9A84C] tabular-nums">
+                  Aurora Orbit · 100,000 KM
+                </p>
+                <h3 className="font-serif text-3xl font-medium text-[#F3EFE6]">
+                  Orbital Milestone
+                </h3>
+                <button
+                  type="button"
+                  onClick={handleBankScore}
+                  className="w-full rounded-xl border border-white/[0.12] bg-[#060608] p-4 text-left transition-colors hover:border-[#C9A84C]/60"
+                >
+                  <div className="text-sm font-semibold text-[#F3EFE6]">Bank it</div>
+                  <div className="text-xs text-[#9A958C]">
+                    End here safely with x1.5 altitude bonus
+                  </div>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleKeepGoing}
+                  className="w-full rounded-xl bg-[#C9A84C] p-4 text-left text-[#060608] transition-colors hover:bg-[#E6D399]"
+                >
+                  <div className="text-sm font-semibold">Keep going</div>
+                  <div className="text-xs opacity-85">
+                    Deep Space x2 climb &amp; +25% Runway boost
+                  </div>
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Paused */}
+          {gameState === 'PAUSED' && (
+            <div className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-[#060608]/82 p-6 text-center backdrop-blur-md">
+              <h3 className="font-serif text-2xl font-medium text-[#F3EFE6]">Flight Paused</h3>
+              <div className="mt-5 flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setGameState('PLAYING')}
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#C9A84C] px-6 py-2 text-sm font-semibold text-[#060608] transition-colors hover:bg-[#E6D399]"
+                >
+                  <Play className="h-4 w-4 fill-current" />
+                  <span>Resume</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={resetAndStart}
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/[0.14] bg-[#0B0B0F] px-5 py-2 text-sm font-medium text-[#F3EFE6] transition-colors hover:border-[#C9A84C]/60"
+                >
+                  <RotateCcw className="h-4 w-4" />
+                  <span>Restart</span>
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Game Over Summary */}
+          {gameState === 'GAME_OVER' && (
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96 }}
+              animate={{ opacity: 1, scale: 1 }}
+              className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-[#060608]/88 p-6 text-center backdrop-blur-md"
+            >
+              <p className="text-[11px] font-medium tracking-[0.2em] uppercase text-[#C9A84C]">
+                {getZoneName(altitudeKm)}
+              </p>
+              <h3 className="mt-2 font-serif text-3xl font-medium text-[#F3EFE6] tabular-nums">
+                Reached {altitudeKm.toLocaleString()} km
+              </h3>
+              <p className="mt-1.5 text-xs text-[#9A958C] tabular-nums sm:text-sm">
+                ✦ {orbsCollected} Stars · {boostsCollected} Boosts · Best:{' '}
+                {bestKm.toLocaleString()} km
+              </p>
+              <button
+                type="button"
+                onClick={resetAndStart}
+                className="group relative mt-6 inline-flex min-h-[46px] items-center gap-2 rounded-full bg-[#C9A84C] px-7 py-2.5 text-sm font-semibold text-[#060608] transition-colors hover:bg-[#E6D399]"
+              >
+                <RotateCcw className="h-4 w-4 transition-transform duration-200 group-hover:-rotate-45" />
+                <span>Next Launch</span>
+              </button>
+            </motion.div>
+          )}
+        </div>
+      </div>
     </section>
   );
 });

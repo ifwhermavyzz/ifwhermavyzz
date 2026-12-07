@@ -180,7 +180,7 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="relative min-h-screen bg-[#1A100A] text-[#FAF6EE]">
+      <div className="relative min-h-screen bg-[#060608] text-[#F3EFE6]">
         {/* Preloader Curtain */}
         <Preloader />
 
@@ -213,9 +213,9 @@ export default function App() {
                 fallback={
                   <section
                     id="game"
-                    className="relative z-10 mx-auto flex min-h-[540px] w-full max-w-6xl items-center justify-center px-4 py-16 text-xs tracking-[0.2em] text-[#D4AF37]/80 sm:px-6 lg:px-8 lg:py-24"
+                    className="relative z-10 mx-auto flex min-h-[540px] w-full max-w-6xl items-center justify-center px-4 py-16 text-[11px] tracking-[0.22em] uppercase text-[#C9A84C]/80 sm:px-6 lg:px-8 lg:py-24"
                   >
-                    LOADING AURORA ASCENT...
+                    Loading Aurora Ascent
                   </section>
                 }
               >
@@ -224,9 +224,9 @@ export default function App() {
             ) : (
               <section
                 id="game"
-                className="relative z-10 mx-auto flex min-h-[540px] w-full max-w-6xl items-center justify-center px-4 py-16 text-xs tracking-[0.2em] text-[#D4AF37]/60 sm:px-6 lg:px-8 lg:py-24"
+                className="relative z-10 mx-auto flex min-h-[540px] w-full max-w-6xl items-center justify-center px-4 py-16 text-[11px] tracking-[0.22em] uppercase text-[#9A958C] sm:px-6 lg:px-8 lg:py-24"
               >
-                AURORA ASCENT · SCROLL TO LAUNCH
+                Aurora Ascent · Scroll to Launch
               </section>
             )}
           </div>

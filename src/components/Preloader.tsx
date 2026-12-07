@@ -3,8 +3,8 @@ import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { BRAND_ASSETS } from '../data/committees';
 
 /**
- * jjettas.com-inspired minimal cinematic preloader (0% -> 100%)
- * featuring the Aurora Summit 1.0 crest before wiping into the Hero.
+ * Minimal obsidian shutter preloader (0% -> 100%)
+ * featuring the Aurora Summit 1.0 crest inside a 1px orbital gold ring.
  */
 export function Preloader() {
   const prefersReducedMotion = useReducedMotion();
@@ -19,18 +19,17 @@ export function Preloader() {
 
     let raf = 0;
     const start = performance.now();
-    const duration = 1100;
+    const duration = 1050;
 
     const tick = (now: number) => {
       const t = Math.min(1, (now - start) / duration);
-      // Ease-out cubic progression
       const eased = 1 - Math.pow(1 - t, 3);
       setProgress(Math.round(eased * 100));
 
       if (t < 1) {
         raf = requestAnimationFrame(tick);
       } else {
-        window.setTimeout(() => setDone(true), 220);
+        window.setTimeout(() => setDone(true), 200);
       }
     };
 
@@ -44,38 +43,62 @@ export function Preloader() {
         <motion.div
           key="aurora-preloader"
           initial={{ y: 0, opacity: 1 }}
-          exit={{ y: '-100%', opacity: 0.9 }}
-          transition={{ duration: 0.7, ease: [0.76, 0, 0.24, 1] }}
-          className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#120A06]"
+          exit={{ y: '-100%', opacity: 0.96 }}
+          transition={{ duration: 0.72, ease: [0.76, 0, 0.24, 1] }}
+          className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#060608]"
         >
           <motion.div
-            initial={{ scale: 0.85, opacity: 0 }}
+            initial={{ scale: 0.92, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
             className="relative flex flex-col items-center"
           >
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -inset-6 rounded-full opacity-55 blur-2xl"
-              style={{
-                background:
-                  'radial-gradient(circle, rgba(212, 175, 55, 0.45), rgba(26, 16, 10, 0) 70%)',
-              }}
-            />
-            <img
-              src={BRAND_ASSETS.logo}
-              alt="Aurora Summit Crest"
-              className="relative h-24 w-24 rounded-full border border-[#D4AF37]/50 object-cover sm:h-28 sm:w-28"
-            />
-            <div className="mt-6 font-serif text-sm tracking-[0.26em] text-[#F3E5AB]">
+            {/* 1px Champagne Gold Orbital Ring */}
+            <div className="relative flex h-28 w-28 items-center justify-center sm:h-32 sm:w-32">
+              <motion.svg
+                aria-hidden="true"
+                viewBox="0 0 128 128"
+                animate={{ rotate: 360 }}
+                transition={{ duration: 14, repeat: Infinity, ease: 'linear' }}
+                className="pointer-events-none absolute inset-0 h-full w-full"
+              >
+                <circle
+                  cx="64"
+                  cy="64"
+                  r="62"
+                  fill="none"
+                  stroke="rgba(201, 168, 76, 0.22)"
+                  strokeWidth="1"
+                />
+                <circle
+                  cx="64"
+                  cy="64"
+                  r="62"
+                  fill="none"
+                  stroke="#C9A84C"
+                  strokeWidth="1"
+                  strokeDasharray="64 326"
+                  strokeLinecap="round"
+                />
+              </motion.svg>
+
+              <img
+                src={BRAND_ASSETS.logo}
+                alt="Aurora Summit Crest"
+                referrerPolicy="no-referrer"
+                className="relative h-20 w-20 rounded-full border border-[#C9A84C]/50 object-cover sm:h-24 sm:w-24"
+              />
+            </div>
+
+            <div className="mt-7 font-serif text-sm tracking-[0.28em] text-[#F3EFE6]">
               AURORA SUMMIT 1.0
             </div>
-            <div className="mt-2.5 font-sans text-xs font-semibold tracking-[0.22em] text-[#D4AF37] tabular-nums">
+            <div className="mt-2 font-sans text-[11px] font-medium tracking-[0.24em] text-[#C9A84C] tabular-nums">
               {progress}%
             </div>
-            <div className="mt-3 h-px w-40 overflow-hidden bg-[#D4AF37]/20">
+            <div className="mt-3 h-px w-44 overflow-hidden bg-white/[0.1]">
               <div
-                className="h-full bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] transition-[width] duration-75"
+                className="h-full bg-[#C9A84C] transition-[width] duration-75"
                 style={{ width: `${progress}%` }}
               />
             </div>

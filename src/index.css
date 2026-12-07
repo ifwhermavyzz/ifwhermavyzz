@@ -1,27 +1,40 @@
 @import "tailwindcss";
 
 @theme {
-  --font-serif: "Playfair Display", Georgia, Cambria, "Times New Roman", Times, serif;
+  --font-serif: "Cormorant Garamond", Georgia, Cambria, "Times New Roman", Times, serif;
   --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --color-espresso: #1A100A;
-  --color-espresso-deep: #110A06;
-  --color-espresso-card: #24160E;
-  --color-gold: #D4AF37;
-  --color-gold-light: #F3E5AB;
-  --color-ivory: #FAF6EE;
+  --color-void: #060608;
+  --color-surface: #0B0B0F;
+  --color-gold: #C9A84C;
+  --color-gold-bright: #E6D399;
+  --color-alabaster: #F3EFE6;
+  --color-stone-muted: #9A958C;
 }
 
 @layer base {
+  :root {
+    --bg-void: #060608;
+    --bg-surface: #0B0B0F;
+    --bg-hud: rgba(11, 11, 15, 0.68);
+    --text-primary: #F3EFE6;
+    --text-secondary: #9A958C;
+    --gold: #C9A84C;
+    --gold-bright: #E6D399;
+    --hairline: rgba(255, 255, 255, 0.08);
+    --hairline-gold: rgba(201, 168, 76, 0.30);
+  }
+
   html {
-    background-color: #1A100A;
-    color: #FAF6EE;
+    background-color: #060608;
+    color: #F3EFE6;
     font-family: var(--font-sans);
     overflow-x: clip;
   }
 
   body {
     overflow-x: clip;
-    background-color: #1A100A;
+    background-color: #060608;
+    color: #F3EFE6;
   }
 }
 
@@ -51,47 +64,35 @@ html.lenis body {
   overflow: hidden;
 }
 
-/* Heavy Editorial Luxury Espresso Glassmorphism */
-.aurora-glass {
-  background: linear-gradient(
-    145deg,
-    rgba(42, 26, 16, 0.74) 0%,
-    rgba(26, 16, 10, 0.86) 60%,
-    rgba(17, 10, 6, 0.92) 100%
-  );
-  backdrop-filter: blur(22px);
-  -webkit-backdrop-filter: blur(22px);
-  border: 1px solid rgba(212, 175, 55, 0.28);
-  box-shadow:
-    inset 0 1px 0 0 rgba(243, 229, 171, 0.18),
-    0 24px 60px -14px rgba(0, 0, 0, 0.82);
-}
-
-.aurora-glass-pill {
-  background: linear-gradient(
-    135deg,
-    rgba(36, 22, 14, 0.82) 0%,
-    rgba(20, 12, 7, 0.9) 100%
-  );
+/* Architectural Obsidian Spatial HUD & Surface Primitives */
+.obsidian-hud {
+  background: rgba(11, 11, 15, 0.68);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(212, 175, 55, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.09);
   box-shadow:
-    inset 0 1px 0 0 rgba(243, 229, 171, 0.16),
-    0 16px 40px -12px rgba(0, 0, 0, 0.82);
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.06),
+    0 20px 50px -18px rgba(0, 0, 0, 0.9);
 }
 
-/* Mobile Glassmorphism GPU Optimization (< 768px only) */
+.obsidian-surface {
+  background: rgba(11, 11, 15, 0.82);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Mobile GPU Optimization (< 768px only) */
 @media (max-width: 767px) {
-  .aurora-glass,
-  .aurora-glass-pill {
-    background: rgba(26, 16, 10, 0.92);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
+  .obsidian-hud,
+  .obsidian-surface {
+    background: rgba(11, 11, 15, 0.94);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
   }
 }
 
-/* Marquee 3D Continuous Right-to-Left Infinite Scroll */
+/* Continuous Editorial Marquee */
 @keyframes marquee-scroll {
   0% {
     transform: translate3d(0%, 0, 0);
@@ -104,14 +105,14 @@ html.lenis body {
 .animate-marquee-3d {
   display: flex;
   width: max-content;
-  animation: marquee-scroll 22s linear infinite;
+  animation: marquee-scroll 30s linear infinite;
   will-change: transform;
 }
 
 .animate-marquee-3d-reverse {
   display: flex;
   width: max-content;
-  animation: marquee-scroll 28s linear infinite reverse;
+  animation: marquee-scroll 38s linear infinite reverse;
   will-change: transform;
 }
 
@@ -120,7 +121,7 @@ html.lenis body {
   animation-play-state: paused;
 }
 
-/* Shimmer & Spotlight Keyframes */
+/* Crisp Specular Sweep */
 @keyframes btn-shimmer {
   0% {
     transform: translateX(-140%) skewX(-20deg);
@@ -131,16 +132,16 @@ html.lenis body {
 }
 
 .shimmer-sweep-bar {
-  animation: btn-shimmer 3.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  animation: btn-shimmer 3.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
 }
 
-/* Automatic 4-Second Golden Metallic Light Sweep for Hero Title */
+/* Specular Champagne-Gold Shimmer for Hero Italic Accent */
 @keyframes title-gold-shimmer {
   0%,
-  12% {
+  14% {
     background-position: 180% 50%;
   }
-  58%,
+  62%,
   100% {
     background-position: -80% 50%;
   }
@@ -149,13 +150,13 @@ html.lenis body {
 .hero-gold-shimmer {
   background-image: linear-gradient(
     110deg,
-    #D4AF37 0%,
-    #D4AF37 32%,
-    #F3E5AB 44%,
-    #FFFDF4 50%,
-    #F3E5AB 56%,
-    #D4AF37 68%,
-    #D4AF37 100%
+    #C9A84C 0%,
+    #C9A84C 32%,
+    #E6D399 44%,
+    #FFFDF7 50%,
+    #E6D399 56%,
+    #C9A84C 68%,
+    #C9A84C 100%
   );
   background-size: 260% 100%;
   background-position: 180% 50%;
@@ -163,32 +164,18 @@ html.lenis body {
   background-clip: text;
   -webkit-text-fill-color: transparent;
   color: transparent;
-  animation: title-gold-shimmer 4s ease-in-out infinite;
-}
-
-@keyframes spotlight-sweep {
-  0% {
-    opacity: 0;
-    transform: translate(-72%, -62%) scale(0.55);
-  }
-  100% {
-    opacity: 1;
-    transform: translate(-50%, -42%) scale(1);
-  }
-}
-
-.animate-spotlight {
-  animation: spotlight-sweep 1.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: title-gold-shimmer 5s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .shimmer-sweep-bar,
-  .animate-spotlight,
-  .hero-gold-shimmer {
+  .hero-gold-shimmer,
+  .animate-marquee-3d,
+  .animate-marquee-3d-reverse {
     animation: none;
   }
   .hero-gold-shimmer {
-    -webkit-text-fill-color: #E5C667;
-    color: #E5C667;
+    -webkit-text-fill-color: #E6D399;
+    color: #E6D399;
   }
 }

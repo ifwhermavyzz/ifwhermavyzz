@@ -112,9 +112,9 @@ const ParticleAndBubbleField = React.memo(function ParticleAndBubbleField({
     const sPos = new Float32Array(starCount * 3);
     const sCol = new Float32Array(starCount * 3);
 
-    const goldBright = new THREE.Color('#FFF7D6');
-    const goldRich = new THREE.Color('#D4AF37');
-    const warmAmber = new THREE.Color('#C48C32');
+    const goldBright = new THREE.Color('#FFFBF0');
+    const goldRich = new THREE.Color('#E6D399');
+    const warmAmber = new THREE.Color('#C9A84C');
     const temp = new THREE.Color();
 
     for (let i = 0; i < starCount; i++) {
@@ -136,7 +136,7 @@ const ParticleAndBubbleField = React.memo(function ParticleAndBubbleField({
     sGeo.setAttribute('position', new THREE.BufferAttribute(sPos, 3));
     sGeo.setAttribute('color', new THREE.BufferAttribute(sCol, 3));
 
-    // 2. Floating 3D Golden Bubbles Geometry
+    // 2. Floating 3D Starlight Motes
     const bGeo = new THREE.BufferGeometry();
     const bPos = new Float32Array(bubbleCount * 3);
     const speeds = new Float32Array(bubbleCount);
@@ -145,7 +145,7 @@ const ParticleAndBubbleField = React.memo(function ParticleAndBubbleField({
       bPos[i3] = (Math.random() - 0.5) * aspectSpreadX;
       bPos[i3 + 1] = (Math.random() - 0.5) * 14;
       bPos[i3 + 2] = (Math.random() - 0.5) * 6;
-      speeds[i] = 0.22 + Math.random() * 0.42;
+      speeds[i] = 0.16 + Math.random() * 0.3;
     }
     bGeo.setAttribute('position', new THREE.BufferAttribute(bPos, 3));
 
@@ -173,20 +173,20 @@ const ParticleAndBubbleField = React.memo(function ParticleAndBubbleField({
     const bubbles = bubblesRef.current;
 
     if (stars) {
-      stars.rotation.y += dt * 0.042;
+      stars.rotation.y += dt * 0.032;
       stars.rotation.x = THREE.MathUtils.damp(
         stars.rotation.x,
-        pointerTarget.current.y * 0.16 + scrollTarget.current * 0.35,
+        pointerTarget.current.y * 0.12 + scrollTarget.current * 0.28,
         3.2,
         dt
       );
       stars.rotation.z = THREE.MathUtils.damp(
         stars.rotation.z,
-        -pointerTarget.current.x * 0.12,
+        -pointerTarget.current.x * 0.1,
         3.2,
         dt
       );
-      stars.position.y = Math.sin(state.clock.elapsedTime * 0.4) * 0.22;
+      stars.position.y = Math.sin(state.clock.elapsedTime * 0.35) * 0.18;
     }
 
     if (bubbles) {
@@ -195,7 +195,7 @@ const ParticleAndBubbleField = React.memo(function ParticleAndBubbleField({
       for (let i = 0; i < bubbleCount; i++) {
         const i3 = i * 3;
         arr[i3 + 1] += bubbleSpeeds[i] * dt;
-        arr[i3] += Math.sin(state.clock.elapsedTime * 0.6 + i) * dt * 0.08;
+        arr[i3] += Math.sin(state.clock.elapsedTime * 0.5 + i) * dt * 0.06;
         if (arr[i3 + 1] > 7.5) {
           arr[i3 + 1] = -7.5;
         }
@@ -204,13 +204,13 @@ const ParticleAndBubbleField = React.memo(function ParticleAndBubbleField({
 
       bubbles.position.x = THREE.MathUtils.damp(
         bubbles.position.x,
-        pointerTarget.current.x * 0.45,
+        pointerTarget.current.x * 0.36,
         2.8,
         dt
       );
       bubbles.position.y = THREE.MathUtils.damp(
         bubbles.position.y,
-        pointerTarget.current.y * 0.3,
+        pointerTarget.current.y * 0.24,
         2.8,
         dt
       );
@@ -221,10 +221,10 @@ const ParticleAndBubbleField = React.memo(function ParticleAndBubbleField({
     <>
       <points ref={starsRef} geometry={starGeo}>
         <pointsMaterial
-          size={isMobile ? 0.24 : 0.28}
+          size={isMobile ? 0.17 : 0.19}
           map={starTex}
           transparent
-          opacity={0.96}
+          opacity={0.72}
           depthWrite={false}
           blending={THREE.AdditiveBlending}
           vertexColors
@@ -234,11 +234,11 @@ const ParticleAndBubbleField = React.memo(function ParticleAndBubbleField({
 
       <points ref={bubblesRef} geometry={bubbleGeo}>
         <pointsMaterial
-          size={isMobile ? 0.48 : 0.56}
+          size={isMobile ? 0.3 : 0.34}
           map={bubbleTex}
-          color="#F3E5AB"
+          color="#E6D399"
           transparent
-          opacity={0.78}
+          opacity={0.36}
           depthWrite={false}
           blending={THREE.AdditiveBlending}
           sizeAttenuation
@@ -251,9 +251,8 @@ const ParticleAndBubbleField = React.memo(function ParticleAndBubbleField({
 const GoldenSpaceParticles = React.memo(function GoldenSpaceParticles() {
   const isMobile = useIsMobileViewport();
 
-  // >70% reduction on mobile (< 768px) while preserving full desktop cinematic density
-  const starCount = isMobile ? 120 : 420;
-  const bubbleCount = isMobile ? 14 : 48;
+  const starCount = isMobile ? 90 : 320;
+  const bubbleCount = isMobile ? 10 : 32;
 
   return (
     <div

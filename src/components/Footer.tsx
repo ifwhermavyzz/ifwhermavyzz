@@ -9,8 +9,7 @@ interface FooterProps {
 
 export function Footer({ onNavigate }: FooterProps) {
   return (
-    <footer className="relative z-10 mt-8 bg-[#120A06]/90 backdrop-blur-md">
-      {/* Smooth 3D Marquee Band */}
+    <footer className="relative z-10 mt-10 border-t border-white/[0.08] bg-[#060608]/95">
       <Marquee3D text="AURORA SUMMIT 1.0 • A CONSTELLATION OF VOICES" />
 
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
@@ -20,13 +19,13 @@ export function Footer({ onNavigate }: FooterProps) {
               src={BRAND_ASSETS.logo}
               alt="Aurora Summit 1.0 Logo"
               referrerPolicy="no-referrer"
-              className="h-10 w-10 rounded-full border border-[#D4AF37]/40 object-cover"
+              className="h-10 w-10 rounded-full border border-[#C9A84C]/40 object-cover"
             />
             <div>
-              <div className="font-serif text-lg font-semibold text-[#FAF6EE]">
+              <div className="font-serif text-lg font-medium text-[#F3EFE6]">
                 The Aurora Summit
               </div>
-              <p className="text-xs text-[#C5B49A]">
+              <p className="text-xs text-[#9A958C]">
                 &copy; 2026 Aurora Summit 1.0. All rights reserved.
               </p>
             </div>
@@ -35,7 +34,7 @@ export function Footer({ onNavigate }: FooterProps) {
           <div className="flex flex-wrap items-center justify-center gap-6">
             <nav
               aria-label="Footer Navigation"
-              className="flex flex-wrap items-center gap-5 text-xs text-[#D6C7B2] sm:text-sm"
+              className="flex flex-wrap items-center gap-5 text-xs text-[#9A958C] sm:text-sm"
             >
               {(
                 [
@@ -54,7 +53,7 @@ export function Footer({ onNavigate }: FooterProps) {
                     e.preventDefault();
                     onNavigate(id);
                   }}
-                  className="capitalize transition-colors hover:text-[#F3E5AB]"
+                  className="capitalize whitespace-nowrap transition-colors hover:text-[#E6D399]"
                 >
                   {id === 'contact'
                     ? 'Secretariat'
@@ -70,9 +69,9 @@ export function Footer({ onNavigate }: FooterProps) {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Follow The Aurora Summit on Instagram"
-              className="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-[#D4AF37]/30 bg-[#1A100A] px-4 py-1.5 text-xs font-medium text-[#FAF6EE] whitespace-nowrap shrink-0 transition-colors hover:border-[#D4AF37] hover:text-[#F3E5AB]"
+              className="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-white/[0.12] bg-[#0B0B0F] px-4 py-1.5 text-xs font-medium text-[#F3EFE6] whitespace-nowrap shrink-0 transition-colors hover:border-[#C9A84C]/60 hover:text-[#E6D399]"
             >
-              <Instagram className="h-3.5 w-3.5 text-[#D4AF37]" />
+              <Instagram className="h-3.5 w-3.5 text-[#C9A84C]" />
               <span>Instagram</span>
               <ArrowUpRight className="h-3 w-3 opacity-75" />
             </a>

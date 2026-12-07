@@ -22,11 +22,9 @@ export const CustomGlowingCursor = React.memo(function CustomGlowingCursor() {
   const mouseX = useMotionValue(-100);
   const mouseY = useMotionValue(-100);
 
-  // Snappy golden dot
-  const dotX = useSpring(mouseX, { stiffness: 750, damping: 42, mass: 0.2 });
-  const dotY = useSpring(mouseY, { stiffness: 750, damping: 42, mass: 0.2 });
+  const dotX = useSpring(mouseX, { stiffness: 780, damping: 44, mass: 0.2 });
+  const dotY = useSpring(mouseY, { stiffness: 780, damping: 44, mass: 0.2 });
 
-  // Slightly trailed ring for fluid luxury feel
   const ringX = useSpring(mouseX, { stiffness: 320, damping: 28, mass: 0.45 });
   const ringY = useSpring(mouseY, { stiffness: 320, damping: 28, mass: 0.45 });
 
@@ -88,7 +86,6 @@ export const CustomGlowingCursor = React.memo(function CustomGlowingCursor() {
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 z-[9999] overflow-hidden"
     >
-      {/* Expanding Outer Ring on Interactive Hover */}
       <motion.div
         style={{
           x: ringX,
@@ -97,18 +94,17 @@ export const CustomGlowingCursor = React.memo(function CustomGlowingCursor() {
           translateY: '-50%',
         }}
         animate={{
-          opacity: visible ? (isInteractive ? 1 : 0.28) : 0,
-          scale: isPressed ? 0.84 : isInteractive ? 1 : 0.42,
+          opacity: visible ? (isInteractive ? 0.95 : 0.35) : 0,
+          scale: isPressed ? 0.84 : isInteractive ? 1 : 0.44,
         }}
-        transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-        className={`h-10 w-10 rounded-full transition-colors duration-150 ${
+        transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+        className={`h-9 w-9 rounded-full border transition-colors duration-150 ${
           isInteractive
-            ? 'border-[1.5px] border-[#F3E5AB] bg-[#D4AF37]/12 shadow-[0_0_24px_rgba(212,175,55,0.55)]'
-            : 'border border-[#D4AF37]/55 bg-transparent shadow-[0_0_12px_rgba(212,175,55,0.28)]'
+            ? 'border-[#E6D399] bg-[#C9A84C]/10'
+            : 'border-[#C9A84C]/55 bg-transparent'
         }`}
       />
 
-      {/* Core Smooth Golden Dot */}
       <motion.div
         style={{
           x: dotX,
@@ -117,11 +113,11 @@ export const CustomGlowingCursor = React.memo(function CustomGlowingCursor() {
           translateY: '-50%',
         }}
         animate={{
-          opacity: visible ? (isInteractive ? 0.5 : 1) : 0,
-          scale: isPressed ? 0.75 : isInteractive ? 0.6 : 1,
+          opacity: visible ? (isInteractive ? 0.45 : 1) : 0,
+          scale: isPressed ? 0.75 : isInteractive ? 0.65 : 1,
         }}
-        transition={{ duration: 0.14, ease: [0.16, 1, 0.3, 1] }}
-        className="h-2.5 w-2.5 rounded-full bg-[#F3E5AB] shadow-[0_0_14px_rgba(243,229,171,0.95),0_0_26px_rgba(212,175,55,0.75)]"
+        transition={{ duration: 0.12, ease: [0.16, 1, 0.3, 1] }}
+        className="h-1.5 w-1.5 rounded-full bg-[#E6D399]"
       />
     </div>
   );

@@ -50,45 +50,45 @@ const AstrolabeAssembly = React.memo(function AstrolabeAssembly({
   const materials = useMemo(() => {
     return {
       brushedGold: new THREE.MeshStandardMaterial({
-        color: new THREE.Color('#D4AF37'),
-        metalness: 0.82,
-        roughness: 0.22,
-        emissive: new THREE.Color('#5E4510'),
-        emissiveIntensity: 0.35,
+        color: new THREE.Color('#C9A84C'),
+        metalness: 0.85,
+        roughness: 0.2,
+        emissive: new THREE.Color('#47350C'),
+        emissiveIntensity: 0.28,
       }),
       paleGold: new THREE.MeshStandardMaterial({
-        color: new THREE.Color('#F3E5AB'),
-        metalness: 0.78,
-        roughness: 0.18,
-        emissive: new THREE.Color('#8A6A1D'),
-        emissiveIntensity: 0.25,
+        color: new THREE.Color('#E6D399'),
+        metalness: 0.8,
+        roughness: 0.16,
+        emissive: new THREE.Color('#6E5718'),
+        emissiveIntensity: 0.22,
       }),
       darkEspressoCore: new THREE.MeshStandardMaterial({
-        color: new THREE.Color('#2B180E'),
-        metalness: 0.42,
-        roughness: 0.45,
-        emissive: new THREE.Color('#1A0E07'),
+        color: new THREE.Color('#0E0E14'),
+        metalness: 0.5,
+        roughness: 0.35,
+        emissive: new THREE.Color('#060608'),
         emissiveIntensity: 0.4,
       }),
       globeWireframe: new THREE.MeshBasicMaterial({
-        color: new THREE.Color('#F3E5AB'),
+        color: new THREE.Color('#E6D399'),
         wireframe: true,
         transparent: true,
-        opacity: 0.42,
+        opacity: 0.38,
       }),
       starAccent: new THREE.MeshStandardMaterial({
-        color: new THREE.Color('#FFF8DC'),
-        emissive: new THREE.Color('#D4AF37'),
-        emissiveIntensity: 0.9,
+        color: new THREE.Color('#F3EFE6'),
+        emissive: new THREE.Color('#C9A84C'),
+        emissiveIntensity: 0.85,
         roughness: 0.18,
         metalness: 0.35,
       }),
       bubbleOrb: new THREE.MeshStandardMaterial({
-        color: new THREE.Color('#F3E5AB'),
-        emissive: new THREE.Color('#D4AF37'),
-        emissiveIntensity: 0.55,
+        color: new THREE.Color('#E6D399'),
+        emissive: new THREE.Color('#C9A84C'),
+        emissiveIntensity: 0.45,
         transparent: true,
-        opacity: 0.72,
+        opacity: 0.68,
         roughness: 0.1,
         metalness: 0.2,
       }),
@@ -156,7 +156,6 @@ const AstrolabeAssembly = React.memo(function AstrolabeAssembly({
 
   return (
     <group ref={rootRef} position={[0, 0, 0]}>
-      {/* 1. Primary Rotating Espresso Globe + Golden Meridian Wireframe */}
       <mesh ref={globeRef} material={materials.darkEspressoCore}>
         <sphereGeometry args={[0.72, 28, 28]} />
         <mesh material={materials.globeWireframe}>
@@ -164,17 +163,14 @@ const AstrolabeAssembly = React.memo(function AstrolabeAssembly({
         </mesh>
       </mesh>
 
-      {/* 2. Equatorial Latitude Band */}
       <mesh material={materials.brushedGold} rotation={[Math.PI / 2, 0, 0]}>
         <torusGeometry args={[0.76, 0.025, 14, 48]} />
       </mesh>
 
-      {/* 3. Prime Meridian Vertical Band */}
       <mesh material={materials.paleGold}>
         <torusGeometry args={[0.76, 0.02, 14, 48]} />
       </mesh>
 
-      {/* 4. Inner Tilted Orbital Ring */}
       <mesh
         ref={ring1Ref}
         material={materials.brushedGold}
@@ -183,7 +179,6 @@ const AstrolabeAssembly = React.memo(function AstrolabeAssembly({
         <torusGeometry args={[1.18, 0.034, 16, 64]} />
       </mesh>
 
-      {/* 5. Outer Counter-Tilted Orbital Ring */}
       <mesh
         ref={ring2Ref}
         material={materials.paleGold}
@@ -192,12 +187,10 @@ const AstrolabeAssembly = React.memo(function AstrolabeAssembly({
         <torusGeometry args={[1.52, 0.028, 16, 72]} />
       </mesh>
 
-      {/* 6. Outer Meridian Bezel Frame */}
       <mesh material={materials.brushedGold} rotation={[0.15, 0, 0]}>
         <torusGeometry args={[1.85, 0.044, 18, 72]} />
       </mesh>
 
-      {/* 7. North & South Celestial Axis Spires */}
       <mesh material={materials.paleGold} position={[0, 1.85, 0]}>
         <octahedronGeometry args={[0.13, 0]} />
       </mesh>
@@ -205,14 +198,12 @@ const AstrolabeAssembly = React.memo(function AstrolabeAssembly({
         <octahedronGeometry args={[0.13, 0]} />
       </mesh>
 
-      {/* 8. Orbiting Constellation Stars */}
       {starOffsets.map((pos, idx) => (
         <mesh key={idx} material={materials.starAccent} position={[pos[0], pos[1], pos[2]]}>
           <octahedronGeometry args={[0.09, 0]} />
         </mesh>
       ))}
 
-      {/* 9. Orbiting Luminous Golden Bubbles */}
       <group ref={bubblesGroupRef}>
         {bubbleOffsets.map((b, idx) => (
           <mesh key={idx} material={materials.bubbleOrb} position={[b[0], b[1], b[2]]}>
@@ -253,7 +244,7 @@ const AuroraAstrolabe3D = React.memo(function AuroraAstrolabe3D() {
       }}
       aria-label="Interactive 3D Aurora Summit Celestial Astrolabe Globe"
       style={{ transformStyle: 'flat', transform: 'translateZ(0)' }}
-      className="relative h-[300px] w-full cursor-grab active:cursor-grabbing sm:h-[350px]"
+      className="relative h-[320px] w-full cursor-grab active:cursor-grabbing sm:h-[380px]"
     >
       <AstrolabeErrorBoundary>
         <Canvas
@@ -267,17 +258,17 @@ const AuroraAstrolabe3D = React.memo(function AuroraAstrolabe3D() {
           style={{ width: '100%', height: '100%', display: 'block' }}
         >
           <RendererSetup />
-          <ambientLight intensity={0.9} color="#FAF6EE" />
-          <hemisphereLight args={['#FFF7D6', '#2A180D', 1.1]} />
-          <directionalLight position={[4, 5, 4]} intensity={2.6} color="#F3E5AB" />
-          <directionalLight position={[-4, -3, 2]} intensity={1.4} color="#D4AF37" />
-          <pointLight position={[0, 2.5, 3]} intensity={1.8} color="#FFF3C4" />
+          <ambientLight intensity={0.9} color="#F3EFE6" />
+          <hemisphereLight args={['#FFFBF0', '#09090D', 1.1]} />
+          <directionalLight position={[4, 5, 4]} intensity={2.6} color="#E6D399" />
+          <directionalLight position={[-4, -3, 2]} intensity={1.4} color="#C9A84C" />
+          <pointLight position={[0, 2.5, 3]} intensity={1.8} color="#FFFDF4" />
           <AstrolabeAssembly dragRot={dragRot} />
         </Canvas>
       </AstrolabeErrorBoundary>
 
-      <div className="pointer-events-none absolute right-3 bottom-3 text-[11px] tracking-[0.14em] text-[#D4AF37]/85">
-        {hovered ? 'Interactive 3D Orbit' : 'Move pointer to tilt'}
+      <div className="pointer-events-none absolute right-4 bottom-3.5 text-[10px] font-medium tracking-[0.22em] uppercase text-[#9A958C]">
+        {hovered ? 'ORBIT ENGAGED' : 'DRAG TO ORBIT'}
       </div>
     </div>
   );

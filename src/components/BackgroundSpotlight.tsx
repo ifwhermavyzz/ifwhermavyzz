@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 
-/** Follows the pointer by updating CSS variables directly, so React never re-renders. */
+/** Follows the pointer via CSS variables directly with zero React re-renders. */
 export function BackgroundSpotlight() {
   const ref = useRef<HTMLDivElement | null>(null);
 
@@ -22,9 +22,9 @@ export function BackgroundSpotlight() {
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 z-[3] transition-opacity duration-300"
       style={{
-        opacity: 0.45,
+        opacity: 0.35,
         background:
-          'radial-gradient(560px circle at var(--spot-x, 50%) var(--spot-y, 35%), rgba(212, 175, 55, 0.14), rgba(243, 229, 171, 0.04) 42%, transparent 72%)',
+          'radial-gradient(520px circle at var(--spot-x, 50%) var(--spot-y, 35%), rgba(201, 168, 76, 0.08), rgba(230, 211, 153, 0.02) 42%, transparent 72%)',
       }}
     />
   );

@@ -1,8 +1,5 @@
 import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
-import { CardSpotlight } from './aceternity/CardSpotlight';
-import { HoverBorderGradient } from './aceternity/HoverBorderGradient';
-import { WobbleCard } from './aceternity/WobbleCard';
 import { OdometerNumber, ScrollIlluminatedLineup } from './aceternity/TextGenerateEffect';
 
 const AuroraAstrolabe3D = lazy(() => import('./three/AuroraAstrolabe3D'));
@@ -34,108 +31,97 @@ export const AboutSection = React.memo(function AboutSection() {
   return (
     <section
       id="about"
-      className="relative z-10 mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24"
+      className="relative z-10 mx-auto w-full max-w-6xl px-4 py-20 sm:px-6 lg:px-8 lg:py-32"
     >
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.2 }}
-        transition={{ duration: 0.55 }}
-        className="mb-8 max-w-2xl"
-      >
-        <p className="text-xs font-medium tracking-[0.18em] text-[#D4AF37]">
-          01. The Diplomatic Mandate
-        </p>
-        <h2 className="mt-2 font-serif text-3xl leading-tight font-semibold tracking-tight text-[#FAF6EE] sm:text-4xl lg:text-[2.75rem] [text-wrap:balance]">
-          About Aurora Summit 1.0
-        </h2>
-      </motion.div>
-
-      <motion.div
-        initial={{ opacity: 0, y: 26 }}
-        whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.15 }}
-        transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+        transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+        className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-14"
       >
-        <WobbleCard preserve3d={false}>
-          <HoverBorderGradient roundedClassName="rounded-3xl">
-            <CardSpotlight className="rounded-3xl p-6 sm:p-10 lg:p-12">
-              <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
-                <div className="flex flex-col justify-between lg:col-span-7">
-                  <div className="space-y-5">
-                    <p className="font-serif text-xl leading-relaxed text-[#FAF6EE] sm:text-2xl">
-                      Built around the theme{' '}
-                      <span className="italic text-[#E5C667]">A Constellation of Voices</span>,
-                      Aurora Summit 1.0 unites bold speakers, investigative journalists, and crisis
-                      strategists under one celestial roof.
-                    </p>
-                    <p className="text-base leading-relaxed text-[#D6C7B2] sm:text-[17px]">
-                      Across two days of rigorous committee debate, live forensic mystery solving,
-                      franchise auction war-rooms, and parliamentary negotiation, delegates move
-                      beyond scripted speeches to craft real consensus. Every chamber is backed by
-                      curated background guides, seasoned executive boards, and unforgettable social
-                      nights.
-                    </p>
-                  </div>
+        {/* Left 7 Columns: Unboxed Architectural Split */}
+        <div className="lg:col-span-7">
+          <p className="text-[11px] font-medium tracking-[0.22em] uppercase text-[#C9A84C]">
+            01 · The Diplomatic Mandate
+          </p>
+          <h2 className="mt-3 font-serif text-3xl leading-[1.12] font-medium tracking-tight text-[#F3EFE6] sm:text-4xl lg:text-5xl [text-wrap:balance]">
+            About Aurora Summit 1.0
+          </h2>
 
-                  {/* Rolling Odometer Stats */}
-                  <div className="mt-9 grid grid-cols-3 gap-6 border-t border-[#D4AF37]/25 pt-7">
-                    <div>
-                      <div className="font-serif text-3xl font-semibold text-[#F3E5AB] sm:text-4xl">
-                        <OdometerNumber target={6} suffix="+" />
-                      </div>
-                      <div className="mt-1 text-xs text-[#C5B49A] sm:text-sm">
-                        6 Chambers &amp; Surprise Committees
-                      </div>
-                    </div>
-                    <div>
-                      <div className="font-serif text-3xl font-semibold text-[#FAF6EE] sm:text-4xl">
-                        <OdometerNumber target={260} suffix="+" />
-                      </div>
-                      <div className="mt-1 text-xs text-[#C5B49A] sm:text-sm">Delegate Seats</div>
-                    </div>
-                    <div>
-                      <div className="font-serif text-3xl font-semibold text-[#FAF6EE] sm:text-4xl">
-                        <OdometerNumber target={1} decimals={1} />
-                      </div>
-                      <div className="mt-1 text-xs text-[#C5B49A] sm:text-sm">
-                        Inaugural Edition
-                      </div>
-                    </div>
-                  </div>
-                </div>
+          <div className="mt-7 space-y-5">
+            <p className="font-serif text-xl leading-relaxed text-[#F3EFE6] sm:text-2xl">
+              Built around the theme{' '}
+              <span className="italic text-[#E6D399]">A Constellation of Voices</span>, Aurora Summit
+              1.0 unites bold speakers, investigative journalists, and crisis strategists under one
+              celestial roof.
+            </p>
+            <p className="max-w-2xl text-sm leading-relaxed text-[#9A958C] sm:text-base">
+              Across two days of rigorous committee debate, live forensic mystery solving, franchise
+              auction war-rooms, and parliamentary negotiation, delegates move beyond scripted
+              speeches to craft real consensus. Every chamber is backed by curated background
+              guides, seasoned executive boards, and unforgettable social nights.
+            </p>
+          </div>
 
-                {/* Proximity Lazy-Loaded R3F 3D Interactive Astrolabe */}
-                <div
-                  ref={globeContainerRef}
-                  className="overflow-hidden rounded-2xl border border-[#D4AF37]/30 bg-[#140C07]/80 lg:col-span-5"
-                >
-                  {shouldLoadGlobe ? (
-                    <Suspense
-                      fallback={
-                        <div className="flex h-[300px] items-center justify-center text-xs tracking-widest text-[#D4AF37]/70 sm:h-[350px]">
-                          Loading 3D Astrolabe...
-                        </div>
-                      }
-                    >
-                      <AuroraAstrolabe3D />
-                    </Suspense>
-                  ) : (
-                    <div className="flex h-[300px] items-center justify-center text-xs tracking-widest text-[#D4AF37]/60 sm:h-[350px]">
-                      Initializing 3D Astrolabe...
-                    </div>
-                  )}
-                </div>
+          {/* 3-Column Numbered Hairline Stats */}
+          <div className="mt-10 grid grid-cols-3 border-t border-white/[0.08] pt-7">
+            <div className="pr-4">
+              <div className="font-serif text-3xl font-medium text-[#E6D399] sm:text-4xl">
+                <OdometerNumber target={6} suffix="+" />
               </div>
-            </CardSpotlight>
-          </HoverBorderGradient>
-        </WobbleCard>
+              <div className="mt-1.5 text-[11px] leading-snug text-[#9A958C] sm:text-xs">
+                6 Chambers &amp; Surprise Committees
+              </div>
+            </div>
+
+            <div className="border-l border-white/[0.08] px-4 sm:px-6">
+              <div className="font-serif text-3xl font-medium text-[#F3EFE6] sm:text-4xl">
+                <OdometerNumber target={260} suffix="+" />
+              </div>
+              <div className="mt-1.5 text-[11px] leading-snug text-[#9A958C] sm:text-xs">
+                Delegate Seats
+              </div>
+            </div>
+
+            <div className="border-l border-white/[0.08] pl-4 sm:pl-6">
+              <div className="font-serif text-3xl font-medium text-[#F3EFE6] sm:text-4xl">
+                <OdometerNumber target={1} decimals={1} />
+              </div>
+              <div className="mt-1.5 text-[11px] leading-snug text-[#9A958C] sm:text-xs">
+                Inaugural Edition
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Right 5 Columns: Frameless 3D Astrolabe Viewport */}
+        <div
+          ref={globeContainerRef}
+          className="overflow-hidden rounded-2xl border border-white/[0.08] bg-[#09090D]/60 lg:col-span-5"
+        >
+          {shouldLoadGlobe ? (
+            <Suspense
+              fallback={
+                <div className="flex h-[320px] items-center justify-center text-[11px] tracking-[0.22em] uppercase text-[#9A958C] sm:h-[380px]">
+                  Loading 3D Astrolabe
+                </div>
+              }
+            >
+              <AuroraAstrolabe3D />
+            </Suspense>
+          ) : (
+            <div className="flex h-[320px] items-center justify-center text-[11px] tracking-[0.22em] uppercase text-[#9A958C] sm:h-[380px]">
+              Initializing 3D Astrolabe
+            </div>
+          )}
+        </div>
       </motion.div>
 
-      {/* Scroll-Illuminated Chamber Lineup */}
-      <div className="mt-14 border-y border-[#D4AF37]/20 py-4 text-center">
-        <p className="text-[11px] font-medium tracking-[0.24em] text-[#C5B49A]">
-          FEATURING CHAMBERS
+      {/* Hairline Chamber Index Strip */}
+      <div className="mt-16 border-y border-white/[0.08] py-4 text-center">
+        <p className="text-[11px] font-medium tracking-[0.24em] uppercase text-[#9A958C]">
+          Featuring Chambers
         </p>
         <ScrollIlluminatedLineup items={STARRING_CHAMBERS} />
       </div>
