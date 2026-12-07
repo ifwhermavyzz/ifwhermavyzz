@@ -1,4 +1,4 @@
-import React, { useEffect, useId, useState } from 'react';
+import React, { useCallback, useEffect, useId, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   AlertTriangle,
@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { BRAND_ASSETS } from '../data/committees';
 import { submitRegistration, type GoogleAppsScriptPayload } from '../lib/api';
+import { GOOGLE_APPS_SCRIPT_URL } from '../lib/config';
 import { HoverBorderGradient } from './aceternity/HoverBorderGradient';
 import { CardSpotlight } from './aceternity/CardSpotlight';
 
@@ -48,11 +49,13 @@ export interface DelegatePersonFields {
 interface SingleFormState extends DelegatePersonFields {
   previousExperience: string;
   reference: string;
-  committee: SingleCommitteeOption;
+  committee: SingleCommitteeOption | '';
   countryPref1: string;
   countryPref2: string;
   transactionId: string;
 }
+
+type PortfoliosByCommittee = Record<string, string[]>;
 
 interface DoubleFormState {
   delegate1: DelegatePersonFields;
@@ -89,7 +92,7 @@ const EMPTY_DELEGATE = (): DelegatePersonFields => ({
   age: '',
 });
 
-const INITIAL_SINGLE = (committee: SingleCommitteeOption = 'UNCSW'): SingleFormState => ({
+const INITIAL_SINGLE = (committee: SingleCommitteeOption | '' = ''): SingleFormState => ({
   ...EMPTY_DELEGATE(),
   previousExperience: '',
   reference: '',
@@ -156,6 +159,170 @@ function validateDelegatePerson(person: DelegatePersonFields, labelPrefix: strin
   if (!person.grade.trim()) return `${labelPrefix}: Please enter grade or year.`;
   if (!isValidAge(person.age)) return `${labelPrefix}: Please enter a valid age (10–40).`;
   return null;
+}
+
+function getPortfoliosForCommittee(
+  portfoliosMap: PortfoliosByCommittee,
+  committee: string
+): string[] {
+  const target = committee.trim();
+  if (!target) return [];
+
+  const exact = portfoliosMap[target];
+  if (Array.isArray(exact)) {
+    return Array.from(new Set(exact.map((item) => String(item).trim()).filter(Boolean)));
+  }
+
+  const normalizedTarget = target.toLowerCase();
+  const matchedKey = Object.keys(portfoliosMap).find(
+    (key) => key.trim().toLowerCase() === normalizedTarget
+  );
+  if (!matchedKey || !Array.isArray(portfoliosMap[matchedKey])) {
+    return [];
+  }
+
+  return Array.from(
+    new Set(portfoliosMap[matchedKey].map((item) => String(item).trim()).filter(Boolean))
+  );
+}
+
+interface PortfolioPreferencesPairProps {
+  idPrefix: string;
+  label1: string;
+  label2: string;
+  textPlaceholder1: string;
+  textPlaceholder2: string;
+  committee: string;
+  pref1: string;
+  pref2: string;
+  onPref1Change: (value: string) => void;
+  onPref2Change: (value: string) => void;
+  portfoliosMap: PortfoliosByCommittee;
+  isLoadingPortfolios: boolean;
+  portfoliosError: boolean;
+}
+
+function PortfolioPreferencesPair({
+  idPrefix,
+  label1,
+  label2,
+  textPlaceholder1,
+  textPlaceholder2,
+  committee,
+  pref1,
+  pref2,
+  onPref1Change,
+  onPref2Change,
+  portfoliosMap,
+  isLoadingPortfolios,
+  portfoliosError,
+}: PortfolioPreferencesPairProps) {
+  const hasCommittee = Boolean(committee.trim());
+  const availablePortfolios = hasCommittee
+    ? getPortfoliosForCommittee(portfoliosMap, committee)
+    : [];
+
+  // Show old text inputs if the list for this committee is empty or failed to load.
+  const useTextFallback =
+    hasCommittee && !isLoadingPortfolios && (portfoliosError || availablePortfolios.length === 0);
+
+  const renderControl = (
+    slot: 1 | 2,
+    inputId: string,
+    label: string,
+    value: string,
+    otherValue: string,
+    textPlaceholder: string,
+    onChange: (val: string) => void
+  ) => {
+    if (useTextFallback) {
+      return (
+        <div>
+          <label htmlFor={inputId} className={LABEL_CLASS}>
+            {label} <span className="text-[#D4AF37]">*</span>
+          </label>
+          <input
+            id={inputId}
+            type="text"
+            required
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
+            placeholder={textPlaceholder}
+            className={INPUT_CLASS}
+          />
+        </div>
+      );
+    }
+
+    const filteredOptions = availablePortfolios.filter((option) => option !== otherValue);
+    const isDisabled = !hasCommittee || isLoadingPortfolios;
+
+    let placeholderOption = `Select ${label.toLowerCase()}`;
+    if (!hasCommittee) {
+      placeholderOption = 'Select a committee first';
+    } else if (isLoadingPortfolios) {
+      placeholderOption = 'Loading available portfolios...';
+    } else if (filteredOptions.length === 0) {
+      placeholderOption =
+        slot === 2 && otherValue
+          ? 'No other portfolios available'
+          : 'No portfolios available';
+    }
+
+    return (
+      <div>
+        <label htmlFor={inputId} className={LABEL_CLASS}>
+          {label} <span className="text-[#D4AF37]">*</span>
+        </label>
+        <div className="relative">
+          <select
+            id={inputId}
+            required
+            disabled={isDisabled}
+            value={isDisabled ? '' : value}
+            onChange={(e) => onChange(e.target.value)}
+            className={`${INPUT_CLASS} appearance-none pr-10 disabled:cursor-not-allowed disabled:opacity-55`}
+          >
+            <option value="" className="bg-[#1A100A] text-[#A9967B]">
+              {placeholderOption}
+            </option>
+            {filteredOptions.map((option) => (
+              <option key={option} value={option} className="bg-[#1A100A] text-[#FAF6EE]">
+                {option}
+              </option>
+            ))}
+          </select>
+          <ChevronDown
+            className="pointer-events-none absolute top-1/2 right-3.5 h-4 w-4 -translate-y-1/2 text-[#D4AF37]"
+            aria-hidden="true"
+          />
+        </div>
+      </div>
+    );
+  };
+
+  return (
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      {renderControl(
+        1,
+        `${idPrefix}-1`,
+        label1,
+        pref1,
+        pref2,
+        textPlaceholder1,
+        onPref1Change
+      )}
+      {renderControl(
+        2,
+        `${idPrefix}-2`,
+        label2,
+        pref2,
+        pref1,
+        textPlaceholder2,
+        onPref2Change
+      )}
+    </div>
+  );
 }
 
 interface DelegateFieldsBlockProps {
@@ -402,9 +569,13 @@ export function DelegateRegistrationSection({
 }: DelegateRegistrationSectionProps) {
   const baseId = useId();
   const [activeTab, setActiveTab] = useState<DelegationTab>('single');
-  const [singleForm, setSingleForm] = useState<SingleFormState>(() => INITIAL_SINGLE('UNCSW'));
+  const [singleForm, setSingleForm] = useState<SingleFormState>(() => INITIAL_SINGLE());
   const [doubleForm, setDoubleForm] = useState<DoubleFormState>(INITIAL_DOUBLE);
   const [tripleForm, setTripleForm] = useState<TripleFormState>(INITIAL_TRIPLE);
+
+  const [portfoliosMap, setPortfoliosMap] = useState<PortfoliosByCommittee>({});
+  const [isLoadingPortfolios, setIsLoadingPortfolios] = useState<boolean>(true);
+  const [portfoliosError, setPortfoliosError] = useState<boolean>(false);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -415,6 +586,41 @@ export function DelegateRegistrationSection({
     transactionId: string;
   } | null>(null);
 
+  const fetchPortfolios = useCallback(async (showLoading = true) => {
+    if (showLoading) {
+      setIsLoadingPortfolios(true);
+    }
+    setPortfoliosError(false);
+
+    try {
+      const response = await fetch(GOOGLE_APPS_SCRIPT_URL);
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+      const data: unknown = await response.json();
+      if (!data || typeof data !== 'object' || Array.isArray(data)) {
+        throw new Error('Unexpected portfolio response format');
+      }
+
+      const normalized: PortfoliosByCommittee = {};
+      for (const [key, value] of Object.entries(data as Record<string, unknown>)) {
+        if (Array.isArray(value)) {
+          normalized[key] = value.map((item) => String(item).trim()).filter(Boolean);
+        }
+      }
+      setPortfoliosMap(normalized);
+    } catch {
+      setPortfoliosMap({});
+      setPortfoliosError(true);
+    } finally {
+      setIsLoadingPortfolios(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void fetchPortfolios(true);
+  }, [fetchPortfolios]);
+
   useEffect(() => {
     if (!preselectedTarget) return;
     setActiveTab(preselectedTarget.tab);
@@ -422,6 +628,8 @@ export function DelegateRegistrationSection({
       setSingleForm((prev) => ({
         ...prev,
         committee: preselectedTarget.committee!,
+        countryPref1: '',
+        countryPref2: '',
       }));
     }
     setErrorMessage(null);
@@ -438,7 +646,7 @@ export function DelegateRegistrationSection({
   const handleResetCurrent = () => {
     setErrorMessage(null);
     setSubmittedSummary(null);
-    if (activeTab === 'single') setSingleForm(INITIAL_SINGLE('UNCSW'));
+    if (activeTab === 'single') setSingleForm(INITIAL_SINGLE());
     if (activeTab === 'double') setDoubleForm(INITIAL_DOUBLE());
     if (activeTab === 'triple') setTripleForm(INITIAL_TRIPLE());
   };
@@ -466,12 +674,23 @@ export function DelegateRegistrationSection({
         setErrorMessage('Please enter your previous MUN experience (or write "None").');
         return;
       }
+      if (!singleForm.committee) {
+        setErrorMessage('Please select a committee.');
+        return;
+      }
       if (!singleForm.countryPref1.trim()) {
-        setErrorMessage('Please enter Country Preference 1.');
+        setErrorMessage('Please select or enter Country Preference 1.');
         return;
       }
       if (!singleForm.countryPref2.trim()) {
-        setErrorMessage('Please enter Country Preference 2.');
+        setErrorMessage('Please select or enter Country Preference 2.');
+        return;
+      }
+      if (
+        singleForm.countryPref1.trim().toLowerCase() ===
+        singleForm.countryPref2.trim().toLowerCase()
+      ) {
+        setErrorMessage('Preference 1 and Preference 2 cannot be the same.');
         return;
       }
       if (!singleForm.transactionId.trim()) {
@@ -528,11 +747,18 @@ export function DelegateRegistrationSection({
         return;
       }
       if (!doubleForm.rolePref1.trim()) {
-        setErrorMessage('Please enter Role Preference 1.');
+        setErrorMessage('Please select or enter Role Preference 1.');
         return;
       }
       if (!doubleForm.rolePref2.trim()) {
-        setErrorMessage('Please enter Role Preference 2.');
+        setErrorMessage('Please select or enter Role Preference 2.');
+        return;
+      }
+      if (
+        doubleForm.rolePref1.trim().toLowerCase() ===
+        doubleForm.rolePref2.trim().toLowerCase()
+      ) {
+        setErrorMessage('Preference 1 and Preference 2 cannot be the same.');
         return;
       }
       if (!doubleForm.transactionId.trim()) {
@@ -595,11 +821,18 @@ export function DelegateRegistrationSection({
         return;
       }
       if (!tripleForm.teamPref1.trim()) {
-        setErrorMessage('Please enter Team Preference 1.');
+        setErrorMessage('Please select or enter Team Preference 1.');
         return;
       }
       if (!tripleForm.teamPref2.trim()) {
-        setErrorMessage('Please enter Team Preference 2.');
+        setErrorMessage('Please select or enter Team Preference 2.');
+        return;
+      }
+      if (
+        tripleForm.teamPref1.trim().toLowerCase() ===
+        tripleForm.teamPref2.trim().toLowerCase()
+      ) {
+        setErrorMessage('Preference 1 and Preference 2 cannot be the same.');
         return;
       }
       if (!tripleForm.transactionId.trim()) {
@@ -650,11 +883,12 @@ export function DelegateRegistrationSection({
     try {
       await submitRegistration(payload);
 
-      if (activeTab === 'single') setSingleForm(INITIAL_SINGLE('UNCSW'));
+      if (activeTab === 'single') setSingleForm(INITIAL_SINGLE());
       if (activeTab === 'double') setDoubleForm(INITIAL_DOUBLE());
       if (activeTab === 'triple') setTripleForm(INITIAL_TRIPLE());
 
       setSubmittedSummary(summary);
+      void fetchPortfolios(false);
     } catch {
       setErrorMessage(
         'Could not reach the registration server. Please check your internet connection and try submitting again.'
@@ -855,15 +1089,21 @@ export function DelegateRegistrationSection({
                           <div className="relative">
                             <select
                               id={`${baseId}-single-committee`}
+                              required
                               value={singleForm.committee}
                               onChange={(e) =>
                                 setSingleForm((prev) => ({
                                   ...prev,
-                                  committee: e.target.value as SingleCommitteeOption,
+                                  committee: e.target.value as SingleCommitteeOption | '',
+                                  countryPref1: '',
+                                  countryPref2: '',
                                 }))
                               }
                               className={`${INPUT_CLASS} appearance-none pr-10`}
                             >
+                              <option value="" className="bg-[#1A100A] text-[#A9967B]">
+                                -- Select Committee --
+                              </option>
                               {SINGLE_COMMITTEES.map((comm) => (
                                 <option
                                   key={comm}
@@ -881,47 +1121,25 @@ export function DelegateRegistrationSection({
                           </div>
                         </div>
 
-                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                          <div>
-                            <label htmlFor={`${baseId}-country-pref-1`} className={LABEL_CLASS}>
-                              Country Preference 1 <span className="text-[#D4AF37]">*</span>
-                            </label>
-                            <input
-                              id={`${baseId}-country-pref-1`}
-                              type="text"
-                              required
-                              value={singleForm.countryPref1}
-                              onChange={(e) =>
-                                setSingleForm((prev) => ({
-                                  ...prev,
-                                  countryPref1: e.target.value,
-                                }))
-                              }
-                              placeholder="First portfolio / country / beat preference"
-                              className={INPUT_CLASS}
-                            />
-                          </div>
-
-                          <div>
-                            <label htmlFor={`${baseId}-country-pref-2`} className={LABEL_CLASS}>
-                              Country Preference 2 <span className="text-[#D4AF37]">*</span>
-                            </label>
-                            <input
-                              id={`${baseId}-country-pref-2`}
-                              type="text"
-                              required
-                              value={singleForm.countryPref2}
-                              onChange={(e) =>
-                                setSingleForm((prev) => ({
-                                  ...prev,
-                                  countryPref2: e.target.value,
-                                }))
-                              }
-                              placeholder="Second portfolio / country / beat preference"
-                              className={INPUT_CLASS}
-                            />
-                          </div>
-                        </div>
+                        <PortfolioPreferencesPair
+                          idPrefix={`${baseId}-country-pref`}
+                          label1="Country Preference 1"
+                          label2="Country Preference 2"
+                          textPlaceholder1="First portfolio / country / beat preference"
+                          textPlaceholder2="Second portfolio / country / beat preference"
+                          committee={singleForm.committee}
+                          pref1={singleForm.countryPref1}
+                          pref2={singleForm.countryPref2}
+                          onPref1Change={(val) =>
+                            setSingleForm((prev) => ({ ...prev, countryPref1: val }))
+                          }
+                          onPref2Change={(val) =>
+                            setSingleForm((prev) => ({ ...prev, countryPref2: val }))
+                          }
+                          portfoliosMap={portfoliosMap}
+                          isLoadingPortfolios={isLoadingPortfolios}
+                          portfoliosError={portfoliosError}
+                        />
                       </div>
 
                       <PaymentSection
@@ -972,40 +1190,26 @@ export function DelegateRegistrationSection({
                         />
                       </div>
 
-                      <div className="grid grid-cols-1 gap-4 border-t border-[#D4AF37]/20 pt-7 sm:grid-cols-2">
-                        <div>
-                          <label htmlFor={`${baseId}-role-pref-1`} className={LABEL_CLASS}>
-                            Role Preference 1 <span className="text-[#D4AF37]">*</span>
-                          </label>
-                          <input
-                            id={`${baseId}-role-pref-1`}
-                            type="text"
-                            required
-                            value={doubleForm.rolePref1}
-                            onChange={(e) =>
-                              setDoubleForm((prev) => ({ ...prev, rolePref1: e.target.value }))
-                            }
-                            placeholder="First investigative role preference"
-                            className={INPUT_CLASS}
-                          />
-                        </div>
-
-                        <div>
-                          <label htmlFor={`${baseId}-role-pref-2`} className={LABEL_CLASS}>
-                            Role Preference 2 <span className="text-[#D4AF37]">*</span>
-                          </label>
-                          <input
-                            id={`${baseId}-role-pref-2`}
-                            type="text"
-                            required
-                            value={doubleForm.rolePref2}
-                            onChange={(e) =>
-                              setDoubleForm((prev) => ({ ...prev, rolePref2: e.target.value }))
-                            }
-                            placeholder="Second investigative role preference"
-                            className={INPUT_CLASS}
-                          />
-                        </div>
+                      <div className="border-t border-[#D4AF37]/20 pt-7">
+                        <PortfolioPreferencesPair
+                          idPrefix={`${baseId}-role-pref`}
+                          label1="Role Preference 1"
+                          label2="Role Preference 2"
+                          textPlaceholder1="First investigative role preference"
+                          textPlaceholder2="Second investigative role preference"
+                          committee="CBI"
+                          pref1={doubleForm.rolePref1}
+                          pref2={doubleForm.rolePref2}
+                          onPref1Change={(val) =>
+                            setDoubleForm((prev) => ({ ...prev, rolePref1: val }))
+                          }
+                          onPref2Change={(val) =>
+                            setDoubleForm((prev) => ({ ...prev, rolePref2: val }))
+                          }
+                          portfoliosMap={portfoliosMap}
+                          isLoadingPortfolios={isLoadingPortfolios}
+                          portfoliosError={portfoliosError}
+                        />
                       </div>
 
                       <PaymentSection
@@ -1070,40 +1274,26 @@ export function DelegateRegistrationSection({
                         />
                       </div>
 
-                      <div className="grid grid-cols-1 gap-4 border-t border-[#D4AF37]/20 pt-7 sm:grid-cols-2">
-                        <div>
-                          <label htmlFor={`${baseId}-team-pref-1`} className={LABEL_CLASS}>
-                            Team Preference 1 <span className="text-[#D4AF37]">*</span>
-                          </label>
-                          <input
-                            id={`${baseId}-team-pref-1`}
-                            type="text"
-                            required
-                            value={tripleForm.teamPref1}
-                            onChange={(e) =>
-                              setTripleForm((prev) => ({ ...prev, teamPref1: e.target.value }))
-                            }
-                            placeholder="First franchise preference (e.g., CSK, MI, RCB)"
-                            className={INPUT_CLASS}
-                          />
-                        </div>
-
-                        <div>
-                          <label htmlFor={`${baseId}-team-pref-2`} className={LABEL_CLASS}>
-                            Team Preference 2 <span className="text-[#D4AF37]">*</span>
-                          </label>
-                          <input
-                            id={`${baseId}-team-pref-2`}
-                            type="text"
-                            required
-                            value={tripleForm.teamPref2}
-                            onChange={(e) =>
-                              setTripleForm((prev) => ({ ...prev, teamPref2: e.target.value }))
-                            }
-                            placeholder="Second franchise preference"
-                            className={INPUT_CLASS}
-                          />
-                        </div>
+                      <div className="border-t border-[#D4AF37]/20 pt-7">
+                        <PortfolioPreferencesPair
+                          idPrefix={`${baseId}-team-pref`}
+                          label1="Team Preference 1"
+                          label2="Team Preference 2"
+                          textPlaceholder1="First franchise preference (e.g., CSK, MI, RCB)"
+                          textPlaceholder2="Second franchise preference"
+                          committee="IPL"
+                          pref1={tripleForm.teamPref1}
+                          pref2={tripleForm.teamPref2}
+                          onPref1Change={(val) =>
+                            setTripleForm((prev) => ({ ...prev, teamPref1: val }))
+                          }
+                          onPref2Change={(val) =>
+                            setTripleForm((prev) => ({ ...prev, teamPref2: val }))
+                          }
+                          portfoliosMap={portfoliosMap}
+                          isLoadingPortfolios={isLoadingPortfolios}
+                          portfoliosError={portfoliosError}
+                        />
                       </div>
 
                       <PaymentSection
