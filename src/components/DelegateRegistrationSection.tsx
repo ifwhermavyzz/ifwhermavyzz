@@ -122,7 +122,7 @@ const TAB_OPTIONS: { id: DelegationTab; label: string; subtitle: string }[] = [
 ];
 
 const GOOGLE_APPS_SCRIPT_URL =
-  'https://script.google.com/macros/s/AKfycby5gDRarSjkp89jc7ukr1P36rqPF_SzhM29JBJTlqITkMSQ6m9D4yaIPRjkhk2J8ewG/exec';
+  'https://script.google.com/macros/s/AKfycbySRBOVNzMf_O4_PHHJlSYCuEBEqRuYrLhebtRvkg81--M5QKWLVhEOBOBzp3cGj_9Q/exec';
 
 interface GoogleAppsScriptPayload {
   type: string;
