@@ -806,7 +806,7 @@ export const AuroraDriftGame = React.memo(function AuroraDriftGame() {
   return (
     <section
       id="game"
-      className="relative z-10 mx-auto w-full max-w-6xl px-4 py-20 sm:px-6 lg:px-8 lg:py-32"
+      className="relative z-10 mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 lg:px-8 lg:py-20"
     >
       <div className="mb-10 flex flex-col justify-between gap-4 border-b border-white/[0.09] pb-7 md:flex-row md:items-end">
         <div className="max-w-2xl">

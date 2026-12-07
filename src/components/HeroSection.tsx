@@ -35,7 +35,7 @@ export function HeroSection({
     <section
       ref={heroRef}
       id="home"
-      className="relative flex min-h-[100dvh] w-full flex-col items-center justify-center overflow-hidden px-4 pt-24 pb-16 sm:px-6 lg:px-8"
+      className="relative flex min-h-[calc(100dvh-5.5rem)] w-full flex-col items-center justify-center overflow-hidden px-4 pt-4 pb-10 sm:px-6 sm:pt-10 sm:pb-14 lg:px-8"
     >
       <motion.div
         style={disableScrub ? undefined : { opacity: heroOpacity }}
@@ -47,7 +47,7 @@ export function HeroSection({
           initial={{ opacity: 0, scale: 0.92 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.75, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
-          className="relative mb-8 flex h-36 w-36 items-center justify-center sm:h-44 sm:w-44"
+          className="relative mb-4 flex h-20 w-20 items-center justify-center sm:mb-7 sm:h-40 sm:w-40"
         >
           <motion.svg
             aria-hidden="true"
@@ -93,7 +93,7 @@ export function HeroSection({
             src={BRAND_ASSETS.logo}
             alt="Aurora Summit 1.0 Official Crest"
             referrerPolicy="no-referrer"
-            className="relative h-24 w-24 rounded-full border border-[#C9A84C]/50 object-cover sm:h-28 sm:w-28"
+            className="relative h-14 w-14 rounded-full border border-[#C9A84C]/50 object-cover sm:h-28 sm:w-28"
           />
         </motion.div>
 
@@ -106,7 +106,7 @@ export function HeroSection({
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.24 }}
-            className="mb-5 flex flex-wrap items-center justify-center gap-2.5 font-mono text-[11px] font-medium tracking-[0.22em] uppercase text-[#C9A84C]"
+            className="mb-3 flex flex-wrap items-center justify-center gap-2 font-mono text-[10px] font-medium tracking-[0.2em] uppercase text-[#C9A84C] sm:mb-5 sm:gap-2.5 sm:text-[11px] sm:tracking-[0.22em]"
           >
             <span>Aurora Summit 1.0</span>
             <span className="text-[#9A958C]" aria-hidden="true">
@@ -120,7 +120,7 @@ export function HeroSection({
           </motion.div>
 
           {/* Masked Editorial Display Headline */}
-          <h1 className="max-w-4xl font-serif text-[clamp(2.45rem,6.2vw,5.4rem)] leading-[1.02] font-medium tracking-[-0.025em] text-[#F3EFE6] [text-wrap:balance]">
+          <h1 className="max-w-4xl font-serif text-[clamp(2.15rem,6vw,5.4rem)] leading-[1.02] font-medium tracking-[-0.025em] text-[#F3EFE6] [text-wrap:balance]">
             <MaskedLine delay={0.3}>The Aurora Summit —</MaskedLine>
             <MaskedLine delay={0.44} className="mt-1">
               <span className="hero-gold-shimmer inline-block italic font-normal">
@@ -133,7 +133,7 @@ export function HeroSection({
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.65, delay: 0.65, ease: [0.16, 1, 0.3, 1] }}
-            className="mt-6 max-w-xl text-sm leading-relaxed text-[#9A958C] sm:text-base"
+            className="mt-4 max-w-xl text-sm leading-relaxed text-[#9A958C] sm:mt-6 sm:text-base"
           >
             Convene beneath celestial gold across UNEP, UNCSW, IPL, CBI, IPC, and AIPPM—where
             diplomacy, crisis strategy, and editorial storytelling meet.
@@ -144,7 +144,7 @@ export function HeroSection({
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.8, ease: [0.16, 1, 0.3, 1] }}
-            className="mt-9 flex flex-wrap items-center justify-center gap-3.5"
+            className="mt-6 flex flex-wrap items-center justify-center gap-3 sm:mt-9 sm:gap-3.5"
           >
             <button
               type="button"
@@ -172,7 +172,7 @@ export function HeroSection({
             animate={{ opacity: 1 }}
             transition={{ duration: 0.6, delay: 1.15 }}
             aria-label="Scroll to About section"
-            className="mt-14 inline-flex min-h-[44px] items-center gap-2 px-4 py-2 font-mono text-[11px] font-medium tracking-[0.22em] uppercase text-[#9A958C] transition-colors hover:text-[#E6D399]"
+            className="mt-7 inline-flex min-h-[44px] items-center gap-2 px-4 py-2 font-mono text-[11px] font-medium tracking-[0.22em] uppercase text-[#9A958C] transition-colors hover:text-[#E6D399] sm:mt-12"
           >
             <span>Scroll to Explore</span>
             <ArrowDown className="h-3.5 w-3.5 text-[#C9A84C]" />

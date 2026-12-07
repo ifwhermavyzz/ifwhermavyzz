@@ -9,7 +9,7 @@ interface FooterProps {
 
 export function Footer({ onNavigate }: FooterProps) {
   return (
-    <footer className="relative z-10 mt-10 border-t border-white/[0.09] bg-[#060608]/95">
+    <footer className="relative z-10 mt-6 border-t border-white/[0.09] bg-[#060608]/95">
       <Marquee3D text="AURORA SUMMIT 1.0 • A CONSTELLATION OF VOICES" />
 
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">

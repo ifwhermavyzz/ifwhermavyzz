@@ -1,125 +1,37 @@
-import React, { useEffect, useRef, useState } from 'react';
-import {
-  motion,
-  AnimatePresence,
-  LayoutGroup,
-  useScroll,
-  useTransform,
-  useReducedMotion,
-  type MotionValue,
-} from 'motion/react';
-import { ArrowUpRight, CheckCircle2, EyeOff, Lock, Sparkles, X } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { motion, AnimatePresence, LayoutGroup, useReducedMotion } from 'motion/react';
+import { ArrowUpRight, CheckCircle2, Lock, X } from 'lucide-react';
 import { BRAND_ASSETS, COMMITTEES, Committee } from '../data/committees';
-import { useIsDesktopViewport, useIsTouchDevice } from '../hooks/useIsMobileViewport';
 import { MaskedLine } from './motion/EditorialPrimitives';
 
 interface CommitteesSectionProps {
   onRegisterCommittee: (committeeId: Committee['id']) => void;
 }
 
-type WingRole = 'outer' | 'middle' | 'inner';
-
-interface WingSlotConfig {
-  id: Committee['id'];
-  side: 'left' | 'right';
-  role: WingRole;
-  sizeClass: string;
-  offsetClass: string;
-  overlapClass: string;
-  zClass: string;
-  restRotateY: number;
-  hudInsetClass: string;
-}
-
-const LEFT_WING_CONFIG: WingSlotConfig[] = [
-  {
-    id: 'IPL',
-    side: 'left',
-    role: 'outer',
-    sizeClass: 'w-[210px] xl:w-[248px] h-[335px] xl:h-[395px]',
-    offsetClass: '-mt-10',
-    overlapClass: '',
-    zClass: 'z-10',
-    restRotateY: 10,
-    hudInsetClass: 'bottom-3 left-3 right-11 xl:right-14',
-  },
-  {
-    id: 'UNCSW',
-    side: 'left',
-    role: 'middle',
-    sizeClass: 'w-[192px] xl:w-[224px] h-[300px] xl:h-[350px]',
-    offsetClass: 'mt-10',
-    overlapClass: '-ml-12 xl:-ml-16',
-    zClass: 'z-20',
-    restRotateY: 5,
-    hudInsetClass: 'bottom-3 left-3 right-11 xl:right-14',
-  },
-  {
-    id: 'UNEP',
-    side: 'left',
-    role: 'inner',
-    sizeClass: 'w-[178px] xl:w-[204px] h-[272px] xl:h-[315px]',
-    offsetClass: '-mt-2',
-    overlapClass: '-ml-12 xl:-ml-16',
-    zClass: 'z-30',
-    restRotateY: 2,
-    hudInsetClass: 'inset-x-3 bottom-3',
-  },
-];
-
-const RIGHT_WING_CONFIG: WingSlotConfig[] = [
-  {
-    id: 'CBI',
-    side: 'right',
-    role: 'inner',
-    sizeClass: 'w-[178px] xl:w-[204px] h-[272px] xl:h-[315px]',
-    offsetClass: '-mt-2',
-    overlapClass: '',
-    zClass: 'z-30',
-    restRotateY: -2,
-    hudInsetClass: 'inset-x-3 bottom-3',
-  },
-  {
-    id: 'IPC',
-    side: 'right',
-    role: 'middle',
-    sizeClass: 'w-[192px] xl:w-[224px] h-[300px] xl:h-[350px]',
-    offsetClass: 'mt-10',
-    overlapClass: '-ml-12 xl:-ml-16',
-    zClass: 'z-20',
-    restRotateY: -5,
-    hudInsetClass: 'bottom-3 right-3 left-11 xl:left-14',
-  },
-  {
-    id: 'AIPPM',
-    side: 'right',
-    role: 'outer',
-    sizeClass: 'w-[210px] xl:w-[248px] h-[335px] xl:h-[395px]',
-    offsetClass: '-mt-10',
-    overlapClass: '-ml-12 xl:-ml-16',
-    zClass: 'z-10',
-    restRotateY: -10,
-    hudInsetClass: 'bottom-3 right-3 left-11 xl:left-14',
-  },
-];
-
-const TOTAL_ANNOUNCED_SEATS = COMMITTEES.reduce((sum, c) => sum + c.delegatesCount, 0);
-
-function ConstellationCenterpiece({ compact = false }: { compact?: boolean }) {
+function ConstellationCenterpiece() {
   const prefersReducedMotion = useReducedMotion();
 
   return (
-    <div
-      className={`relative z-40 flex flex-col items-center text-center ${
-        compact ? 'mb-8 px-4 pt-2' : 'mx-3 shrink-0 px-2 xl:mx-5'
-      }`}
-    >
-      {/* Official Logo Inside Rotating 1px Brushed Gold Halo */}
+    <div className="relative z-10 mx-auto mb-10 flex max-w-md flex-col items-center py-4 text-center">
+      {/* Subtle 1px Orbital Rings behind Centerpiece */}
       <div
-        className={`relative flex items-center justify-center ${
-          compact ? 'h-24 w-24' : 'h-32 w-32 xl:h-36 xl:w-36'
-        }`}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 flex items-center justify-center"
       >
+        <motion.div
+          animate={prefersReducedMotion ? undefined : { rotate: 360 }}
+          transition={{ duration: 120, repeat: Infinity, ease: 'linear' }}
+          className="h-56 w-56 rounded-full border border-[#cba258]/15 sm:h-64 sm:w-64"
+        />
+        <motion.div
+          animate={prefersReducedMotion ? undefined : { rotate: -360 }}
+          transition={{ duration: 90, repeat: Infinity, ease: 'linear' }}
+          className="absolute h-40 w-40 rounded-full border border-dashed border-[#cba258]/15 sm:h-48 sm:w-48"
+        />
+      </div>
+
+      {/* Official Logo Inside Rotating 1px Brushed Gold Halo */}
+      <div className="relative flex h-24 w-24 items-center justify-center sm:h-28 sm:w-28">
         <motion.svg
           aria-hidden="true"
           viewBox="0 0 160 160"
@@ -165,135 +77,93 @@ function ConstellationCenterpiece({ compact = false }: { compact?: boolean }) {
           src={BRAND_ASSETS.logo}
           alt="Aurora Summit Official Crest"
           referrerPolicy="no-referrer"
-          className={`relative rounded-full border border-[#cba258]/45 object-cover shadow-[0_0_40px_-8px_rgba(203,162,88,0.45)] ${
-            compact ? 'h-16 w-16' : 'h-20 w-20 xl:h-24 xl:w-24'
-          }`}
+          className="relative h-16 w-16 rounded-full border border-[#cba258]/45 object-cover shadow-[0_0_40px_-8px_rgba(203,162,88,0.45)] sm:h-20 sm:w-20"
         />
       </div>
 
-      <h3
-        className={`mt-4 font-serif font-medium tracking-tight text-[#f5f0e6] ${
-          compact ? 'text-2xl sm:text-3xl' : 'text-2xl xl:text-[2rem]'
-        }`}
-      >
+      <h3 className="mt-4 font-serif text-2xl font-medium tracking-tight text-[#f5f0e6] sm:text-3xl">
         Aurora Summit
       </h3>
-      <p
-        className={`font-serif italic text-[#cba258] ${
-          compact ? 'text-base sm:text-lg' : 'text-sm xl:text-base'
-        }`}
-      >
+      <p className="font-serif italic text-sm text-[#cba258] sm:text-base">
         A Constellation of Voices
       </p>
 
       <p className="mt-2 font-mono text-[10px] tracking-[0.2em] uppercase text-[#9A958C] tabular-nums">
-        {TOTAL_ANNOUNCED_SEATS}+ Seats · 6+ Chambers
+        260+ Seats · 6+ Chambers
       </p>
     </div>
   );
 }
 
-function DesktopWingCard({
+function CommitteeGridCard({
   committee,
-  config,
-  parallaxY,
   isSelected,
   onSelect,
 }: {
   committee: Committee;
-  config: WingSlotConfig;
-  parallaxY?: MotionValue<number>;
   isSelected: boolean;
   onSelect: (c: Committee) => void;
 }) {
   const prefersReducedMotion = useReducedMotion();
 
+  if (isSelected) {
+    return <div aria-hidden="true" className="pointer-events-none min-h-[420px] opacity-0" />;
+  }
+
   return (
-    <motion.div
-      style={prefersReducedMotion || !parallaxY ? undefined : { y: parallaxY }}
-      className={`relative shrink-0 ${config.sizeClass} ${config.offsetClass} ${config.overlapClass} ${config.zClass} hover:z-50`}
+    <motion.article
+      layoutId={`chamber-shell-${committee.id}`}
+      onClick={() => onSelect(committee)}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onSelect(committee);
+        }
+      }}
+      aria-label={`Inspect ${committee.acronym} — ${committee.name} dossier`}
+      initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 18 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.15 }}
+      whileHover={prefersReducedMotion ? undefined : { y: -4 }}
+      transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+      className="group relative flex h-full cursor-pointer flex-col border-0 bg-transparent outline-none focus-visible:ring-1 focus-visible:ring-[#cba258]"
     >
-      {isSelected ? (
-        <div aria-hidden="true" className="pointer-events-none h-full w-full opacity-0" />
-      ) : (
-        <motion.article
-          layoutId={`chamber-shell-${committee.id}`}
-          onClick={() => onSelect(committee)}
-          role="button"
-          tabIndex={0}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              onSelect(committee);
-            }
-          }}
-          aria-label={`Inspect ${committee.acronym} — ${committee.name} dossier`}
-          initial={
-            prefersReducedMotion
-              ? { opacity: 1 }
-              : { opacity: 0, y: 24, rotateY: config.restRotateY }
-          }
-          whileInView={
-            prefersReducedMotion
-              ? { opacity: 1 }
-              : { opacity: 1, y: 0, rotateY: config.restRotateY }
-          }
-          viewport={{ once: true, amount: 0.15 }}
-          whileHover={
-            prefersReducedMotion
-              ? undefined
-              : {
-                  rotateY: 0,
-                  scale: 1.06,
-                  y: -12,
-                }
-          }
-          transition={{ type: 'spring', stiffness: 280, damping: 24 }}
-          style={{ transformStyle: 'preserve-3d' }}
-          className="group relative h-full w-full cursor-pointer border-0 bg-transparent outline-none focus-visible:ring-1 focus-visible:ring-[#cba258]"
-        >
-          {/* Brushed Metallic Gold Hover Ambient Spotlight Behind Poster */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -inset-6 -z-10 rounded-full bg-[radial-gradient(circle,rgba(203,162,88,0.34)_0%,transparent_70%)] opacity-0 blur-2xl transition-opacity duration-300 group-hover:opacity-100"
-          />
+      {/* Frameless Poster Surface (clean, no agenda text overlaid) */}
+      <motion.div
+        layoutId={`chamber-poster-${committee.id}`}
+        className="relative aspect-[3/4] w-full overflow-hidden rounded-2xl border-0 bg-transparent shadow-[0_24px_60px_-12px_rgba(0,0,0,0.95)]"
+      >
+        <img
+          src={committee.posterUrl}
+          alt={`${committee.acronym} - ${committee.name} Poster`}
+          referrerPolicy="no-referrer"
+          loading="lazy"
+          className="h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+        />
+      </motion.div>
 
-          {/* Frameless 3D Poster Surface */}
-          <motion.div
-            layoutId={`chamber-poster-${committee.id}`}
-            className="relative h-full w-full overflow-hidden rounded-2xl border-0 bg-transparent shadow-[0_28px_70px_-12px_rgba(0,0,0,0.95)]"
-          >
-            <img
-              src={committee.posterUrl}
-              alt={`${committee.acronym} - ${committee.name} Poster`}
-              referrerPolicy="no-referrer"
-              loading="lazy"
-              className="h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-            />
+      {/* Agenda Box Below the Poster (Full Agenda Visible) */}
+      <div className="mt-3 flex flex-1 flex-col justify-between rounded-xl border border-white/[0.09] bg-[#0B0B10]/94 p-4 transition-colors duration-200 group-hover:border-[#cba258]/45">
+        <div>
+          <div className="flex items-center justify-between gap-2 font-mono text-[10px] font-medium tracking-[0.16em] uppercase text-[#cba258] tabular-nums">
+            <span>
+              {committee.acronym} · {committee.delegatesCount} Seats
+            </span>
+            <ArrowUpRight className="h-3.5 w-3.5 shrink-0 opacity-75 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          </div>
+          <h4 className="mt-1 font-serif text-lg font-medium text-[#f5f0e6]">
+            {committee.name}
+          </h4>
+          <p className="mt-2 text-xs leading-relaxed text-[#9A958C]">{committee.agenda}</p>
+        </div>
 
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#060608]/80 via-transparent to-transparent"
-            />
-
-            {/* Minimal Frameless Glassmorphism HUD (Acronym + Seats + 2-Line Agenda) */}
-            <div
-              className={`pointer-events-none absolute ${config.hudInsetClass} rounded-xl bg-[#0a0806]/72 px-3.5 py-2.5 backdrop-blur-md transition-all duration-300 group-hover:inset-x-3`}
-            >
-              <div className="flex items-center justify-between gap-2 font-mono text-[10px] font-medium tracking-[0.16em] uppercase text-[#cba258] tabular-nums">
-                <span>
-                  {committee.acronym} · {committee.delegatesCount} Seats
-                </span>
-                <ArrowUpRight className="h-3 w-3 shrink-0 opacity-0 transition-opacity duration-200 group-hover:opacity-100" />
-              </div>
-              <p className="mt-1 line-clamp-2 text-[11px] leading-snug text-[#f5f0e6]">
-                {committee.agenda}
-              </p>
-            </div>
-          </motion.div>
-        </motion.article>
-      )}
-    </motion.div>
+        <p className="mt-3 border-t border-white/[0.07] pt-2.5 font-mono text-[10px] tracking-[0.16em] uppercase text-[#cba258]">
+          Tap to Inspect &amp; Register
+        </p>
+      </div>
+    </motion.article>
   );
 }
 
@@ -309,13 +179,13 @@ function MobileCarouselCard({
   onSelect: (c: Committee) => void;
 }) {
   const prefersReducedMotion = useReducedMotion();
-  const tiltClass = index % 2 === 0 ? '-rotate-2' : 'rotate-2';
+  const tiltClass = index % 2 === 0 ? '-rotate-1' : 'rotate-1';
 
   if (isSelected) {
     return (
       <div
         aria-hidden="true"
-        className="pointer-events-none h-[360px] w-[72vw] max-w-[270px] shrink-0 snap-center opacity-0 sm:w-[260px]"
+        className="pointer-events-none h-[440px] w-[78vw] max-w-[290px] shrink-0 snap-center opacity-0"
       />
     );
   }
@@ -335,11 +205,12 @@ function MobileCarouselCard({
       aria-label={`Inspect ${committee.acronym} — ${committee.name} dossier`}
       whileTap={prefersReducedMotion ? undefined : { rotate: 0, scale: 0.98 }}
       transition={{ type: 'spring', stiffness: 300, damping: 28 }}
-      className={`group relative h-[360px] w-[72vw] max-w-[270px] shrink-0 snap-center cursor-pointer border-0 bg-transparent outline-none transition-transform duration-300 focus-visible:rotate-0 focus-visible:ring-1 focus-visible:ring-[#cba258] sm:w-[260px] ${tiltClass}`}
+      className={`group relative flex w-[78vw] max-w-[290px] shrink-0 snap-center cursor-pointer flex-col border-0 bg-transparent outline-none transition-transform duration-300 focus-visible:rotate-0 focus-visible:ring-1 focus-visible:ring-[#cba258] ${tiltClass}`}
     >
+      {/* Clean Poster Surface (no text overlay) */}
       <motion.div
         layoutId={`chamber-poster-${committee.id}`}
-        className="relative h-full w-full overflow-hidden rounded-2xl border-0 bg-transparent shadow-[0_28px_70px_-12px_rgba(0,0,0,0.95)]"
+        className="relative h-[300px] w-full overflow-hidden rounded-2xl border-0 bg-transparent shadow-[0_24px_60px_-12px_rgba(0,0,0,0.95)]"
       >
         <img
           src={committee.posterUrl}
@@ -348,25 +219,21 @@ function MobileCarouselCard({
           loading="lazy"
           className="h-full w-full object-cover object-center"
         />
-
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#060608]/80 via-transparent to-transparent"
-        />
-
-        {/* Minimal Frameless Glassmorphism HUD */}
-        <div className="pointer-events-none absolute inset-x-3 bottom-3 rounded-xl bg-[#0a0806]/72 px-3.5 py-2.5 backdrop-blur-md">
-          <div className="flex items-center justify-between gap-2 font-mono text-[10px] font-medium tracking-[0.16em] uppercase text-[#cba258] tabular-nums">
-            <span>
-              {committee.acronym} · {committee.delegatesCount} Seats
-            </span>
-            <ArrowUpRight className="h-3 w-3 shrink-0" />
-          </div>
-          <p className="mt-1 line-clamp-2 text-[11px] leading-snug text-[#f5f0e6]">
-            {committee.agenda}
-          </p>
-        </div>
       </motion.div>
+
+      {/* Agenda Box Below the Poster (Full Agenda Visible) */}
+      <div className="mt-2.5 rounded-xl border border-white/[0.09] bg-[#0B0B10]/94 px-3.5 py-3">
+        <div className="flex items-center justify-between gap-2 font-mono text-[10px] font-medium tracking-[0.16em] uppercase text-[#cba258] tabular-nums">
+          <span>
+            {committee.acronym} · {committee.delegatesCount} Seats
+          </span>
+          <ArrowUpRight className="h-3.5 w-3.5 shrink-0" />
+        </div>
+        <h4 className="mt-1 font-serif text-base font-medium text-[#f5f0e6]">
+          {committee.name}
+        </h4>
+        <p className="mt-1.5 text-xs leading-relaxed text-[#9A958C]">{committee.agenda}</p>
+      </div>
     </motion.article>
   );
 }
@@ -374,29 +241,7 @@ function MobileCarouselCard({
 export const CommitteesSection = React.memo(function CommitteesSection({
   onRegisterCommittee,
 }: CommitteesSectionProps) {
-  const stageRef = useRef<HTMLDivElement | null>(null);
   const [selectedCommittee, setSelectedCommittee] = useState<Committee | null>(null);
-  const [surpriseRevealed, setSurpriseRevealed] = useState(false);
-
-  const isDesktop = useIsDesktopViewport();
-  const isTouch = useIsTouchDevice();
-  const prefersReducedMotion = useReducedMotion();
-
-  const { scrollYProgress } = useScroll({
-    target: stageRef,
-    offset: ['start end', 'end start'],
-  });
-
-  const outerParallaxY = useTransform(scrollYProgress, [0, 1], [-28, 28]);
-  const middleParallaxY = useTransform(scrollYProgress, [0, 1], [18, -18]);
-  const innerParallaxY = useTransform(scrollYProgress, [0, 1], [-14, 14]);
-
-  const getParallaxForRole = (role: WingRole): MotionValue<number> | undefined => {
-    if (prefersReducedMotion || isTouch || !isDesktop) return undefined;
-    if (role === 'outer') return outerParallaxY;
-    if (role === 'middle') return middleParallaxY;
-    return innerParallaxY;
-  };
 
   useEffect(() => {
     if (!selectedCommittee) return;
@@ -410,7 +255,7 @@ export const CommitteesSection = React.memo(function CommitteesSection({
   return (
     <section
       id="committees"
-      className="relative z-10 mx-auto w-full max-w-7xl overflow-x-clip px-4 py-20 sm:px-6 lg:px-8 lg:py-28"
+      className="relative z-10 mx-auto w-full max-w-6xl overflow-x-clip px-4 py-12 sm:px-6 lg:px-8 lg:py-20"
     >
       {/* Editorial Section Header */}
       <motion.div
@@ -418,7 +263,7 @@ export const CommitteesSection = React.memo(function CommitteesSection({
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.2 }}
         transition={{ duration: 0.55 }}
-        className="mb-10 flex flex-col justify-between gap-5 border-b border-white/[0.09] pb-8 md:flex-row md:items-end lg:mb-12"
+        className="mb-8 flex flex-col justify-between gap-5 border-b border-white/[0.09] pb-7 md:flex-row md:items-end lg:mb-10"
       >
         <div className="max-w-2xl">
           <p className="font-mono text-[11px] font-medium tracking-[0.22em] uppercase text-[#cba258]">
@@ -431,195 +276,98 @@ export const CommitteesSection = React.memo(function CommitteesSection({
           </MaskedLine>
         </div>
         <p className="max-w-md text-sm leading-relaxed text-[#9A958C]">
-          Six official councils fanned in spatial orbit around Aurora Summit 1.0. Select any
-          floating poster to inspect its full mandate and register.
+          Six official councils orbiting Aurora Summit 1.0. Select any committee to inspect its full
+          mandate and register.
         </p>
       </motion.div>
 
       <LayoutGroup id="spatial-constellation-committees">
-        {/* Spatial Constellation Stage */}
-        <div ref={stageRef} className="relative">
-          {isDesktop ? (
-            /* Desktop (>= 1024px): Overlapping Staggered Wings + Centerpiece */
-            <div className="relative mx-auto flex min-h-[720px] max-w-7xl items-center justify-between px-6 [perspective:1400px]">
-              {/* Huge Centered 1px Orbital Ring */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 flex items-center justify-center"
-              >
-                <motion.div
-                  animate={prefersReducedMotion ? undefined : { rotate: 360 }}
-                  transition={{ duration: 120, repeat: Infinity, ease: 'linear' }}
-                  className="h-[620px] w-[620px] rounded-full border border-[#cba258]/15 xl:h-[740px] xl:w-[740px]"
-                />
-                <motion.div
-                  animate={prefersReducedMotion ? undefined : { rotate: -360 }}
-                  transition={{ duration: 90, repeat: Infinity, ease: 'linear' }}
-                  className="absolute h-[420px] w-[420px] rounded-full border border-dashed border-[#cba258]/12 xl:h-[490px] xl:w-[490px]"
-                />
-              </div>
+        <ConstellationCenterpiece />
 
-              {/* Left Overlapping Wing (Outer -> Inner): IPL -> UNCSW -> UNEP */}
-              <div className="relative flex items-center [perspective:1400px]">
-                {LEFT_WING_CONFIG.map((config) => {
-                  const committee = COMMITTEES.find((c) => c.id === config.id);
-                  if (!committee) return null;
-                  return (
-                    <DesktopWingCard
-                      key={committee.id}
-                      committee={committee}
-                      config={config}
-                      parallaxY={getParallaxForRole(config.role)}
-                      isSelected={selectedCommittee?.id === committee.id}
-                      onSelect={setSelectedCommittee}
-                    />
-                  );
-                })}
-              </div>
-
-              {/* Centerpiece Anchor */}
-              <ConstellationCenterpiece />
-
-              {/* Right Overlapping Wing (Mirrored Inner -> Outer): CBI -> IPC -> AIPPM */}
-              <div className="relative flex items-center [perspective:1400px]">
-                {RIGHT_WING_CONFIG.map((config) => {
-                  const committee = COMMITTEES.find((c) => c.id === config.id);
-                  if (!committee) return null;
-                  return (
-                    <DesktopWingCard
-                      key={committee.id}
-                      committee={committee}
-                      config={config}
-                      parallaxY={getParallaxForRole(config.role)}
-                      isSelected={selectedCommittee?.id === committee.id}
-                      onSelect={setSelectedCommittee}
-                    />
-                  );
-                })}
-              </div>
-            </div>
-          ) : (
-            /* Mobile & Tablet (< 1024px): Centerpiece + Smooth Horizontal Snap-Scroll Carousel */
-            <div className="relative">
-              <ConstellationCenterpiece compact />
-
-              <div
-                className="flex snap-x snap-mandatory gap-5 overflow-x-auto px-6 py-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-                style={{ WebkitOverflowScrolling: 'touch' }}
-              >
-                {COMMITTEES.map((committee, idx) => (
-                  <MobileCarouselCard
-                    key={committee.id}
-                    committee={committee}
-                    index={idx}
-                    isSelected={selectedCommittee?.id === committee.id}
-                    onSelect={setSelectedCommittee}
-                  />
-                ))}
-              </div>
-            </div>
-          )}
+        {/* Mobile (< 768px): Horizontal Snap-Scroll Carousel */}
+        <div
+          className="flex snap-x snap-mandatory items-start gap-5 overflow-x-auto px-2 py-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:hidden"
+          style={{ WebkitOverflowScrolling: 'touch' }}
+        >
+          {COMMITTEES.map((committee, idx) => (
+            <MobileCarouselCard
+              key={committee.id}
+              committee={committee}
+              index={idx}
+              isSelected={selectedCommittee?.id === committee.id}
+              onSelect={setSelectedCommittee}
+            />
+          ))}
         </div>
 
-        {/* Frameless Floating Classified Surprise Teaser */}
+        {/* Tablet & Desktop (>= 768px): Clean 2/3-Column Constellation Grid */}
+        <div className="hidden grid-cols-2 gap-6 md:grid lg:grid-cols-3 lg:gap-7">
+          {COMMITTEES.map((committee) => (
+            <CommitteeGridCard
+              key={committee.id}
+              committee={committee}
+              isSelected={selectedCommittee?.id === committee.id}
+              onSelect={setSelectedCommittee}
+            />
+          ))}
+        </div>
+
+        {/* Locked Surprise Committee Card (Black Redaction Bars + CLASSIFIED Stamp, No Name Revealed) */}
         <motion.div
-          initial={{ opacity: 0, y: 22 }}
+          initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.15 }}
-          transition={{ duration: 0.55 }}
-          className="mx-auto mt-10 max-w-4xl lg:mt-16"
+          transition={{ duration: 0.5 }}
+          className="mx-auto mt-10 max-w-2xl"
         >
           <div
-            onMouseEnter={() => setSurpriseRevealed(true)}
-            onMouseLeave={() => setSurpriseRevealed(false)}
-            onClick={() => setSurpriseRevealed((v) => !v)}
-            role="button"
-            tabIndex={0}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                setSurpriseRevealed((v) => !v);
-              }
-            }}
-            aria-label="Classified Committee Surprise — Hover or tap to inspect"
-            className="relative flex min-h-[220px] cursor-pointer flex-col items-center justify-center overflow-hidden border-0 bg-transparent p-8 text-center shadow-none sm:min-h-[260px] sm:p-12"
+            aria-label="Locked Surprise Committee — Classified"
+            className="relative overflow-hidden rounded-2xl border border-[#cba258]/30 bg-[#0B0B10]/94 p-6 shadow-[0_24px_60px_rgba(0,0,0,0.85)] sm:p-8"
           >
-            <img
-              src={BRAND_ASSETS.eclipseSpaceBg}
-              alt=""
-              referrerPolicy="no-referrer"
-              aria-hidden="true"
-              className={`pointer-events-none absolute inset-0 h-full w-full object-cover transition-all duration-500 ${
-                surpriseRevealed ? 'scale-105 opacity-35 blur-0' : 'opacity-20 blur-sm'
-              }`}
-              style={{
-                maskImage:
-                  'radial-gradient(ellipse 75% 70% at 50% 50%, black 30%, transparent 100%)',
-                WebkitMaskImage:
-                  'radial-gradient(ellipse 75% 70% at 50% 50%, black 30%, transparent 100%)',
-              }}
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#060608]/80 via-[#060608]/45 to-[#060608]/90"
-            />
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.09] pb-4">
+              <div className="flex items-center gap-2.5 font-mono text-[11px] font-medium tracking-[0.2em] uppercase text-[#cba258]">
+                <Lock className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>Surprise Committee</span>
+              </div>
 
-            <div className="relative z-10 flex flex-col items-center">
               <div
-                className={`flex h-12 w-12 items-center justify-center rounded-full border transition-all duration-300 ${
-                  surpriseRevealed
-                    ? 'border-[#cba258]/70 bg-transparent'
-                    : 'border-white/[0.14] bg-transparent'
-                }`}
+                aria-label="Classified Stamp"
+                className="inline-block -rotate-6 border-2 border-[#8E2A1E] px-3.5 py-1 font-typewriter text-sm font-bold tracking-[0.24em] uppercase text-[#8E2A1E] shadow-[inset_0_0_0_1px_rgba(142,42,30,0.22)] sm:text-base"
               >
-                {surpriseRevealed ? (
-                  <Sparkles className="h-5 w-5 text-[#cba258]" />
-                ) : (
-                  <Lock className="h-5 w-5 text-[#cba258]" />
-                )}
+                CLASSIFIED
+              </div>
+            </div>
+
+            <div className="mt-5 space-y-4">
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="font-mono text-[11px] tracking-[0.16em] uppercase text-[#9A958C]">
+                  Chamber:
+                </span>
+                <span
+                  aria-label="Redacted chamber name"
+                  className="inline-block h-6 w-44 border border-white/[0.14] bg-black sm:w-64"
+                />
               </div>
 
-              <div className="mt-5 flex items-center gap-2 font-mono text-[11px] font-medium tracking-[0.22em] uppercase text-[#cba258]">
-                <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Classified Chamber Dossier</span>
+              <div className="space-y-2">
+                <span className="block font-mono text-[11px] tracking-[0.16em] uppercase text-[#9A958C]">
+                  Agenda Briefing:
+                </span>
+                <div
+                  aria-label="Redacted agenda line 1"
+                  className="h-4 w-full border border-white/[0.12] bg-black"
+                />
+                <div
+                  aria-label="Redacted agenda line 2"
+                  className="h-4 w-4/5 border border-white/[0.12] bg-black"
+                />
               </div>
 
-              <div className="mt-3 flex min-h-[72px] flex-col items-center justify-center">
-                <AnimatePresence mode="wait">
-                  {surpriseRevealed ? (
-                    <motion.div
-                      key="revealed"
-                      initial={{ opacity: 0, y: 6, filter: 'blur(6px)' }}
-                      animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                      exit={{ opacity: 0, y: -4, filter: 'blur(6px)' }}
-                      transition={{ duration: 0.25 }}
-                      className="space-y-1.5"
-                    >
-                      <h3 className="font-serif text-2xl font-medium text-[#cba258] sm:text-3xl">
-                        Multiple Surprise Chambers (Based on Delegates)
-                      </h3>
-                      <p className="text-xs text-[#9A958C] sm:text-sm">
-                        1 confirmed mystery chamber + 3–4 more unlocked based on delegate count!
-                      </p>
-                    </motion.div>
-                  ) : (
-                    <motion.div
-                      key="locked"
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      exit={{ opacity: 0 }}
-                      transition={{ duration: 0.2 }}
-                      className="space-y-2"
-                    >
-                      <h3 className="font-serif text-2xl font-medium tracking-wider text-[#f5f0e6] sm:text-3xl">
-                        [ ACCESS RESTRICTED · SURPRISE ]
-                      </h3>
-                      <p className="text-xs text-[#9A958C] sm:text-sm">
-                        Multiple Surprise Chambers (Based on Delegates) — Hover or tap to inspect
-                      </p>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+              <div className="flex items-center justify-between border-t border-white/[0.08] pt-4 text-xs text-[#9A958C]">
+                <span>Identity &amp; mandate locked until official reveal.</span>
+                <span className="font-mono text-[10px] tracking-[0.18em] uppercase text-[#cba258]">
+                  Locked
+                </span>
               </div>
             </div>
           </div>

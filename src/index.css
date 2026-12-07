@@ -3,6 +3,7 @@
 @theme {
   --font-serif: "Cormorant Garamond", Georgia, Cambria, "Times New Roman", Times, serif;
   --font-sans: "Space Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-typewriter: "Special Elite", "Courier New", Courier, monospace;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --color-void: #060608;
   --color-surface: #0B0B10;
@@ -41,6 +42,41 @@
   section[id] {
     scroll-margin-top: 6.5rem;
   }
+}
+
+/* Classified Intelligence Dossier Surfaces */
+.dossier-desk-bg {
+  background-color: #0B0907;
+  background-image:
+    radial-gradient(ellipse 72% 48% at 50% 6%, rgba(201, 168, 76, 0.09) 0%, rgba(168, 128, 62, 0.03) 45%, transparent 75%),
+    radial-gradient(circle at 50% 50%, rgba(28, 22, 16, 0.35) 0%, rgba(11, 9, 7, 0.96) 85%);
+}
+
+.dossier-grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.065'/%3E%3C/svg%3E");
+}
+
+.dossier-paper {
+  background-color: #E9DFC7;
+  background-image:
+    radial-gradient(ellipse 90% 60% at 50% 0%, rgba(255, 249, 234, 0.42), transparent 65%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23p)' opacity='0.045'/%3E%3C/svg%3E");
+  color: #1C1710;
+}
+
+.dossier-ruled-sheet {
+  background-color: #E9DFC7;
+  background-image:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent 39px,
+      rgba(28, 23, 16, 0.075) 39px,
+      rgba(28, 23, 16, 0.075) 40px
+    ),
+    radial-gradient(ellipse 90% 40% at 50% 0%, rgba(255, 249, 234, 0.36), transparent 65%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='r'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23r)' opacity='0.045'/%3E%3C/svg%3E");
+  color: #1C1710;
 }
 
 .pb-safe {

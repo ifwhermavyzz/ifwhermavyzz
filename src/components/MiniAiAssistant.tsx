@@ -895,7 +895,7 @@ export const MiniAiAssistant = React.memo(function MiniAiAssistant() {
         )}
       </AnimatePresence>
 
-      {/* Cult UI Dynamic Island Capsule Trigger */}
+      {/* Compact round icon on mobile; pill trigger on md+ desktop */}
       <motion.button
         type="button"
         layout
@@ -905,9 +905,9 @@ export const MiniAiAssistant = React.memo(function MiniAiAssistant() {
         transition={{ type: 'spring', stiffness: 420, damping: 32 }}
         aria-expanded={open}
         aria-label={open ? 'Close Mini Aura AI' : 'Open Mini Aura AI'}
-        className="group relative inline-flex h-11 items-center gap-2.5 rounded-full border border-[#C9A84C]/35 bg-[#0B0B0F]/92 px-3.5 text-xs font-medium tracking-wide text-[#F3EFE6] shadow-[0_12px_40px_-8px_rgba(0,0,0,0.85)] backdrop-blur-md transition-colors duration-200 will-change-transform hover:border-[#C9A84C]/70 sm:h-12 sm:px-4"
+        className="group relative inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#C9A84C]/45 bg-[#0B0907] p-0 text-xs font-medium tracking-wide text-[#F3EFE6] shadow-[0_8px_24px_rgba(0,0,0,0.7)] transition-colors duration-200 will-change-transform hover:border-[#C9A84C] md:h-11 md:w-auto md:gap-2.5 md:px-4"
       >
-        <span className="relative flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#E6D399] via-[#C9A84C] to-[#9A7A2C] text-[#060608]">
+        <span className="relative flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#C9A84C] text-[#0B0907]">
           {open ? (
             <X className="h-3.5 w-3.5" />
           ) : (
@@ -921,7 +921,7 @@ export const MiniAiAssistant = React.memo(function MiniAiAssistant() {
             </svg>
           )}
         </span>
-        <span className="whitespace-nowrap text-[#F3EFE6]">Mini Aura AI</span>
+        <span className="hidden whitespace-nowrap text-[#F3EFE6] md:inline">Mini Aura AI</span>
       </motion.button>
     </div>
   );

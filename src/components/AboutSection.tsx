@@ -84,7 +84,7 @@ export const AboutSection = React.memo(function AboutSection() {
     <section
       ref={sectionRef}
       id="about"
-      className="relative z-10 mx-auto w-full max-w-6xl px-4 py-20 sm:px-6 lg:px-8 lg:py-32"
+      className="relative z-10 mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 lg:px-8 lg:py-20"
     >
       {/* Open Two-Column Boxless Architectural Mandate */}
       <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-12 lg:gap-16">
@@ -169,12 +169,12 @@ export const AboutSection = React.memo(function AboutSection() {
       <motion.div
         ref={globeContainerRef}
         style={disableScrub ? undefined : { scale: globeScale }}
-        className="mx-auto mt-14 max-w-4xl will-change-transform sm:mt-16"
+        className="mx-auto mt-10 max-w-4xl will-change-transform sm:mt-12"
       >
         {shouldLoadGlobe ? (
           <Suspense
             fallback={
-              <div className="flex h-[320px] items-center justify-center font-mono text-[11px] tracking-[0.22em] uppercase text-[#9A958C] sm:h-[380px]">
+              <div className="flex h-[280px] items-center justify-center font-mono text-[11px] tracking-[0.22em] uppercase text-[#9A958C] sm:h-[340px]">
                 Loading 3D Astrolabe
               </div>
             }
@@ -182,14 +182,14 @@ export const AboutSection = React.memo(function AboutSection() {
             <AuroraAstrolabe3D />
           </Suspense>
         ) : (
-          <div className="flex h-[320px] items-center justify-center font-mono text-[11px] tracking-[0.22em] uppercase text-[#9A958C] sm:h-[380px]">
+          <div className="flex h-[280px] items-center justify-center font-mono text-[11px] tracking-[0.22em] uppercase text-[#9A958C] sm:h-[340px]">
             Initializing 3D Astrolabe
           </div>
         )}
       </motion.div>
 
       {/* Hairline Chamber Index Strip */}
-      <div className="mt-12 border-y border-white/[0.09] py-4 text-center">
+      <div className="mt-8 border-y border-white/[0.09] py-4 text-center">
         <p className="font-mono text-[11px] font-medium tracking-[0.24em] uppercase text-[#9A958C]">
           Featuring Chambers
         </p>

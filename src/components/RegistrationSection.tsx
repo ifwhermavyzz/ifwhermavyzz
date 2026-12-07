@@ -7,7 +7,7 @@ export function RegistrationSection() {
     <section
       id="contact"
       aria-labelledby="secretariat-status-heading"
-      className="relative z-10 mx-auto w-full max-w-4xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28"
+      className="relative z-10 mx-auto w-full max-w-4xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16"
     >
       <div className="mb-10 text-center">
         <p className="font-mono text-[11px] font-medium tracking-[0.22em] uppercase text-[#C9A84C]">

@@ -12,9 +12,10 @@ import { AboutSection } from './components/AboutSection';
 import { CommitteesSection } from './components/CommitteesSection';
 import { ExperienceSection } from './components/ExperienceSection';
 import {
-  DelegateRegistrationSection,
+  ApplyDossierPage,
   RegistrationTarget,
-} from './components/DelegateRegistrationSection';
+} from './components/ApplyDossierPage';
+import { RegistrationTeaserSection } from './components/RegistrationTeaserSection';
 import { RegistrationSection } from './components/RegistrationSection';
 import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
@@ -29,8 +30,16 @@ const AuroraDriftGame = lazy(() =>
 
 gsap.registerPlugin(ScrollTrigger);
 
+function normalizePath(pathname: string): string {
+  const cleaned = pathname.replace(/\/+$/, '');
+  return cleaned || '/';
+}
+
 export default function App() {
   const isMobile = useIsTouchDevice();
+  const [pathname, setPathname] = useState<string>(() =>
+    normalizePath(window.location.pathname)
+  );
   const [activeSection, setActiveSection] = useState<NavSectionId>('home');
   const [shouldLoadGame, setShouldLoadGame] = useState(false);
   const [registrationTarget, setRegistrationTarget] = useState<RegistrationTarget | null>(null);
@@ -38,7 +47,36 @@ export default function App() {
   const mainRef = useRef<HTMLElement | null>(null);
   const gameSentinelRef = useRef<HTMLDivElement | null>(null);
 
+  const isApplyRoute = pathname === '/apply';
+
   useEffect(() => {
+    const handlePopState = () => {
+      setPathname(normalizePath(window.location.pathname));
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  const navigateToApply = useCallback((target: RegistrationTarget | null = null) => {
+    setRegistrationTarget(target);
+    if (normalizePath(window.location.pathname) !== '/apply') {
+      window.history.pushState(null, '', '/apply');
+      setPathname('/apply');
+    }
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
+  const navigateToHome = useCallback(() => {
+    if (normalizePath(window.location.pathname) !== '/') {
+      window.history.pushState(null, '', '/');
+      setPathname('/');
+    }
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
+  useEffect(() => {
+    if (isApplyRoute) return;
+
     const lenis = new Lenis({
       lerp: 0.085,
       smoothWheel: true,
@@ -86,9 +124,10 @@ export default function App() {
       lenis.destroy();
       lenisRef.current = null;
     };
-  }, []);
+  }, [isApplyRoute]);
 
   useEffect(() => {
+    if (isApplyRoute) return;
     const el = gameSentinelRef.current;
     if (!el || shouldLoadGame) return;
 
@@ -104,7 +143,7 @@ export default function App() {
 
     observer.observe(el);
     return () => observer.disconnect();
-  }, [shouldLoadGame]);
+  }, [isApplyRoute, shouldLoadGame]);
 
   const scrollToSection = useCallback((id: NavSectionId) => {
     setActiveSection(id);
@@ -119,6 +158,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    if (isApplyRoute) return;
     const sectionIds: NavSectionId[] = [
       'home',
       'about',
@@ -155,97 +195,103 @@ export default function App() {
     return () => {
       observers.forEach((obs) => obs.disconnect());
     };
-  }, []);
+  }, [isApplyRoute]);
 
   const handleRegisterClick = useCallback(() => {
-    scrollToSection('delegate-registration');
-  }, [scrollToSection]);
+    navigateToApply(null);
+  }, [navigateToApply]);
 
   const handleRegisterCommittee = useCallback(
     (committeeId: Committee['id']) => {
       const nonce = Date.now();
       if (committeeId === 'CBI') {
-        setRegistrationTarget({ tab: 'double', nonce });
+        navigateToApply({ tab: 'double', nonce });
       } else if (committeeId === 'IPL') {
-        setRegistrationTarget({ tab: 'triple', nonce });
+        navigateToApply({ tab: 'triple', nonce });
       } else if (committeeId === 'IPC') {
-        setRegistrationTarget({ tab: 'single', committee: 'IPC - Journalism', nonce });
+        navigateToApply({ tab: 'single', committee: 'IPC - Journalism', nonce });
       } else {
-        setRegistrationTarget({ tab: 'single', committee: committeeId, nonce });
+        navigateToApply({ tab: 'single', committee: committeeId, nonce });
       }
-      scrollToSection('delegate-registration');
     },
-    [scrollToSection]
+    [navigateToApply]
   );
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="relative min-h-screen bg-[#060608] text-[#F3EFE6]">
-        {/* Preloader Curtain */}
-        <Preloader />
+      {isApplyRoute ? (
+        <ApplyDossierPage
+          preselectedTarget={registrationTarget}
+          onBackToHome={navigateToHome}
+        />
+      ) : (
+        <div className="relative min-h-screen bg-[#060608] text-[#F3EFE6]">
+          {/* Preloader Curtain */}
+          <Preloader />
 
-        {/* Global Space Background with Parallax Scroll + R3F Golden Stars & Bubbles */}
-        <SpaceParallaxBackground />
+          {/* Global Space Background with Parallax Scroll + R3F Golden Stars & Bubbles */}
+          <SpaceParallaxBackground />
 
-        {/* Global Cursor-Following Golden Background Spotlight (Desktop only) */}
-        {!isMobile && <BackgroundSpotlight />}
+          {/* Global Cursor-Following Golden Background Spotlight (Desktop only) */}
+          {!isMobile && <BackgroundSpotlight />}
 
-        {/* Floating Pill Navbar with 1px Scroll Progress Indicator */}
-        <Navbar activeSection={activeSection} onNavigate={scrollToSection} />
+          {/* Floating Pill Navbar with 1px Scroll Progress Indicator */}
+          <Navbar activeSection={activeSection} onNavigate={scrollToSection} />
 
-        {/* Main Content */}
-        <main ref={mainRef} className="relative z-10 pt-24">
-          <HeroSection
-            onRegisterClick={handleRegisterClick}
-            onPlayGameClick={() => scrollToSection('game')}
-            onExploreAbout={() => scrollToSection('about')}
-          />
+          {/* Main Content */}
+          <main ref={mainRef} className="relative z-10 pt-20 sm:pt-24">
+            <HeroSection
+              onRegisterClick={handleRegisterClick}
+              onPlayGameClick={() => scrollToSection('game')}
+              onExploreAbout={() => scrollToSection('about')}
+            />
 
-          <AboutSection />
+            <AboutSection />
 
-          <CommitteesSection onRegisterCommittee={handleRegisterCommittee} />
+            <CommitteesSection onRegisterCommittee={handleRegisterCommittee} />
 
-          <ExperienceSection />
+            <ExperienceSection />
 
-          <div ref={gameSentinelRef}>
-            {shouldLoadGame ? (
-              <Suspense
-                fallback={
-                  <section
-                    id="game"
-                    className="relative z-10 mx-auto flex min-h-[540px] w-full max-w-6xl items-center justify-center px-4 py-16 text-[11px] tracking-[0.22em] uppercase text-[#C9A84C]/80 sm:px-6 lg:px-8 lg:py-24"
-                  >
-                    Loading Aurora Ascent
-                  </section>
-                }
-              >
-                <AuroraDriftGame />
-              </Suspense>
-            ) : (
-              <section
-                id="game"
-                className="relative z-10 mx-auto flex min-h-[540px] w-full max-w-6xl items-center justify-center px-4 py-16 text-[11px] tracking-[0.22em] uppercase text-[#9A958C] sm:px-6 lg:px-8 lg:py-24"
-              >
-                Aurora Ascent · Scroll to Launch
-              </section>
-            )}
-          </div>
+            <div ref={gameSentinelRef}>
+              {shouldLoadGame ? (
+                <Suspense
+                  fallback={
+                    <section
+                      id="game"
+                      className="relative z-10 mx-auto flex min-h-[420px] w-full max-w-6xl items-center justify-center px-4 py-12 text-[11px] tracking-[0.22em] uppercase text-[#C9A84C]/80 sm:px-6 lg:px-8 lg:py-20"
+                    >
+                      Loading Aurora Ascent
+                    </section>
+                  }
+                >
+                  <AuroraDriftGame />
+                </Suspense>
+              ) : (
+                <section
+                  id="game"
+                  className="relative z-10 mx-auto flex min-h-[420px] w-full max-w-6xl items-center justify-center px-4 py-12 text-[11px] tracking-[0.22em] uppercase text-[#9A958C] sm:px-6 lg:px-8 lg:py-20"
+                >
+                  Aurora Ascent · Scroll to Launch
+                </section>
+              )}
+            </div>
 
-          <DelegateRegistrationSection preselectedTarget={registrationTarget} />
+            <RegistrationTeaserSection onOpenFile={handleRegisterClick} />
 
-          <RegistrationSection />
+            <RegistrationSection />
 
-          <ContactSection />
-        </main>
+            <ContactSection />
+          </main>
 
-        <Footer onNavigate={scrollToSection} />
+          <Footer onNavigate={scrollToSection} />
 
-        {/* Floating Mini AI Assistant FAB & Chat UI */}
-        <MiniAiAssistant />
+          {/* Floating Mini AI Assistant (hidden on /apply; compact round icon on mobile) */}
+          <MiniAiAssistant />
 
-        {/* Desktop Custom Glowing Cursor */}
-        <CustomGlowingCursor />
-      </div>
+          {/* Desktop Custom Glowing Cursor */}
+          <CustomGlowingCursor />
+        </div>
+      )}
     </MotionConfig>
   );
 }

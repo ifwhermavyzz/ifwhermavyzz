@@ -71,7 +71,7 @@ export function ContactSection() {
     <section
       id="founder-contact"
       aria-labelledby="founder-contact-heading"
-      className="relative z-10 mx-auto w-full max-w-5xl px-4 pt-8 pb-20 sm:px-6 lg:px-8 lg:pb-28"
+      className="relative z-10 mx-auto w-full max-w-5xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16"
     >
       <motion.div
         initial={{ opacity: 0, y: 20 }}

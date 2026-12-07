@@ -54,10 +54,10 @@ export const ExperienceSection = React.memo(function ExperienceSection() {
   return (
     <section
       id="experience"
-      className="relative z-10 mx-auto w-full max-w-6xl px-4 py-20 sm:px-6 lg:px-8 lg:py-32"
+      className="relative z-10 mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 lg:px-8 lg:py-20"
     >
       {/* 2-Column Architectural Split: Sticky Stage + 1px Hairline Index */}
-      <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-14">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-14">
         {/* Left Sticky Column */}
         <div className="lg:col-span-5 lg:sticky lg:top-32 lg:self-start">
           <p className="font-mono text-[11px] font-medium tracking-[0.22em] uppercase text-[#C9A84C]">
@@ -73,8 +73,8 @@ export const ExperienceSection = React.memo(function ExperienceSection() {
             galas—is engineered as a complete diplomatic cultural stage.
           </p>
 
-          {/* Live Frosted Preview Readout */}
-          <div className="mt-8 rounded-2xl border border-white/[0.09] bg-[#0B0B10]/78 p-6 backdrop-blur-xl sm:p-7">
+          {/* Live Frosted Preview Readout (Desktop split only to avoid duplicating Delegate Kit on mobile) */}
+          <div className="mt-8 hidden rounded-2xl border border-white/[0.09] bg-[#0B0B10]/78 p-6 backdrop-blur-xl sm:p-7 lg:block">
             <AnimatePresence mode="wait">
               <motion.div
                 key={`${activeItem.id}-${isActiveSurprise && twistDecoded ? 'decoded' : 'std'}`}

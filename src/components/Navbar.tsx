@@ -41,7 +41,7 @@ export function Navbar({ activeSection, onNavigate }: NavbarProps) {
 
   return (
     <header className="pointer-events-none fixed inset-x-0 top-0 z-50 flex flex-col items-center px-4 pt-3.5 sm:px-6 sm:pt-5">
-      <div className="pointer-events-auto flex w-full max-w-5xl items-center justify-between gap-8 rounded-full border border-white/[0.08] bg-[#0B0B10]/75 px-4 py-2 backdrop-blur-xl shadow-[0_20px_50px_-18px_rgba(0,0,0,0.9)] sm:px-5 lg:px-6">
+      <div className="pointer-events-auto flex w-full max-w-5xl items-center justify-between gap-8 rounded-full border border-white/[0.12] bg-[#0B0B10]/96 px-4 py-2 backdrop-blur-xl shadow-[0_20px_50px_-18px_rgba(0,0,0,0.95)] sm:px-5 lg:px-6">
         {/* Zone 1: Brand Crest & Wordmark */}
         <a
           href="#home"
@@ -124,7 +124,7 @@ export function Navbar({ activeSection, onNavigate }: NavbarProps) {
         />
       </div>
 
-      {/* Mobile Glass Drawer */}
+      {/* Mobile Drawer */}
       <AnimatePresence>
         {mobileOpen && (
           <motion.nav
@@ -133,7 +133,7 @@ export function Navbar({ activeSection, onNavigate }: NavbarProps) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -8, scale: 0.98 }}
             transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            className="pointer-events-auto obsidian-surface mt-2.5 flex w-full max-w-5xl flex-col gap-1 rounded-2xl p-3 md:hidden"
+            className="pointer-events-auto mt-2.5 flex w-full max-w-5xl flex-col gap-1 rounded-2xl border border-white/[0.12] bg-[#0B0B10]/98 p-3 shadow-[0_20px_50px_rgba(0,0,0,0.95)] md:hidden"
           >
             {NAV_ITEMS.map((item) => {
               const isActive = activeSection === item.id;
