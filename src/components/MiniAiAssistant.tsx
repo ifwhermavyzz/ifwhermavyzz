@@ -496,7 +496,7 @@ export const MiniAiAssistant = React.memo(function MiniAiAssistant() {
   };
 
   const chipClass =
-    'rounded-full border border-white/[0.12] bg-[#060608]/85 px-3 py-1.5 text-[11px] font-medium text-[#E6D399] transition-colors duration-150 hover:border-[#C9A84C] hover:bg-[#C9A84C]/12 hover:text-[#F3EFE6] disabled:opacity-50';
+    'rounded-full bg-[#18100B] px-3 py-1.5 text-[11px] font-medium text-[#E6D399] transition-colors duration-150 hover:bg-[#2A180D] hover:text-[#F4E9D2] disabled:opacity-50';
 
   return (
     <div className="pb-safe mb-safe fixed right-4 bottom-4 z-[9990] flex max-w-[calc(100vw-2rem)] flex-col items-end sm:right-6 sm:bottom-6">
@@ -510,18 +510,12 @@ export const MiniAiAssistant = React.memo(function MiniAiAssistant() {
             transition={{ type: 'spring', stiffness: 360, damping: 30 }}
             role="dialog"
             aria-label="Mini Aura AI Diplomatic Assistant"
-            className="relative mb-3 flex max-h-[calc(100dvh-6.5rem)] w-[calc(100vw-2rem)] max-w-[400px] flex-col overflow-hidden rounded-2xl border border-white/[0.1] bg-[#0B0B0F]/96 shadow-[0_24px_80px_-10px_rgba(0,0,0,0.94)] backdrop-blur-md will-change-transform md:bg-[#0B0B0F]/94 md:backdrop-blur-xl"
+            className="relative mb-3 flex max-h-[calc(100dvh-6.5rem)] w-[calc(100vw-2rem)] max-w-[400px] flex-col overflow-hidden rounded-2xl bg-[#0E0A07]/96 shadow-[0_24px_80px_-10px_rgba(0,0,0,0.96)] backdrop-blur-md will-change-transform md:backdrop-blur-xl"
           >
-            {/* 1px Champagne-Gold Top Hairline */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#C9A84C]/80 to-transparent"
-            />
-
             {/* Header */}
-            <div className="relative z-10 flex items-center justify-between border-b border-white/[0.08] bg-[#0B0B0F]/95 px-4 py-3">
+            <div className="relative z-10 flex items-center justify-between bg-[#140E0A]/95 px-4 py-3">
               <div className="flex items-center gap-3">
-                <div className="flex h-8 w-8 items-center justify-center rounded-full border border-[#C9A84C]/45 bg-[#060608]">
+                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#24160D]">
                   <svg
                     viewBox="0 0 24 24"
                     className="h-4 w-4 text-[#E6D399]"
@@ -535,10 +529,10 @@ export const MiniAiAssistant = React.memo(function MiniAiAssistant() {
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <h3 className="font-serif text-sm font-medium tracking-wide text-[#F3EFE6]">
+                    <h3 className="font-serif text-sm font-medium tracking-wide text-[#F4E9D2]">
                       Mini Aura AI
                     </h3>
-                    <span className="text-[9px] tracking-[0.18em] uppercase text-[#9A958C]">
+                    <span className="text-[9px] tracking-[0.18em] uppercase text-[#B6A38C]">
                       · {guideMode === 'ai' ? 'Gemini' : 'Guide'}
                     </span>
                   </div>
@@ -554,7 +548,7 @@ export const MiniAiAssistant = React.memo(function MiniAiAssistant() {
                   onClick={handleReset}
                   aria-label="Restart Mini Aura conversation"
                   title="Start Over"
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-transparent text-[#9A958C] transition-colors hover:border-white/[0.1] hover:bg-white/[0.04] hover:text-[#F3EFE6]"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-full text-[#B6A38C] transition-colors hover:bg-white/[0.06] hover:text-[#F4E9D2]"
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
                 </button>
@@ -562,7 +556,7 @@ export const MiniAiAssistant = React.memo(function MiniAiAssistant() {
                   type="button"
                   onClick={() => setOpen(false)}
                   aria-label="Close Mini Aura AI"
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-transparent text-[#9A958C] transition-colors hover:border-white/[0.1] hover:bg-white/[0.04] hover:text-[#F3EFE6]"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-full text-[#B6A38C] transition-colors hover:bg-white/[0.06] hover:text-[#F4E9D2]"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -572,7 +566,6 @@ export const MiniAiAssistant = React.memo(function MiniAiAssistant() {
             {/* Messages Thread */}
             <div
               ref={listRef}
-              data-lenis-prevent
               className="relative z-10 flex min-h-[160px] max-h-[42dvh] flex-1 flex-col gap-3 overflow-y-auto px-3.5 py-3.5 sm:max-h-72 sm:min-h-[220px] sm:px-4 sm:py-4"
             >
               {messages.map((msg) => (
@@ -588,8 +581,8 @@ export const MiniAiAssistant = React.memo(function MiniAiAssistant() {
                   <div
                     className={`max-w-[90%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed ${
                       msg.sender === 'user'
-                        ? 'bg-gradient-to-r from-[#C9A84C] via-[#E6D399] to-[#B59238] font-medium text-[#060608]'
-                        : 'border border-white/[0.08] bg-[#060608]/85 text-[#F3EFE6]'
+                        ? 'bg-gradient-to-r from-[#C9A84C] via-[#E6D399] to-[#B59238] font-medium text-[#080604]'
+                        : 'bg-[#16100B] text-[#F4E9D2]'
                     }`}
                   >
                     {msg.text && <div>{renderMessageText(msg.text)}</div>}
@@ -602,24 +595,24 @@ export const MiniAiAssistant = React.memo(function MiniAiAssistant() {
                               href={line.href}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="block rounded-xl border border-white/[0.1] bg-[#0B0B0F] px-2.5 py-2 transition-colors hover:border-[#C9A84C]/55"
+                              className="block rounded-xl bg-[#0E0A07] px-2.5 py-2 transition-colors hover:bg-[#24160D]"
                             >
                               <span className="block text-[11px] font-medium tracking-wide text-[#E6D399]">
                                 {line.label}
                               </span>
-                              <span className="mt-0.5 block text-[11.5px] leading-relaxed text-[#9A958C] underline decoration-[#C9A84C]/50 underline-offset-2">
+                              <span className="mt-0.5 block text-[11.5px] leading-relaxed text-[#B6A38C] underline decoration-[#C9A84C]/50 underline-offset-2">
                                 {line.body}
                               </span>
                             </a>
                           ) : (
                             <div
                               key={line.label}
-                              className="rounded-xl border border-white/[0.08] bg-[#0B0B0F]/80 px-2.5 py-2"
+                              className="rounded-xl bg-[#0E0A07] px-2.5 py-2"
                             >
                               <span className="block text-[11px] font-medium tracking-wide text-[#E6D399]">
                                 {line.label}
                               </span>
-                              <span className="mt-0.5 block text-[11.5px] leading-relaxed text-[#9A958C]">
+                              <span className="mt-0.5 block text-[11.5px] leading-relaxed text-[#B6A38C]">
                                 {line.body}
                               </span>
                             </div>
@@ -637,7 +630,7 @@ export const MiniAiAssistant = React.memo(function MiniAiAssistant() {
                   animate={{ opacity: 1, y: 0 }}
                   className="flex items-start"
                 >
-                  <div className="inline-flex items-center gap-2 rounded-2xl border border-white/[0.08] bg-[#060608]/85 px-3.5 py-2 text-[11px] text-[#9A958C]">
+                  <div className="inline-flex items-center gap-2 rounded-2xl bg-[#16100B] px-3.5 py-2 text-[11px] text-[#B6A38C]">
                     <Loader2 className="h-3 w-3 animate-spin text-[#C9A84C]" aria-hidden="true" />
                     <span>Mini Aura is thinking...</span>
                   </div>
@@ -646,7 +639,7 @@ export const MiniAiAssistant = React.memo(function MiniAiAssistant() {
             </div>
 
             {/* State-Driven Interactive Chip Tray / Speech Input */}
-            <div className="relative z-10 border-t border-white/[0.08] bg-[#060608]/75 px-3.5 py-3">
+            <div className="relative z-10 bg-[#0B0806]/90 px-3.5 py-3">
               <AnimatePresence mode="wait">
                 {chatState === 'welcome' && (
                   <motion.div
@@ -767,7 +760,7 @@ export const MiniAiAssistant = React.memo(function MiniAiAssistant() {
                       type="button"
                       disabled={isThinking}
                       onClick={() => setChatState('choose_committee')}
-                      className="rounded-full border border-white/[0.08] bg-transparent px-2.5 py-1.5 text-[11px] text-[#9A958C] transition-colors hover:border-[#C9A84C]/45 hover:text-[#E6D399]"
+                      className="rounded-full bg-transparent px-2.5 py-1.5 text-[11px] text-[#B6A38C] transition-colors hover:text-[#E6D399]"
                     >
                       Switch Committee
                     </button>
@@ -781,7 +774,7 @@ export const MiniAiAssistant = React.memo(function MiniAiAssistant() {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -6 }}
                     transition={{ duration: 0.2 }}
-                    className="flex items-center justify-between gap-2 text-[11px] text-[#9A958C]"
+                    className="flex items-center justify-between gap-2 text-[11px] text-[#B6A38C]"
                   >
                     <span>Type your speech topic below and hit Send.</span>
                     <button
@@ -809,7 +802,7 @@ export const MiniAiAssistant = React.memo(function MiniAiAssistant() {
                       value={speechDraft}
                       onChange={(e) => setSpeechDraft(e.target.value)}
                       placeholder="Paste your MUN speech here for diplomatic critique..."
-                      className="w-full resize-none rounded-xl border border-white/[0.1] bg-[#0B0B0F] px-3 py-2 text-base text-[#F3EFE6] placeholder-[#9A958C]/65 outline-none focus:border-[#C9A84C] sm:text-xs"
+                      className="w-full resize-none rounded-xl bg-[#16100B] px-3 py-2 text-base text-[#F4E9D2] placeholder-[#B6A38C]/65 outline-none sm:text-xs"
                     />
                     <div className="flex items-center justify-between gap-2">
                       <button
@@ -817,14 +810,14 @@ export const MiniAiAssistant = React.memo(function MiniAiAssistant() {
                         onClick={() =>
                           setChatState(selectedCommittee ? 'committee_actions' : 'welcome')
                         }
-                        className="rounded-full px-3 py-1.5 text-[11px] text-[#9A958C] hover:text-[#F3EFE6]"
+                        className="rounded-full px-3 py-1.5 text-[11px] text-[#B6A38C] hover:text-[#F4E9D2]"
                       >
                         Cancel
                       </button>
                       <button
                         type="submit"
                         disabled={isThinking}
-                        className="rounded-full bg-gradient-to-r from-[#C9A84C] via-[#E6D399] to-[#B59238] px-4 py-1.5 text-[11px] font-semibold text-[#060608] transition-transform hover:scale-[1.02] active:scale-[0.97] disabled:opacity-60"
+                        className="rounded-full bg-gradient-to-r from-[#C9A84C] via-[#E6D399] to-[#B59238] px-4 py-1.5 text-[11px] font-semibold text-[#080604] transition-transform hover:scale-[1.02] active:scale-[0.97] disabled:opacity-60"
                       >
                         Submit for Review
                       </button>
@@ -856,7 +849,7 @@ export const MiniAiAssistant = React.memo(function MiniAiAssistant() {
                       type="button"
                       disabled={isThinking}
                       onClick={() => setChatState('choose_committee')}
-                      className="rounded-full border border-white/[0.08] bg-transparent px-2.5 py-1.5 text-[11px] text-[#9A958C] transition-colors hover:border-[#C9A84C]/45 hover:text-[#E6D399]"
+                      className="rounded-full bg-transparent px-2.5 py-1.5 text-[11px] text-[#B6A38C] transition-colors hover:text-[#E6D399]"
                     >
                       Explore Committees
                     </button>
@@ -868,7 +861,7 @@ export const MiniAiAssistant = React.memo(function MiniAiAssistant() {
             {/* Bottom Text Input */}
             <form
               onSubmit={handleTextSubmit}
-              className="relative z-10 flex items-center gap-2 border-t border-white/[0.08] bg-[#0B0B0F]/95 px-3 py-2.5"
+              className="relative z-10 flex items-center gap-2 bg-[#140E0A] px-3 py-2.5"
             >
               <input
                 type="text"
@@ -880,13 +873,13 @@ export const MiniAiAssistant = React.memo(function MiniAiAssistant() {
                     ? 'Enter your speech topic (e.g., Marine Plastics)...'
                     : 'Ask Mini Aura about speeches, ROP, venue...'
                 }
-                className="min-w-0 flex-1 bg-transparent px-2 py-1 text-base text-[#F3EFE6] placeholder-[#9A958C]/65 outline-none disabled:opacity-60 sm:text-xs"
+                className="min-w-0 flex-1 bg-transparent px-2 py-1 text-base text-[#F4E9D2] placeholder-[#B6A38C]/65 outline-none disabled:opacity-60 sm:text-xs"
               />
               <button
                 type="submit"
                 disabled={isThinking || !input.trim()}
                 aria-label="Send message to Mini Aura AI"
-                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-r from-[#C9A84C] via-[#E6D399] to-[#B59238] text-[#060608] transition-transform hover:scale-105 active:scale-95 disabled:opacity-45 sm:h-8 sm:w-8"
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-r from-[#C9A84C] via-[#E6D399] to-[#B59238] text-[#080604] transition-transform hover:scale-105 active:scale-95 disabled:opacity-45 sm:h-8 sm:w-8"
               >
                 <Send className="h-3.5 w-3.5" />
               </button>
@@ -895,7 +888,7 @@ export const MiniAiAssistant = React.memo(function MiniAiAssistant() {
         )}
       </AnimatePresence>
 
-      {/* Compact round icon on mobile; pill trigger on md+ desktop */}
+      {/* Compact round icon on mobile; borderless soft-fill pill trigger on md+ desktop */}
       <motion.button
         type="button"
         layout
@@ -905,9 +898,9 @@ export const MiniAiAssistant = React.memo(function MiniAiAssistant() {
         transition={{ type: 'spring', stiffness: 420, damping: 32 }}
         aria-expanded={open}
         aria-label={open ? 'Close Mini Aura AI' : 'Open Mini Aura AI'}
-        className="group relative inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#C9A84C]/45 bg-[#0B0907] p-0 text-xs font-medium tracking-wide text-[#F3EFE6] shadow-[0_8px_24px_rgba(0,0,0,0.7)] transition-colors duration-200 will-change-transform hover:border-[#C9A84C] md:h-11 md:w-auto md:gap-2.5 md:px-4"
+        className="group relative inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#160F0A]/95 p-0 text-xs font-medium tracking-wide text-[#F4E9D2] shadow-[0_12px_32px_rgba(0,0,0,0.85)] transition-colors duration-200 will-change-transform hover:bg-[#2A180D] md:h-11 md:w-auto md:gap-2.5 md:px-4"
       >
-        <span className="relative flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#C9A84C] text-[#0B0907]">
+        <span className="relative flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#C9A84C] text-[#080604]">
           {open ? (
             <X className="h-3.5 w-3.5" />
           ) : (
@@ -921,7 +914,7 @@ export const MiniAiAssistant = React.memo(function MiniAiAssistant() {
             </svg>
           )}
         </span>
-        <span className="hidden whitespace-nowrap text-[#F3EFE6] md:inline">Mini Aura AI</span>
+        <span className="hidden whitespace-nowrap text-[#F4E9D2] md:inline">Mini Aura AI</span>
       </motion.button>
     </div>
   );

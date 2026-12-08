@@ -1,8 +1,5 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
-import Lenis from 'lenis';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { MotionConfig } from 'motion/react';
 import { Preloader } from './components/Preloader';
 import { BackgroundSpotlight } from './components/BackgroundSpotlight';
@@ -22,6 +19,7 @@ import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
 import { MiniAiAssistant } from './components/MiniAiAssistant';
 import { CustomGlowingCursor } from './components/CustomGlowingCursor';
+import { Marquee3D } from './components/aceternity/Marquee3D';
 import { useIsTouchDevice } from './hooks/useIsMobileViewport';
 import type { Committee } from './data/committees';
 
@@ -29,7 +27,11 @@ const AuroraDriftGame = lazy(() =>
   import('./components/AuroraDriftGame').then((m) => ({ default: m.AuroraDriftGame }))
 );
 
-gsap.registerPlugin(ScrollTrigger);
+const AuroraReconDrone = lazy(() =>
+  import('./components/three/AuroraReconDrone').then((m) => ({
+    default: m.AuroraReconDrone,
+  }))
+);
 
 function normalizePath(pathname: string): string {
   const cleaned = pathname.replace(/\/+$/, '');
@@ -44,7 +46,6 @@ export default function App() {
   const [activeSection, setActiveSection] = useState<NavSectionId>('home');
   const [shouldLoadGame, setShouldLoadGame] = useState(false);
   const [registrationTarget, setRegistrationTarget] = useState<RegistrationTarget | null>(null);
-  const lenisRef = useRef<Lenis | null>(null);
   const mainRef = useRef<HTMLElement | null>(null);
   const gameSentinelRef = useRef<HTMLDivElement | null>(null);
 
@@ -77,59 +78,6 @@ export default function App() {
 
   useEffect(() => {
     if (isApplyRoute) return;
-
-    const lenis = new Lenis({
-      lerp: 0.085,
-      smoothWheel: true,
-      syncTouch: false,
-    });
-    lenisRef.current = lenis;
-
-    lenis.on('scroll', ScrollTrigger.update);
-
-    const tickerFn = (time: number) => {
-      lenis.raf(time * 1000);
-    };
-    gsap.ticker.add(tickerFn);
-    gsap.ticker.lagSmoothing(0);
-
-    // Subtle GSAP ScrollTrigger reveals across non-pinned page sections
-    const ctx = gsap.context(() => {
-      const sections = gsap.utils.toArray<HTMLElement>(
-        'main > section:not(#home):not(#committees)'
-      );
-      sections.forEach((sec) => {
-        gsap.fromTo(
-          sec,
-          { opacity: 0.72, y: 28 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 0.75,
-            ease: 'power2.out',
-            clearProps: 'transform',
-            scrollTrigger: {
-              trigger: sec,
-              start: 'top 88%',
-              end: 'top 45%',
-              toggleActions: 'play none none none',
-            },
-          }
-        );
-      });
-      ScrollTrigger.refresh();
-    }, mainRef);
-
-    return () => {
-      ctx.revert();
-      gsap.ticker.remove(tickerFn);
-      lenis.destroy();
-      lenisRef.current = null;
-    };
-  }, [isApplyRoute]);
-
-  useEffect(() => {
-    if (isApplyRoute) return;
     const el = gameSentinelRef.current;
     if (!el || shouldLoadGame) return;
 
@@ -152,11 +100,8 @@ export default function App() {
     if (id === 'game') setShouldLoadGame(true);
     const el = document.getElementById(id);
     if (!el) return;
-    if (lenisRef.current) {
-      lenisRef.current.scrollTo(el, { offset: -96 });
-    } else {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    const top = Math.max(0, el.getBoundingClientRect().top + window.scrollY - 76);
+    window.scrollTo({ top, behavior: 'smooth' });
   }, []);
 
   useEffect(() => {
@@ -185,7 +130,7 @@ export default function App() {
           });
         },
         {
-          rootMargin: '-36% 0px -46% 0px',
+          rootMargin: '-34% 0px -46% 0px',
           threshold: 0.01,
         }
       );
@@ -221,34 +166,43 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
+      {/* Keep Drone cached & strictly paused when on /apply */}
+      <Suspense fallback={null}>
+        <AuroraReconDrone paused={isApplyRoute} />
+      </Suspense>
+
       {isApplyRoute ? (
         <ApplyDossierPage
           preselectedTarget={registrationTarget}
           onBackToHome={navigateToHome}
         />
       ) : (
-        <div className="relative min-h-screen bg-[#060608] text-[#F3EFE6]">
+        <div className="relative min-h-screen bg-[#080604] text-[#F4E9D2]">
           {/* Preloader Curtain */}
           <Preloader />
 
-          {/* Global Space Background with Parallax Scroll + R3F Golden Stars & Bubbles */}
+          {/* Deep Black #080604 Backdrop + Soft Golden-Brown Glows + Star Constellation */}
           <SpaceParallaxBackground />
 
-          {/* Global Cursor-Following Golden Background Spotlight (Desktop only) */}
+          {/* Global Cursor-Following Subtle Gold Spotlight (Desktop only) */}
           {!isMobile && <BackgroundSpotlight />}
 
-          {/* Floating Pill Navbar with 1px Scroll Progress Indicator */}
-          <Navbar activeSection={activeSection} onNavigate={scrollToSection} />
+          {/* Minimal Borderless Top Header & Full-Screen Overlay Menu */}
+          <Navbar
+            activeSection={activeSection}
+            onNavigate={scrollToSection}
+            onOpenApply={handleRegisterClick}
+          />
 
           {/* Main Content */}
-          <main ref={mainRef} className="relative z-10 pt-20 sm:pt-24">
+          <main ref={mainRef} className="relative z-10">
             <HeroSection
               onRegisterClick={handleRegisterClick}
               onPlayGameClick={() => scrollToSection('game')}
               onExploreAbout={() => scrollToSection('about')}
             />
 
-            {/* Announcement Strip */}
+            {/* Borderless Open Announcement Strip */}
             <div
               role="region"
               aria-label="Delegate applications announcement"
@@ -260,18 +214,22 @@ export default function App() {
                   e.preventDefault();
                   handleRegisterClick();
                 }}
-                className="group flex flex-col items-center justify-between gap-3 rounded-2xl border border-[#C9A84C]/30 bg-[#0B0B10]/92 px-5 py-3.5 shadow-[0_12px_32px_rgba(0,0,0,0.6)] transition-colors duration-200 hover:border-[#C9A84C]/65 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C9A84C] sm:flex-row sm:px-6"
+                className="group flex flex-col items-center justify-between gap-3 px-4 py-3 transition-opacity duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C9A84C] sm:flex-row sm:px-6"
+                style={{
+                  background:
+                    'radial-gradient(ellipse 75% 100% at 50% 50%, rgba(120, 82, 34, 0.11), transparent 72%)',
+                }}
               >
                 <div className="flex flex-wrap items-center justify-center gap-3 text-center sm:justify-start sm:text-left">
-                  <span className="inline-block -rotate-3 border-2 border-[#8E2A1E] bg-[#8E2A1E]/15 px-2.5 py-0.5 font-typewriter text-[10px] font-bold tracking-[0.2em] uppercase text-[#D85648] shadow-[inset_0_0_0_1px_rgba(142,42,30,0.28)]">
+                  <span className="inline-block -rotate-3 font-typewriter text-[11px] font-bold tracking-[0.22em] uppercase text-[#D85648]">
                     OPEN
                   </span>
-                  <span className="font-sans text-sm font-medium text-[#F3EFE6] sm:text-base">
+                  <span className="font-sans text-sm font-medium text-[#F4E9D2] sm:text-base">
                     Delegate applications are now open.
                   </span>
                 </div>
 
-                <span className="inline-flex shrink-0 items-center gap-1.5 font-typewriter text-xs font-semibold tracking-[0.12em] uppercase text-[#C9A84C] transition-colors group-hover:text-[#E6D399]">
+                <span className="inline-flex shrink-0 items-center gap-1.5 font-typewriter text-xs font-semibold tracking-[0.12em] uppercase text-[#C9A84C] transition-colors group-hover:text-[#F4E9D2]">
                   <span>Open your file</span>
                   <ArrowUpRight
                     className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
@@ -283,7 +241,11 @@ export default function App() {
 
             <AboutSection />
 
+            <Marquee3D text="AURORA SUMMIT 1.0 • SIX CHAMBERS • ONE CONSTELLATION" />
+
             <CommitteesSection onRegisterCommittee={handleRegisterCommittee} />
+
+            <Marquee3D text="BEYOND THE GAVEL • DIPLOMACY IN MOTION" />
 
             <ExperienceSection />
 
@@ -293,7 +255,7 @@ export default function App() {
                   fallback={
                     <section
                       id="game"
-                      className="relative z-10 mx-auto flex min-h-[420px] w-full max-w-6xl items-center justify-center px-4 py-12 text-[11px] tracking-[0.22em] uppercase text-[#C9A84C]/80 sm:px-6 lg:px-8 lg:py-20"
+                      className="relative z-10 mx-auto flex min-h-[420px] w-full max-w-5xl items-center justify-center px-4 py-12 text-[11px] tracking-[0.22em] uppercase text-[#C9A84C]/80 sm:px-6 lg:px-8 lg:py-20"
                     >
                       Loading Aurora Ascent
                     </section>
@@ -304,7 +266,7 @@ export default function App() {
               ) : (
                 <section
                   id="game"
-                  className="relative z-10 mx-auto flex min-h-[420px] w-full max-w-6xl items-center justify-center px-4 py-12 text-[11px] tracking-[0.22em] uppercase text-[#9A958C] sm:px-6 lg:px-8 lg:py-20"
+                  className="relative z-10 mx-auto flex min-h-[420px] w-full max-w-5xl items-center justify-center px-4 py-12 text-[11px] tracking-[0.22em] uppercase text-[#B6A38C] sm:px-6 lg:px-8 lg:py-20"
                 >
                   Aurora Ascent · Scroll to Launch
                 </section>

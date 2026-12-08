@@ -22,9 +22,9 @@ export function BackgroundSpotlight() {
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 z-[3] transition-opacity duration-300"
       style={{
-        opacity: 0.35,
+        opacity: 0.28,
         background:
-          'radial-gradient(520px circle at var(--spot-x, 50%) var(--spot-y, 35%), rgba(201, 168, 76, 0.08), rgba(230, 211, 153, 0.02) 42%, transparent 72%)',
+          'radial-gradient(520px circle at var(--spot-x, 50%) var(--spot-y, 35%), rgba(201, 168, 76, 0.085), rgba(90, 55, 23, 0.05) 42%, transparent 72%)',
       }}
     />
   );

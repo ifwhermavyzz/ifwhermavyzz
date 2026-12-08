@@ -1,4 +1,3 @@
-import { motion } from 'motion/react';
 import { Phone } from 'lucide-react';
 import { MagneticInteractive, WordRevealHeading } from './motion/EditorialPrimitives';
 
@@ -73,13 +72,8 @@ export function ContactSection() {
       aria-labelledby="founder-contact-heading"
       className="relative z-10 mx-auto w-full max-w-5xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16"
     >
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.15 }}
-        transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-      >
-        <div className="mb-12 flex flex-col justify-between gap-4 border-b border-white/[0.09] pb-8 md:flex-row md:items-end">
+      <div>
+        <div className="mb-12 flex flex-col justify-between gap-4 pb-4 md:flex-row md:items-end">
           <div>
             <p className="font-mono text-[11px] font-medium tracking-[0.22em] uppercase text-[#C9A84C]">
               06 // DIRECT INQUIRIES &amp; LEADERSHIP
@@ -88,21 +82,21 @@ export function ContactSection() {
               text="Secretariat Heads & Contact"
               as="h2"
               id="founder-contact-heading"
-              className="mt-3 font-serif text-4xl leading-[1.08] font-medium tracking-tight text-[#F3EFE6] sm:text-5xl [text-wrap:balance]"
+              className="mt-3 font-serif text-4xl leading-[1.08] font-medium tracking-tight text-[#F4E9D2] sm:text-5xl [text-wrap:balance]"
             />
           </div>
-          <p className="max-w-sm text-sm leading-relaxed text-[#9A958C]">
+          <p className="max-w-sm text-sm leading-relaxed text-[#B6A38C]">
             Connect directly with the Aurora Summit 1.0 Secretariat via WhatsApp for delegation
             allotments and conference support.
           </p>
         </div>
 
-        {/* Clean 1px-Hairline Editorial Rows */}
-        <div>
+        {/* Clean Borderless & Divider-Free Editorial Rows */}
+        <div className="space-y-8 sm:space-y-10">
           {LEADERSHIP_CONTACTS.map((person) => (
             <div
               key={person.waNumber}
-              className="flex flex-col justify-between gap-5 border-t border-white/[0.1] py-6 last:border-b sm:flex-row sm:items-center sm:py-7"
+              className="flex flex-col justify-between gap-5 py-2 sm:flex-row sm:items-center"
             >
               <div className="flex items-baseline gap-4 sm:gap-6">
                 <span className="font-mono text-xs tracking-[0.18em] text-[#C9A84C]">
@@ -113,13 +107,13 @@ export function ContactSection() {
                     {person.role}
                   </p>
                   <h3
-                    className={`mt-1 font-serif font-medium tracking-tight text-[#F3EFE6] ${
+                    className={`mt-1 font-serif font-medium tracking-tight text-[#F4E9D2] ${
                       person.featured ? 'text-3xl sm:text-4xl' : 'text-2xl sm:text-3xl'
                     }`}
                   >
                     {person.name}
                   </h3>
-                  <p className="mt-0.5 text-xs text-[#9A958C] sm:text-sm">{person.title}</p>
+                  <p className="mt-0.5 text-xs text-[#B6A38C] sm:text-sm">{person.title}</p>
                 </div>
               </div>
 
@@ -130,17 +124,13 @@ export function ContactSection() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={`WhatsApp ${person.name} (${person.role}) at ${person.phoneDisplay}`}
-                    className={`group inline-flex min-h-[44px] items-center gap-3 rounded-full border px-4 py-2 text-xs font-medium whitespace-nowrap shrink-0 transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C9A84C] sm:text-sm ${
-                      person.featured
-                        ? 'border-[#C9A84C]/45 bg-[#0B0B10] text-[#F3EFE6] hover:border-[#C9A84C] hover:text-[#E6D399]'
-                        : 'border-white/[0.12] bg-[#0B0B10]/80 text-[#F3EFE6] hover:border-[#C9A84C]/60 hover:text-[#E6D399]'
-                    }`}
+                    className="group inline-flex min-h-[44px] items-center gap-3 rounded-full bg-[#160F0A]/90 px-4 py-2 text-xs font-medium text-[#F4E9D2] whitespace-nowrap shrink-0 transition-colors duration-200 hover:bg-[#2A180D] hover:text-[#C9A84C] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C9A84C] sm:text-sm"
                   >
                     <Phone className="h-3.5 w-3.5 text-[#C9A84C]" aria-hidden="true" />
                     <span className="font-mono text-xs tracking-wide tabular-nums sm:text-sm">
                       {person.phoneDisplay}
                     </span>
-                    <span className="flex h-7 w-7 items-center justify-center rounded-full border border-[#C9A84C]/35 bg-[#C9A84C]/12 text-[#E6D399] transition-colors duration-200 group-hover:bg-[#C9A84C] group-hover:text-[#060608]">
+                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#C9A84C]/18 text-[#C9A84C] transition-colors duration-200 group-hover:bg-[#C9A84C] group-hover:text-[#080604]">
                       <WhatsAppIcon className="h-3.5 w-3.5" />
                     </span>
                   </a>
@@ -149,7 +139,7 @@ export function ContactSection() {
             </div>
           ))}
         </div>
-      </motion.div>
+      </div>
     </section>
   );
 }

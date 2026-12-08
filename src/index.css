@@ -5,46 +5,48 @@
   --font-sans: "Space Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-typewriter: "Special Elite", "Courier New", Courier, monospace;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  --color-void: #060608;
-  --color-surface: #0B0B10;
+  --color-void: #080604;
+  --color-surface: #1A110B;
+  --color-bronze: #5A3717;
   --color-gold: #C9A84C;
-  --color-gold-bright: #E6D399;
-  --color-alabaster: #F3EFE6;
-  --color-stone-muted: #9A958C;
+  --color-gold-bright: #F4E9D2;
+  --color-alabaster: #F4E9D2;
+  --color-stone-muted: #B6A38C;
 }
 
 @layer base {
   :root {
-    --bg-void: #060608;
-    --bg-surface: #0B0B10;
-    --bg-hud: rgba(11, 11, 16, 0.72);
-    --text-primary: #F3EFE6;
-    --text-secondary: #9A958C;
+    --bg-void: #080604;
+    --bg-surface: #1A110B;
+    --bg-bronze: #5A3717;
+    --bg-hud: rgba(16, 10, 6, 0.88);
+    --text-primary: #F4E9D2;
+    --text-secondary: #B6A38C;
     --gold: #C9A84C;
-    --gold-bright: #E6D399;
-    --hairline: rgba(255, 255, 255, 0.09);
-    --hairline-gold: rgba(201, 168, 76, 0.30);
+    --gold-bright: #F4E9D2;
+    --hairline: rgba(201, 168, 76, 0.14);
+    --hairline-gold: rgba(201, 168, 76, 0.34);
   }
 
   html {
-    background-color: #060608;
-    color: #F3EFE6;
+    background-color: #080604;
+    color: #F4E9D2;
     font-family: var(--font-sans);
     overflow-x: clip;
   }
 
   body {
     overflow-x: clip;
-    background-color: #060608;
-    color: #F3EFE6;
+    background-color: #080604;
+    color: #F4E9D2;
   }
 
   section[id] {
-    scroll-margin-top: 6.5rem;
+    scroll-margin-top: 5rem;
   }
 }
 
-/* Classified Intelligence Dossier Surfaces */
+/* Classified Intelligence Dossier Surfaces (used on /apply and folder teaser) */
 .dossier-desk-bg {
   background-color: #0B0907;
   background-image:
@@ -87,49 +89,27 @@
   margin-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-/* Lenis Smooth Scroll Integration */
-html.lenis,
-html.lenis body {
-  height: auto;
-}
-
-.lenis.lenis-smooth {
-  scroll-behavior: auto !important;
-}
-
-.lenis.lenis-smooth [data-lenis-prevent] {
-  overscroll-behavior: contain;
-}
-
-.lenis.lenis-stopped {
-  overflow: hidden;
-}
-
-/* Architectural Obsidian Spatial HUD & Surface Primitives */
+/* Borderless Warm Obsidian-Espresso Ambient Surfaces */
 .obsidian-hud {
-  background: rgba(11, 11, 16, 0.72);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.06),
-    0 20px 50px -18px rgba(0, 0, 0, 0.9);
+  background: rgba(18, 12, 8, 0.84);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 16px 40px -16px rgba(0, 0, 0, 0.92);
 }
 
 .obsidian-surface {
-  background: rgba(11, 11, 16, 0.84);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(16, 11, 7, 0.92);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 28px 70px -16px rgba(0, 0, 0, 0.96);
 }
 
-/* Mobile GPU Optimization (< 768px only) */
 @media (max-width: 767px) {
   .obsidian-hud,
   .obsidian-surface {
-    background: rgba(11, 11, 16, 0.94);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    background: rgba(16, 11, 7, 0.96);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
   }
 }
 

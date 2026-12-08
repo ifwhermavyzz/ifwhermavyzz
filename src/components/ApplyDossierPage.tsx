@@ -1,15 +1,18 @@
-import React, { useCallback, useEffect, useId, useState } from 'react';
+import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import {
   AlertTriangle,
   ArrowLeft,
   ArrowUpRight,
+  Check,
   ChevronDown,
   Download,
   Loader2,
   QrCode,
   RotateCcw,
+  Search,
   Users,
+  X,
 } from 'lucide-react';
 import { BRAND_ASSETS } from '../data/committees';
 import { getDelegationFeeDisplay } from '../data/fees';
@@ -224,6 +227,263 @@ interface PortfolioPreferencesPairProps {
   portfoliosError: boolean;
 }
 
+interface SearchablePortfolioSelectProps {
+  id: string;
+  label: string;
+  value: string;
+  options: string[];
+  disabled: boolean;
+  placeholder: string;
+  onChange: (val: string) => void;
+}
+
+function SearchablePortfolioSelect({
+  id,
+  label,
+  value,
+  options,
+  disabled,
+  placeholder,
+  onChange,
+}: SearchablePortfolioSelectProps) {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const listboxId = `${id}-listbox`;
+
+  const [isOpen, setIsOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const [highlightedIndex, setHighlightedIndex] = useState(0);
+
+  const matchingOptions = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return options;
+    return options.filter((opt) => opt.toLowerCase().includes(q));
+  }, [options, query]);
+
+  useEffect(() => {
+    if (disabled) {
+      setIsOpen(false);
+      setQuery('');
+    }
+  }, [disabled]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handlePointerDown = (e: MouseEvent | TouchEvent) => {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        setIsOpen(false);
+        setQuery('');
+      }
+    };
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('touchstart', handlePointerDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('touchstart', handlePointerDown);
+    };
+  }, [isOpen]);
+
+  useEffect(() => {
+    setHighlightedIndex(0);
+  }, [query, isOpen]);
+
+  const commitOption = (option: string) => {
+    if (!options.includes(option)) return;
+    onChange(option);
+    setQuery('');
+    setIsOpen(false);
+  };
+
+  const handleOpen = () => {
+    if (disabled) return;
+    setQuery('');
+    setIsOpen(true);
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (disabled) return;
+
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (!isOpen) {
+        handleOpen();
+        return;
+      }
+      setHighlightedIndex((prev) =>
+        matchingOptions.length === 0 ? 0 : (prev + 1) % matchingOptions.length
+      );
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (!isOpen) {
+        handleOpen();
+        return;
+      }
+      setHighlightedIndex((prev) =>
+        matchingOptions.length === 0
+          ? 0
+          : (prev - 1 + matchingOptions.length) % matchingOptions.length
+      );
+    } else if (e.key === 'Enter') {
+      if (isOpen) {
+        e.preventDefault();
+        const picked = matchingOptions[highlightedIndex] ?? (matchingOptions.length === 1 ? matchingOptions[0] : undefined);
+        if (picked) {
+          commitOption(picked);
+          inputRef.current?.blur();
+        }
+      }
+    } else if (e.key === 'Escape') {
+      if (isOpen) {
+        e.preventDefault();
+        setIsOpen(false);
+        setQuery('');
+      }
+    } else if (e.key === 'Tab') {
+      setIsOpen(false);
+      setQuery('');
+    }
+  };
+
+  const displayValue = isOpen ? query : disabled ? '' : value;
+  const effectivePlaceholder = isOpen && value ? value : placeholder;
+
+  return (
+    <div ref={containerRef} className="relative">
+      <label htmlFor={id} className={PAPER_LABEL_CLASS}>
+        {label} <span className="text-[#8E2A1E]">*</span>
+      </label>
+
+      <div className="relative">
+        <Search
+          className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#1C1710]/55"
+          aria-hidden="true"
+        />
+        <input
+          ref={inputRef}
+          id={id}
+          type="text"
+          role="combobox"
+          aria-autocomplete="list"
+          aria-expanded={isOpen}
+          aria-controls={listboxId}
+          aria-activedescendant={
+            isOpen && matchingOptions[highlightedIndex]
+              ? `${id}-opt-${highlightedIndex}`
+              : undefined
+          }
+          autoComplete="off"
+          required={!disabled}
+          disabled={disabled}
+          value={displayValue}
+          placeholder={effectivePlaceholder}
+          onFocus={handleOpen}
+          onClick={handleOpen}
+          onChange={(e) => {
+            if (!isOpen) setIsOpen(true);
+            setQuery(e.target.value);
+          }}
+          onBlur={() => {
+            // Defer close slightly unless already closed, ensuring strict list-only value
+            setIsOpen(false);
+            setQuery('');
+          }}
+          onKeyDown={handleKeyDown}
+          className={`${PAPER_INPUT_CLASS} pl-9 pr-14 disabled:cursor-not-allowed disabled:bg-[#E1D5B8] disabled:text-[#1C1710]/50`}
+        />
+
+        <div className="absolute top-1/2 right-2 flex -translate-y-1/2 items-center gap-0.5">
+          {value && !disabled && (
+            <button
+              type="button"
+              tabIndex={-1}
+              aria-label={`Clear ${label}`}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => {
+                onChange('');
+                setQuery('');
+                setIsOpen(true);
+                inputRef.current?.focus();
+              }}
+              className="inline-flex h-7 w-7 items-center justify-center rounded-[2px] text-[#1C1710]/60 transition-colors hover:bg-[#E1D5B8] hover:text-[#1C1710]"
+            >
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          )}
+          <button
+            type="button"
+            tabIndex={-1}
+            disabled={disabled}
+            aria-label={`Toggle ${label} options`}
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => {
+              if (disabled) return;
+              if (isOpen) {
+                setIsOpen(false);
+                setQuery('');
+              } else {
+                handleOpen();
+                inputRef.current?.focus();
+              }
+            }}
+            className="inline-flex h-7 w-7 items-center justify-center rounded-[2px] text-[#1C1710]/70 transition-colors hover:text-[#1C1710] disabled:pointer-events-none disabled:opacity-40"
+          >
+            <ChevronDown
+              className={`h-4 w-4 transition-transform duration-150 ${isOpen ? 'rotate-180' : ''}`}
+              aria-hidden="true"
+            />
+          </button>
+        </div>
+      </div>
+
+      {isOpen && !disabled && (
+        <div
+          id={listboxId}
+          role="listbox"
+          aria-label={label}
+          className="absolute right-0 left-0 z-40 mt-1 max-h-56 overflow-y-auto overscroll-contain rounded-[2px] border border-[#1C1710]/30 bg-[#F7F1E2] py-1 shadow-[0_14px_30px_rgba(28,23,16,0.22)]"
+        >
+          {matchingOptions.length === 0 ? (
+            <div className="px-3.5 py-2.5 font-sans text-sm text-[#1C1710]/60">
+              {options.length === 0
+                ? 'No options available.'
+                : `No match for "${query.trim()}". Select from the list.`}
+            </div>
+          ) : (
+            matchingOptions.map((option, idx) => {
+              const isSelected = option === value;
+              const isHighlighted = idx === highlightedIndex;
+              return (
+                <button
+                  key={option}
+                  id={`${id}-opt-${idx}`}
+                  type="button"
+                  role="option"
+                  aria-selected={isSelected}
+                  onMouseDown={(e) => e.preventDefault()}
+                  onMouseEnter={() => setHighlightedIndex(idx)}
+                  onClick={() => commitOption(option)}
+                  className={`flex w-full items-center justify-between gap-2 px-3.5 py-2.5 text-left font-sans text-sm transition-colors ${
+                    isSelected
+                      ? 'bg-[#E1D5B8] font-medium text-[#1C1710]'
+                      : isHighlighted
+                        ? 'bg-[#EAE0C8] text-[#1C1710]'
+                        : 'text-[#1C1710] hover:bg-[#EAE0C8]'
+                  }`}
+                >
+                  <span className="truncate">{option}</span>
+                  {isSelected && (
+                    <Check className="h-3.5 w-3.5 shrink-0 text-[#8E2A1E]" aria-hidden="true" />
+                  )}
+                </button>
+              );
+            })
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function PortfolioPreferencesPair({
   idPrefix,
   label1,
@@ -278,7 +538,7 @@ function PortfolioPreferencesPair({
     const filteredOptions = availablePortfolios.filter((option) => option !== otherValue);
     const isDisabled = !hasCommittee || isLoadingPortfolios;
 
-    let placeholderOption = `Select ${label.toLowerCase()}`;
+    let placeholderOption = `Search or select ${label.toLowerCase()}...`;
     if (!hasCommittee) {
       placeholderOption = 'Select a committee first';
     } else if (isLoadingPortfolios) {
@@ -291,34 +551,15 @@ function PortfolioPreferencesPair({
     }
 
     return (
-      <div>
-        <label htmlFor={inputId} className={PAPER_LABEL_CLASS}>
-          {label} <span className="text-[#8E2A1E]">*</span>
-        </label>
-        <div className="relative">
-          <select
-            id={inputId}
-            required
-            disabled={isDisabled}
-            value={isDisabled ? '' : value}
-            onChange={(e) => onChange(e.target.value)}
-            className={`${PAPER_INPUT_CLASS} appearance-none pr-10 disabled:cursor-not-allowed disabled:bg-[#E1D5B8] disabled:text-[#1C1710]/50`}
-          >
-            <option value="" className="bg-[#F7F1E2] text-[#1C1710]/70">
-              {placeholderOption}
-            </option>
-            {filteredOptions.map((option) => (
-              <option key={option} value={option} className="bg-[#F7F1E2] text-[#1C1710]">
-                {option}
-              </option>
-            ))}
-          </select>
-          <ChevronDown
-            className="pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-[#1C1710]/70"
-            aria-hidden="true"
-          />
-        </div>
-      </div>
+      <SearchablePortfolioSelect
+        id={inputId}
+        label={label}
+        value={isDisabled ? '' : value}
+        options={filteredOptions}
+        disabled={isDisabled}
+        placeholder={placeholderOption}
+        onChange={onChange}
+      />
     );
   };
 

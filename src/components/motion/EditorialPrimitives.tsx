@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   motion,
   useMotionValue,
@@ -8,7 +8,8 @@ import {
 import { useIsTouchDevice } from '../../hooks/useIsMobileViewport';
 
 /**
- * Masked editorial typography line reveal (fires on mount or viewport).
+ * Masked editorial typography line reveal.
+ * Never stays invisible: starts readable or completes rapidly on mount.
  */
 export function MaskedLine({
   children,
@@ -22,25 +23,49 @@ export function MaskedLine({
   trigger?: 'mount' | 'inView';
 }) {
   const prefersReducedMotion = useReducedMotion();
+  const ref = useRef<HTMLSpanElement | null>(null);
+  const [settled, setSettled] = useState(trigger === 'mount');
+
+  useEffect(() => {
+    if (prefersReducedMotion || trigger === 'mount') {
+      setSettled(true);
+      return;
+    }
+    const el = ref.current;
+    if (!el) {
+      setSettled(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setSettled(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '120px 0px', threshold: 0 }
+    );
+    observer.observe(el);
+
+    const timer = window.setTimeout(() => setSettled(true), 1200);
+    return () => {
+      observer.disconnect();
+      window.clearTimeout(timer);
+    };
+  }, [prefersReducedMotion, trigger]);
 
   if (prefersReducedMotion) {
     return <span className={`block ${className}`}>{children}</span>;
   }
 
   return (
-    <span className="block overflow-hidden">
+    <span ref={ref} className={`block ${className}`}>
       <motion.span
-        initial={{ y: '105%', opacity: 0 }}
-        {...(trigger === 'inView'
-          ? {
-              whileInView: { y: '0%', opacity: 1 },
-              viewport: { once: true, amount: 0.25 },
-            }
-          : {
-              animate: { y: '0%', opacity: 1 },
-            })}
-        transition={{ duration: 0.85, delay, ease: [0.16, 1, 0.3, 1] }}
-        className={`block will-change-transform ${className}`}
+        initial={{ y: 18 }}
+        animate={trigger === 'mount' || settled ? { y: 0 } : { y: 12 }}
+        transition={{ duration: 0.72, delay, ease: [0.16, 1, 0.3, 1] }}
+        className="block opacity-100 will-change-transform"
       >
         {children}
       </motion.span>
@@ -49,7 +74,9 @@ export function MaskedLine({
 }
 
 /**
- * Word-by-word masked reveal for section headings (compositor transform + opacity only).
+ * Word-by-word motion reveal for section headings.
+ * Text stays visible at opacity: 1 at all times so a missed observer or animation hiccup
+ * can NEVER leave a heading invisible.
  */
 export function WordRevealHeading({
   text,
@@ -57,7 +84,7 @@ export function WordRevealHeading({
   id,
   className = '',
   delay = 0,
-  stagger = 0.055,
+  stagger = 0.045,
 }: {
   text: string;
   as?: 'h1' | 'h2' | 'h3';
@@ -67,8 +94,61 @@ export function WordRevealHeading({
   stagger?: number;
 }) {
   const prefersReducedMotion = useReducedMotion();
+  const headingRef = useRef<HTMLHeadingElement | null>(null);
+  const [revealed, setRevealed] = useState(false);
   const words = text.split(' ');
   const Tag = as;
+
+  useEffect(() => {
+    if (prefersReducedMotion) {
+      setRevealed(true);
+      return;
+    }
+
+    const el = headingRef.current;
+    if (!el) {
+      setRevealed(true);
+      return;
+    }
+
+    const checkPosition = () => {
+      const rect = el.getBoundingClientRect();
+      if (rect.top <= window.innerHeight * 1.08) {
+        setRevealed(true);
+        return true;
+      }
+      return false;
+    };
+
+    if (checkPosition()) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setRevealed(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '120px 0px', threshold: 0 }
+    );
+    observer.observe(el);
+
+    const onScroll = () => {
+      if (checkPosition()) {
+        window.removeEventListener('scroll', onScroll);
+        observer.disconnect();
+      }
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+
+    const safetyTimer = window.setTimeout(() => setRevealed(true), 1400);
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('scroll', onScroll);
+      window.clearTimeout(safetyTimer);
+    };
+  }, [prefersReducedMotion]);
 
   if (prefersReducedMotion) {
     return (
@@ -79,23 +159,22 @@ export function WordRevealHeading({
   }
 
   return (
-    <Tag id={id} aria-label={text} className={className}>
+    <Tag ref={headingRef} id={id} aria-label={text} className={className}>
       {words.map((word, idx) => (
         <span
           key={`${word}-${idx}`}
           aria-hidden="true"
-          className="inline-block overflow-hidden align-bottom pb-[0.06em]"
+          className="inline-block align-bottom"
         >
           <motion.span
-            initial={{ y: '110%', opacity: 0 }}
-            whileInView={{ y: '0%', opacity: 1 }}
-            viewport={{ once: true, amount: 0.3 }}
+            initial={false}
+            animate={revealed ? { y: 0, opacity: 1 } : { y: 12, opacity: 1 }}
             transition={{
-              duration: 0.72,
-              delay: delay + idx * stagger,
+              duration: 0.6,
+              delay: revealed ? delay + idx * stagger : 0,
               ease: [0.16, 1, 0.3, 1],
             }}
-            className="inline-block will-change-transform"
+            className="inline-block opacity-100 will-change-transform"
           >
             {word}
             {idx < words.length - 1 ? '\u00A0' : ''}
@@ -154,102 +233,5 @@ export function MagneticInteractive({
     >
       {children}
     </motion.div>
-  );
-}
-
-/**
- * Spatial Frosted-Glass Floating HUD Pill inspired by architectural showcases.
- */
-export function SpatialHudPill({
-  index,
-  label,
-  meta,
-  className = '',
-}: {
-  index?: string;
-  label: string;
-  meta?: string;
-  className?: string;
-}) {
-  return (
-    <div
-      className={`obsidian-hud inline-flex items-center gap-2.5 rounded-full px-3.5 py-1.5 text-[11px] text-[#F3EFE6] ${className}`}
-    >
-      {index && (
-        <span className="font-medium tracking-[0.18em] text-[#C9A84C] tabular-nums">
-          {index}
-        </span>
-      )}
-      <span className="flex items-center gap-1 opacity-55" aria-hidden="true">
-        <span className="h-1 w-1 rounded-full bg-[#E6D399]" />
-        <span className="h-1 w-1 rounded-full bg-white/40" />
-        <span className="h-1 w-1 rounded-full bg-white/40" />
-      </span>
-      <span className="truncate font-medium tracking-wide text-[#F3EFE6]">{label}</span>
-      {meta && (
-        <>
-          <span className="text-white/25" aria-hidden="true">
-            ·
-          </span>
-          <span className="whitespace-nowrap text-[#9A958C] tabular-nums">{meta}</span>
-        </>
-      )}
-    </div>
-  );
-}
-
-/**
- * Architectural 1px Bento Cell with cursor corner light-trace (compositor-safe).
- */
-export function ArchitecturalBentoCell({
-  children,
-  className = '',
-  activeAccent = false,
-  onClick,
-  onMouseEnter,
-  onMouseLeave,
-}: {
-  children: React.ReactNode;
-  className?: string;
-  activeAccent?: boolean;
-  onClick?: () => void;
-  onMouseEnter?: () => void;
-  onMouseLeave?: () => void;
-}) {
-  const cellRef = useRef<HTMLDivElement | null>(null);
-  const isTouch = useIsTouchDevice();
-
-  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (isTouch || e.pointerType === 'touch' || !cellRef.current) return;
-    const rect = cellRef.current.getBoundingClientRect();
-    cellRef.current.style.setProperty('--cell-mx', `${e.clientX - rect.left}px`);
-    cellRef.current.style.setProperty('--cell-my', `${e.clientY - rect.top}px`);
-  };
-
-  return (
-    <div
-      ref={cellRef}
-      onPointerMove={handlePointerMove}
-      onClick={onClick}
-      onMouseEnter={onMouseEnter}
-      onMouseLeave={onMouseLeave}
-      className={`group relative overflow-hidden rounded-2xl bg-[#0B0B0F]/75 backdrop-blur-md transition-colors duration-300 ${
-        activeAccent
-          ? 'border border-[#C9A84C]/45'
-          : 'border border-white/[0.08] hover:border-white/[0.16]'
-      } ${className}`}
-    >
-      {!isTouch && (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-          style={{
-            background:
-              'radial-gradient(280px circle at var(--cell-mx, 50%) var(--cell-my, 50%), rgba(201, 168, 76, 0.11), transparent 70%)',
-          }}
-        />
-      )}
-      <div className="relative z-10 h-full">{children}</div>
-    </div>
   );
 }

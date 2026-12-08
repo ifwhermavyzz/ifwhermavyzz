@@ -1,216 +1,153 @@
-import { useRef } from 'react';
-import { ArrowDown, ArrowUpRight, Gamepad2 } from 'lucide-react';
-import {
-  motion,
-  useInView,
-  useScroll,
-  useTransform,
-  useReducedMotion,
-} from 'motion/react';
-import { BRAND_ASSETS } from '../data/committees';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowUpRight } from 'lucide-react';
+import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
 import { MagneticInteractive, MaskedLine } from './motion/EditorialPrimitives';
 import { useIsTouchDevice } from '../hooks/useIsMobileViewport';
+
+/** Toggle to false to hide the live searchlight reveal under the drone. */
+export const APPLICATIONS_LIVE = true;
 
 interface HeroSectionProps {
   onRegisterClick: () => void;
   onPlayGameClick: () => void;
-  onExploreAbout: () => void;
+  onExploreAbout?: () => void;
 }
 
 export function HeroSection({
   onRegisterClick,
   onPlayGameClick,
-  onExploreAbout,
 }: HeroSectionProps) {
   const heroRef = useRef<HTMLElement | null>(null);
   const prefersReducedMotion = useReducedMotion();
   const isTouch = useIsTouchDevice();
-  const isHeroInView = useInView(heroRef, { amount: 0.05 });
+  const [searchlightLit, setSearchlightLit] = useState(Boolean(prefersReducedMotion));
+
+  useEffect(() => {
+    if (!APPLICATIONS_LIVE) return;
+    if (prefersReducedMotion) {
+      setSearchlightLit(true);
+      return;
+    }
+
+    const handleSearchlight = (e: Event) => {
+      const detail = (e as CustomEvent<{ lit?: boolean }>).detail;
+      if (detail?.lit) setSearchlightLit(true);
+    };
+    window.addEventListener('aurora:drone-searchlight', handleSearchlight);
+
+    // Failsafe timer in case WebGL takes longer or is unavailable
+    const fallbackTimer = window.setTimeout(() => setSearchlightLit(true), 1250);
+    return () => {
+      window.removeEventListener('aurora:drone-searchlight', handleSearchlight);
+      window.clearTimeout(fallbackTimer);
+    };
+  }, [prefersReducedMotion]);
 
   const { scrollYProgress } = useScroll({
     target: heroRef,
     offset: ['start start', 'end start'],
   });
 
-  const crestY = useTransform(scrollYProgress, [0, 1], [0, -72]);
-  const textY = useTransform(scrollYProgress, [0, 1], [0, -32]);
-  const heroOpacity = useTransform(scrollYProgress, [0, 0.88], [1, 0.14]);
-
+  const textY = useTransform(scrollYProgress, [0, 1], [0, -28]);
+  const heroOpacity = useTransform(scrollYProgress, [0, 0.9], [1, 0.2]);
   const disableScrub = Boolean(prefersReducedMotion || isTouch);
 
   return (
     <section
       ref={heroRef}
       id="home"
-      className="relative flex min-h-[calc(100dvh-5rem)] w-full flex-col items-center justify-center overflow-hidden px-4 pt-2 pb-6 sm:min-h-[calc(100dvh-6rem)] sm:px-6 sm:pt-4 sm:pb-10 lg:px-8"
+      className="relative flex w-full flex-col items-center overflow-hidden px-4 pt-[128px] pb-8 text-center sm:px-6 sm:pt-[156px] sm:pb-12 lg:px-8 lg:pt-[172px] lg:pb-14"
     >
-      <motion.div
-        style={disableScrub ? undefined : { opacity: heroOpacity }}
-        className="mx-auto flex w-full max-w-5xl flex-col items-center text-center"
-      >
-        {/* Crest centered inside subtle 1px halo — fades and rotates in once on load */}
+      {/* Drone Searchlight Reveal Zone Directly Below the Hovering Drone */}
+      {APPLICATIONS_LIVE ? (
         <motion.div
-          style={disableScrub ? undefined : { y: crestY }}
-          initial={
-            prefersReducedMotion
-              ? { opacity: 1 }
-              : { opacity: 0, rotate: -32, scale: 0.88 }
-          }
-          animate={{ opacity: 1, rotate: 0, scale: 1 }}
-          transition={{ duration: 0.95, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-          className="relative mb-3 flex h-18 w-18 items-center justify-center will-change-transform sm:mb-5 sm:h-32 sm:w-32"
+          initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 6 }}
+          animate={searchlightLit ? { opacity: 1, y: 0 } : { opacity: 0, y: 6 }}
+          transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+          className="relative z-20 mb-4 flex min-h-[54px] items-center justify-center sm:mb-6"
         >
-          <motion.svg
+          {/* Soft Gold Searchlight Pool (no box, no border, no pill) */}
+          <div
             aria-hidden="true"
-            viewBox="0 0 180 180"
-            animate={
-              prefersReducedMotion || !isHeroInView ? undefined : { rotate: 360 }
-            }
-            transition={{ duration: 48, repeat: Infinity, ease: 'linear' }}
-            className="pointer-events-none absolute inset-0 h-full w-full"
-          >
-            <circle
-              cx="90"
-              cy="90"
-              r="86"
-              fill="none"
-              stroke="rgba(255, 255, 255, 0.10)"
-              strokeWidth="1"
-            />
-            <circle
-              cx="90"
-              cy="90"
-              r="86"
-              fill="none"
-              stroke="rgba(201, 168, 76, 0.55)"
-              strokeWidth="1"
-              strokeDasharray="72 468"
-              strokeLinecap="round"
-            />
-            <circle
-              cx="90"
-              cy="90"
-              r="74"
-              fill="none"
-              stroke="rgba(201, 168, 76, 0.22)"
-              strokeWidth="1"
-              strokeDasharray="4 8"
-            />
-            <line x1="90" y1="0" x2="90" y2="8" stroke="#C9A84C" strokeWidth="1" />
-            <line x1="90" y1="172" x2="90" y2="180" stroke="#C9A84C" strokeWidth="1" />
-            <line x1="0" y1="90" x2="8" y2="90" stroke="#C9A84C" strokeWidth="1" />
-            <line x1="172" y1="90" x2="180" y2="90" stroke="#C9A84C" strokeWidth="1" />
-          </motion.svg>
-
-          <img
-            src={BRAND_ASSETS.logo}
-            alt="Aurora Summit 1.0 Official Crest"
-            referrerPolicy="no-referrer"
-            className="relative h-14 w-14 rounded-full border border-[#C9A84C]/50 object-cover sm:h-24 sm:w-24"
+            className="pointer-events-none absolute -inset-x-16 -inset-y-6"
+            style={{
+              background:
+                'radial-gradient(ellipse 68% 68% at 50% 45%, rgba(244, 233, 210, 0.16) 0%, rgba(201, 168, 76, 0.11) 42%, transparent 74%)',
+            }}
           />
+
+          <a
+            href="/apply"
+            onClick={(e) => {
+              e.preventDefault();
+              onRegisterClick();
+            }}
+            className="group relative inline-flex flex-col items-center gap-0.5 px-4 py-1 text-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C9A84C]"
+          >
+            <span className="font-serif text-base font-medium tracking-wide text-[#E6D399] sm:text-lg">
+              Delegate Applications are LIVE
+            </span>
+            <span className="font-mono text-[11px] font-medium tracking-[0.14em] text-[#C9A84C] transition-colors group-hover:text-[#F4E9D2] sm:text-xs">
+              Open your file &rarr;
+            </span>
+          </a>
         </motion.div>
+      ) : (
+        <div aria-hidden="true" className="h-8 sm:h-10" />
+      )}
 
-        <motion.div
-          style={disableScrub ? undefined : { y: textY }}
-          className="flex flex-col items-center"
-        >
-          {/* Mono Micro Metadata */}
-          <motion.div
-            initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.18 }}
-            className="mb-2.5 flex flex-wrap items-center justify-center gap-2 font-mono text-[10px] font-medium tracking-[0.2em] uppercase text-[#C9A84C] sm:mb-4 sm:gap-2.5 sm:text-[11px] sm:tracking-[0.22em]"
-          >
-            <span>Aurora Summit 1.0</span>
-            <span className="text-[#9A958C]" aria-hidden="true">
-              ·
+      {/* Subtle Warm Brown-Gold Floor Glow fading fully into #080604 */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-64"
+        style={{
+          background:
+            'radial-gradient(ellipse 62% 72% at 50% 88%, rgba(132, 92, 42, 0.14), rgba(62, 38, 18, 0.05) 45%, transparent 74%)',
+        }}
+      />
+
+      <motion.div
+        style={disableScrub ? undefined : { opacity: heroOpacity, y: textY }}
+        className="relative z-10 mx-auto flex w-full max-w-5xl flex-col items-center will-change-transform"
+      >
+        <p className="font-mono text-[10px] font-medium tracking-[0.22em] uppercase text-[#C9A84C] sm:text-[11px]">
+          Aurora Summit 1.0 · Model United Nations
+        </p>
+
+        {/* "The Aurora Summit —" in cream + "A Constellation of Voices" in large gold italic */}
+        <h1 className="mt-2.5 max-w-5xl font-serif text-[clamp(2.25rem,7vw,6rem)] leading-[0.98] font-medium tracking-[-0.025em] text-[#F4E9D2] [text-wrap:balance]">
+          <MaskedLine delay={0.08}>The Aurora Summit —</MaskedLine>
+          <MaskedLine delay={0.18} className="mt-1">
+            <span className="hero-gold-shimmer inline-block italic font-normal">
+              A Constellation of Voices
             </span>
-            <span className="text-[#9A958C]">Model United Nations</span>
-            <span className="text-[#9A958C]" aria-hidden="true">
-              ·
-            </span>
-            <span>6 Chambers &amp; Surprise Committees</span>
-          </motion.div>
+          </MaskedLine>
+        </h1>
 
-          {/* Oversized Editorial Display Headline rising line by line from mask */}
-          <h1 className="max-w-5xl font-serif text-[clamp(2.35rem,6.8vw,5.75rem)] leading-[0.98] font-medium tracking-[-0.03em] text-[#F3EFE6] [text-wrap:balance]">
-            <MaskedLine delay={0.22}>The Aurora Summit —</MaskedLine>
-            <MaskedLine delay={0.36} className="mt-1">
-              <span className="hero-gold-shimmer inline-block italic font-normal">
-                A Constellation
-              </span>
-            </MaskedLine>
-            <MaskedLine delay={0.5} className="mt-0.5">
-              <span className="hero-gold-shimmer inline-block italic font-normal">
-                of Voices
-              </span>
-            </MaskedLine>
-          </h1>
+        <p className="mt-4 font-mono text-[11px] tracking-[0.16em] text-[#F4E9D2]/72 sm:mt-5 sm:text-xs">
+          Date and venue: to be announced
+        </p>
 
-          <motion.p
-            initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.62, ease: [0.16, 1, 0.3, 1] }}
-            className="mt-3.5 max-w-xl text-xs leading-relaxed text-[#9A958C] sm:mt-5 sm:text-base"
-          >
-            Convene beneath celestial gold across UNEP, UNCSW, IPL, CBI, IPC, and AIPPM—where
-            diplomacy, crisis strategy, and editorial storytelling meet.
-          </motion.p>
-
-          <motion.p
-            initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.7, ease: [0.16, 1, 0.3, 1] }}
-            className="mt-2 font-mono text-[11px] tracking-[0.16em] text-[#C9A84C]/90 sm:mt-3"
-          >
-            Date and venue: to be announced
-          </motion.p>
-
-          {/* Primary & Secondary Actions */}
-          <motion.div
-            initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, delay: 0.78, ease: [0.16, 1, 0.3, 1] }}
-            className="mt-5 flex flex-wrap items-center justify-center gap-3 sm:mt-7 sm:gap-4"
-          >
-            <MagneticInteractive>
-              <button
-                type="button"
-                onClick={onRegisterClick}
-                className="group inline-flex min-h-[46px] items-center gap-2 rounded-full bg-gradient-to-r from-[#C9A84C] via-[#E6D399] to-[#B59238] px-7 py-3 text-sm font-semibold text-[#060608] whitespace-nowrap shrink-0 transition-transform duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E6D399]"
-              >
-                <span>Delegate Registration</span>
-                <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-              </button>
-            </MagneticInteractive>
-
-            <MagneticInteractive>
-              <button
-                type="button"
-                onClick={onPlayGameClick}
-                className="inline-flex min-h-[46px] items-center gap-2 rounded-full border border-white/[0.14] bg-[#0B0B10]/80 px-6 py-3 text-sm font-medium text-[#F3EFE6] whitespace-nowrap shrink-0 transition-colors duration-200 hover:border-[#C9A84C]/60 hover:text-[#E6D399] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C9A84C]"
-              >
-                <Gamepad2 className="h-4 w-4 text-[#C9A84C]" />
-                <span>Play Aurora Ascent</span>
-              </button>
-            </MagneticInteractive>
-          </motion.div>
-
-          <MagneticInteractive strength={0.14}>
-            <motion.button
+        <div className="mt-5 sm:mt-6">
+          <MagneticInteractive>
+            <button
               type="button"
-              onClick={onExploreAbout}
-              initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.55, delay: 0.98 }}
-              aria-label="Scroll to About section"
-              className="mt-4 inline-flex min-h-[44px] items-center gap-2 px-4 py-2 font-mono text-[11px] font-medium tracking-[0.22em] uppercase text-[#9A958C] transition-colors hover:text-[#E6D399] sm:mt-7"
+              onClick={onRegisterClick}
+              className="group inline-flex min-h-[48px] items-center gap-2.5 rounded-full bg-gradient-to-r from-[#C9A84C] via-[#F4E9D2] to-[#C9A84C] px-8 py-3 text-sm font-semibold tracking-wide text-[#080604] whitespace-nowrap shrink-0 transition-transform duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4E9D2]"
             >
-              <span>Scroll to Explore</span>
-              <ArrowDown className="h-3.5 w-3.5 text-[#C9A84C]" />
-            </motion.button>
+              <span>Delegate Registration</span>
+              <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            </button>
           </MagneticInteractive>
-        </motion.div>
+        </div>
+
+        <button
+          type="button"
+          onClick={onPlayGameClick}
+          className="mt-3.5 inline-flex min-h-[36px] items-center font-mono text-[11px] font-medium tracking-[0.18em] uppercase text-[#C9A84C]/90 transition-colors hover:text-[#F4E9D2] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C9A84C]"
+        >
+          Play Aurora Ascent
+        </button>
       </motion.div>
     </section>
   );
