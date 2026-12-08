@@ -81,8 +81,7 @@ export default function App() {
     const lenis = new Lenis({
       lerp: 0.085,
       smoothWheel: true,
-      syncTouch: true,
-      touchMultiplier: 1.35,
+      syncTouch: false,
     });
     lenisRef.current = lenis;
 
@@ -94,9 +93,11 @@ export default function App() {
     gsap.ticker.add(tickerFn);
     gsap.ticker.lagSmoothing(0);
 
-    // Subtle GSAP ScrollTrigger reveals across page sections on desktop & mobile
+    // Subtle GSAP ScrollTrigger reveals across non-pinned page sections
     const ctx = gsap.context(() => {
-      const sections = gsap.utils.toArray<HTMLElement>('main > section:not(#home)');
+      const sections = gsap.utils.toArray<HTMLElement>(
+        'main > section:not(#home):not(#committees)'
+      );
       sections.forEach((sec) => {
         gsap.fromTo(
           sec,

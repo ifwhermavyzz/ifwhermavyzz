@@ -1,5 +1,6 @@
-import React, { Component, ReactNode, useEffect, useMemo, useRef } from 'react';
+import React, { Component, ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { useReducedMotion } from 'motion/react';
 import * as THREE from 'three';
 import { useIsMobileViewport } from '../../hooks/useIsMobileViewport';
 
@@ -250,6 +251,16 @@ const ParticleAndBubbleField = React.memo(function ParticleAndBubbleField({
 
 const GoldenSpaceParticles = React.memo(function GoldenSpaceParticles() {
   const isMobile = useIsMobileViewport();
+  const prefersReducedMotion = useReducedMotion();
+  const [isTabActive, setIsTabActive] = useState(
+    () => typeof document === 'undefined' || !document.hidden
+  );
+
+  useEffect(() => {
+    const onVisChange = () => setIsTabActive(!document.hidden);
+    document.addEventListener('visibilitychange', onVisChange);
+    return () => document.removeEventListener('visibilitychange', onVisChange);
+  }, []);
 
   const starCount = isMobile ? 90 : 320;
   const bubbleCount = isMobile ? 10 : 32;
@@ -261,6 +272,7 @@ const GoldenSpaceParticles = React.memo(function GoldenSpaceParticles() {
     >
       <WebGLErrorBoundary>
         <Canvas
+          frameloop={isTabActive && !prefersReducedMotion ? 'always' : 'demand'}
           dpr={isMobile ? [1, 1] : [1, 2]}
           camera={{ position: [0, 0, 6.2], fov: 56 }}
           gl={{

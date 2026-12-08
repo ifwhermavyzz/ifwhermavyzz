@@ -1,18 +1,25 @@
 import React, { useRef } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import {
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+} from 'motion/react';
 import { useIsTouchDevice } from '../../hooks/useIsMobileViewport';
 
 /**
- * Skiper UI-inspired masked editorial typography line reveal.
+ * Masked editorial typography line reveal (fires on mount or viewport).
  */
 export function MaskedLine({
   children,
   delay = 0,
   className = '',
+  trigger = 'mount',
 }: {
   children: React.ReactNode;
   delay?: number;
   className?: string;
+  trigger?: 'mount' | 'inView';
 }) {
   const prefersReducedMotion = useReducedMotion();
 
@@ -23,14 +30,130 @@ export function MaskedLine({
   return (
     <span className="block overflow-hidden">
       <motion.span
-        initial={{ y: '100%', clipPath: 'inset(0 0 100% 0)' }}
-        animate={{ y: '0%', clipPath: 'inset(0 0 0% 0)' }}
+        initial={{ y: '105%', opacity: 0 }}
+        {...(trigger === 'inView'
+          ? {
+              whileInView: { y: '0%', opacity: 1 },
+              viewport: { once: true, amount: 0.25 },
+            }
+          : {
+              animate: { y: '0%', opacity: 1 },
+            })}
         transition={{ duration: 0.85, delay, ease: [0.16, 1, 0.3, 1] }}
         className={`block will-change-transform ${className}`}
       >
         {children}
       </motion.span>
     </span>
+  );
+}
+
+/**
+ * Word-by-word masked reveal for section headings (compositor transform + opacity only).
+ */
+export function WordRevealHeading({
+  text,
+  as = 'h2',
+  id,
+  className = '',
+  delay = 0,
+  stagger = 0.055,
+}: {
+  text: string;
+  as?: 'h1' | 'h2' | 'h3';
+  id?: string;
+  className?: string;
+  delay?: number;
+  stagger?: number;
+}) {
+  const prefersReducedMotion = useReducedMotion();
+  const words = text.split(' ');
+  const Tag = as;
+
+  if (prefersReducedMotion) {
+    return (
+      <Tag id={id} className={className}>
+        {text}
+      </Tag>
+    );
+  }
+
+  return (
+    <Tag id={id} aria-label={text} className={className}>
+      {words.map((word, idx) => (
+        <span
+          key={`${word}-${idx}`}
+          aria-hidden="true"
+          className="inline-block overflow-hidden align-bottom pb-[0.06em]"
+        >
+          <motion.span
+            initial={{ y: '110%', opacity: 0 }}
+            whileInView={{ y: '0%', opacity: 1 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{
+              duration: 0.72,
+              delay: delay + idx * stagger,
+              ease: [0.16, 1, 0.3, 1],
+            }}
+            className="inline-block will-change-transform"
+          >
+            {word}
+            {idx < words.length - 1 ? '\u00A0' : ''}
+          </motion.span>
+        </span>
+      ))}
+    </Tag>
+  );
+}
+
+/**
+ * Magnetic & tactile press wrapper for interactive buttons/links.
+ * Pulls gently toward cursor on desktop hover and presses in on tap.
+ */
+export function MagneticInteractive({
+  children,
+  className = '',
+  strength = 0.22,
+}: {
+  children: React.ReactNode;
+  className?: string;
+  strength?: number;
+}) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const prefersReducedMotion = useReducedMotion();
+  const isTouch = useIsTouchDevice();
+
+  const rawX = useMotionValue(0);
+  const rawY = useMotionValue(0);
+  const x = useSpring(rawX, { stiffness: 320, damping: 24, mass: 0.4 });
+  const y = useSpring(rawY, { stiffness: 320, damping: 24, mass: 0.4 });
+
+  if (prefersReducedMotion) {
+    return <div className={`inline-flex ${className}`}>{children}</div>;
+  }
+
+  return (
+    <motion.div
+      ref={ref}
+      style={isTouch ? undefined : { x, y }}
+      whileTap={{ scale: 0.96 }}
+      transition={{ duration: 0.14, ease: [0.16, 1, 0.3, 1] }}
+      onPointerMove={(e) => {
+        if (isTouch || e.pointerType === 'touch' || !ref.current) return;
+        const rect = ref.current.getBoundingClientRect();
+        const dx = e.clientX - (rect.left + rect.width / 2);
+        const dy = e.clientY - (rect.top + rect.height / 2);
+        rawX.set(Math.max(-9, Math.min(9, dx * strength)));
+        rawY.set(Math.max(-7, Math.min(7, dy * strength)));
+      }}
+      onPointerLeave={() => {
+        rawX.set(0);
+        rawY.set(0);
+      }}
+      className={`inline-flex will-change-transform ${className}`}
+    >
+      {children}
+    </motion.div>
   );
 }
 
@@ -76,8 +199,7 @@ export function SpatialHudPill({
 }
 
 /**
- * Magic UI architectural 1px Bento Cell with subtle cursor corner light-trace
- * updated directly via CSS variables (zero React re-renders, disabled on touch).
+ * Architectural 1px Bento Cell with cursor corner light-trace (compositor-safe).
  */
 export function ArchitecturalBentoCell({
   children,

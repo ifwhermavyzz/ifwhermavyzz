@@ -1,5 +1,6 @@
 import React, { Component, ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { useReducedMotion } from 'motion/react';
 import * as THREE from 'three';
 
 class AstrolabeErrorBoundary extends Component<
@@ -216,20 +217,47 @@ const AstrolabeAssembly = React.memo(function AstrolabeAssembly({
 });
 
 const AuroraAstrolabe3D = React.memo(function AuroraAstrolabe3D() {
+  const containerRef = useRef<HTMLDivElement | null>(null);
   const dragRot = useRef({ x: 0.18, y: 0.08 });
   const [hovered, setHovered] = useState(false);
+  const [isVisible, setIsVisible] = useState(true);
+  const [isTabActive, setIsTabActive] = useState(
+    () => typeof document === 'undefined' || !document.hidden
+  );
+  const prefersReducedMotion = useReducedMotion();
   const [isMobile, setIsMobile] = useState<boolean>(() =>
     typeof window !== 'undefined' ? window.innerWidth < 768 : false
   );
 
   useEffect(() => {
     const onResize = () => setIsMobile(window.innerWidth < 768);
+    const onVisChange = () => setIsTabActive(!document.hidden);
     window.addEventListener('resize', onResize, { passive: true });
-    return () => window.removeEventListener('resize', onResize);
+    document.addEventListener('visibilitychange', onVisChange);
+    return () => {
+      window.removeEventListener('resize', onResize);
+      document.removeEventListener('visibilitychange', onVisChange);
+    };
   }, []);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        setIsVisible(entries.some((entry) => entry.isIntersecting));
+      },
+      { rootMargin: '80px 0px', threshold: 0.01 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const shouldRun = isVisible && isTabActive && !prefersReducedMotion;
 
   return (
     <div
+      ref={containerRef}
       onPointerMove={(e) => {
         const rect = e.currentTarget.getBoundingClientRect();
         const nx = (e.clientX - rect.left) / Math.max(1, rect.width) - 0.5;
@@ -248,6 +276,7 @@ const AuroraAstrolabe3D = React.memo(function AuroraAstrolabe3D() {
     >
       <AstrolabeErrorBoundary>
         <Canvas
+          frameloop={shouldRun ? 'always' : 'demand'}
           dpr={[1, isMobile ? 1.5 : 2]}
           camera={{ position: [0, 0, 5.1], fov: 44 }}
           gl={{

@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { Play, RotateCcw, Rocket, Trophy, Volume2, VolumeX, Pause } from 'lucide-react';
+import { WordRevealHeading } from './motion/EditorialPrimitives';
 
 type GameState =
   | 'TITLE_MENU'
@@ -297,6 +298,8 @@ export const AuroraDriftGame = React.memo(function AuroraDriftGame() {
     let lastTime = performance.now();
     let hudSyncTimer = 0;
     let rafId = 0;
+    let isCanvasVisible = true;
+    let isDocActive = typeof document === 'undefined' || !document.hidden;
 
     const spawnBurst = (x: number, y: number, color: string, count = 10) => {
       const d = gameDataRef.current;
@@ -317,6 +320,10 @@ export const AuroraDriftGame = React.memo(function AuroraDriftGame() {
     };
 
     const tick = (now: number) => {
+      if (!isCanvasVisible || !isDocActive) {
+        rafId = 0;
+        return;
+      }
       const dt = Math.min((now - lastTime) / 1000, 0.05);
       lastTime = now;
 
@@ -783,13 +790,51 @@ export const AuroraDriftGame = React.memo(function AuroraDriftGame() {
       ctx.arc(railX, dotY, 3.5, 0, Math.PI * 2);
       ctx.fill();
 
-      rafId = requestAnimationFrame(tick);
+      if (isCanvasVisible && isDocActive) {
+        rafId = requestAnimationFrame(tick);
+      } else {
+        rafId = 0;
+      }
     };
+
+    const ensureLoopRunning = () => {
+      if (isCanvasVisible && isDocActive && rafId === 0) {
+        lastTime = performance.now();
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        isCanvasVisible = entries.some((entry) => entry.isIntersecting);
+        if (isCanvasVisible) {
+          ensureLoopRunning();
+        } else if (rafId !== 0) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      },
+      { rootMargin: '60px 0px', threshold: 0.01 }
+    );
+    observer.observe(canvas);
+
+    const onVisChange = () => {
+      isDocActive = !document.hidden;
+      if (isDocActive) {
+        ensureLoopRunning();
+      } else if (rafId !== 0) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
+    document.addEventListener('visibilitychange', onVisChange);
 
     rafId = requestAnimationFrame(tick);
 
     return () => {
-      cancelAnimationFrame(rafId);
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', onVisChange);
+      if (rafId !== 0) cancelAnimationFrame(rafId);
       window.removeEventListener('resize', resize);
     };
   }, [saveBest, triggerFlash]);
@@ -813,9 +858,11 @@ export const AuroraDriftGame = React.memo(function AuroraDriftGame() {
           <p className="font-mono text-[11px] font-medium tracking-[0.22em] uppercase text-[#C9A84C]">
             Interactive Arcade
           </p>
-          <h2 className="mt-3 font-serif text-3xl font-medium tracking-tight text-[#F3EFE6] sm:text-4xl lg:text-5xl [text-wrap:balance]">
-            Aurora Ascent: Journey to Orbit
-          </h2>
+          <WordRevealHeading
+            text="Aurora Ascent: Journey to Orbit"
+            as="h2"
+            className="mt-3 font-serif text-3xl font-medium tracking-tight text-[#F3EFE6] sm:text-4xl lg:text-5xl [text-wrap:balance]"
+          />
         </div>
         <p className="max-w-md text-sm text-[#9A958C]">
           Pilot the golden envoy through cosmic boosts and red-tape barriers to reach the summit.

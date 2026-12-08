@@ -1,6 +1,6 @@
 import { motion } from 'motion/react';
 import { Phone } from 'lucide-react';
-import { MaskedLine } from './motion/EditorialPrimitives';
+import { MagneticInteractive, WordRevealHeading } from './motion/EditorialPrimitives';
 
 function WhatsAppIcon({ className = 'h-4 w-4' }: { className?: string }) {
   return (
@@ -84,14 +84,12 @@ export function ContactSection() {
             <p className="font-mono text-[11px] font-medium tracking-[0.22em] uppercase text-[#C9A84C]">
               06 // DIRECT INQUIRIES &amp; LEADERSHIP
             </p>
-            <MaskedLine delay={0.05}>
-              <h2
-                id="founder-contact-heading"
-                className="mt-3 font-serif text-4xl leading-[1.08] font-medium tracking-tight text-[#F3EFE6] sm:text-5xl [text-wrap:balance]"
-              >
-                Secretariat Heads &amp; Contact
-              </h2>
-            </MaskedLine>
+            <WordRevealHeading
+              text="Secretariat Heads & Contact"
+              as="h2"
+              id="founder-contact-heading"
+              className="mt-3 font-serif text-4xl leading-[1.08] font-medium tracking-tight text-[#F3EFE6] sm:text-5xl [text-wrap:balance]"
+            />
           </div>
           <p className="max-w-sm text-sm leading-relaxed text-[#9A958C]">
             Connect directly with the Aurora Summit 1.0 Secretariat via WhatsApp for delegation
@@ -126,25 +124,27 @@ export function ContactSection() {
               </div>
 
               <div className="flex items-center sm:justify-end">
-                <a
-                  href={`https://wa.me/${person.waNumber}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`WhatsApp ${person.name} (${person.role}) at ${person.phoneDisplay}`}
-                  className={`group inline-flex min-h-[44px] items-center gap-3 rounded-full border px-4 py-2 text-xs font-medium whitespace-nowrap shrink-0 transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C9A84C] sm:text-sm ${
-                    person.featured
-                      ? 'border-[#C9A84C]/45 bg-[#0B0B10] text-[#F3EFE6] hover:border-[#C9A84C] hover:text-[#E6D399]'
-                      : 'border-white/[0.12] bg-[#0B0B10]/80 text-[#F3EFE6] hover:border-[#C9A84C]/60 hover:text-[#E6D399]'
-                  }`}
-                >
-                  <Phone className="h-3.5 w-3.5 text-[#C9A84C]" aria-hidden="true" />
-                  <span className="font-mono text-xs tracking-wide tabular-nums sm:text-sm">
-                    {person.phoneDisplay}
-                  </span>
-                  <span className="flex h-7 w-7 items-center justify-center rounded-full border border-[#C9A84C]/35 bg-[#C9A84C]/12 text-[#E6D399] transition-colors duration-200 group-hover:bg-[#C9A84C] group-hover:text-[#060608]">
-                    <WhatsAppIcon className="h-3.5 w-3.5" />
-                  </span>
-                </a>
+                <MagneticInteractive>
+                  <a
+                    href={`https://wa.me/${person.waNumber}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`WhatsApp ${person.name} (${person.role}) at ${person.phoneDisplay}`}
+                    className={`group inline-flex min-h-[44px] items-center gap-3 rounded-full border px-4 py-2 text-xs font-medium whitespace-nowrap shrink-0 transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C9A84C] sm:text-sm ${
+                      person.featured
+                        ? 'border-[#C9A84C]/45 bg-[#0B0B10] text-[#F3EFE6] hover:border-[#C9A84C] hover:text-[#E6D399]'
+                        : 'border-white/[0.12] bg-[#0B0B10]/80 text-[#F3EFE6] hover:border-[#C9A84C]/60 hover:text-[#E6D399]'
+                    }`}
+                  >
+                    <Phone className="h-3.5 w-3.5 text-[#C9A84C]" aria-hidden="true" />
+                    <span className="font-mono text-xs tracking-wide tabular-nums sm:text-sm">
+                      {person.phoneDisplay}
+                    </span>
+                    <span className="flex h-7 w-7 items-center justify-center rounded-full border border-[#C9A84C]/35 bg-[#C9A84C]/12 text-[#E6D399] transition-colors duration-200 group-hover:bg-[#C9A84C] group-hover:text-[#060608]">
+                      <WhatsAppIcon className="h-3.5 w-3.5" />
+                    </span>
+                  </a>
+                </MagneticInteractive>
               </div>
             </div>
           ))}

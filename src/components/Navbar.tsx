@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { motion, AnimatePresence, useScroll, useSpring } from 'motion/react';
 import { Menu, X } from 'lucide-react';
 import { BRAND_ASSETS } from '../data/committees';
+import { MagneticInteractive } from './motion/EditorialPrimitives';
 
 export type NavSectionId =
   | 'home'
@@ -93,13 +94,15 @@ export function Navbar({ activeSection, onNavigate }: NavbarProps) {
 
         {/* Zone 3: Single Primary Action */}
         <div className="flex items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={() => handleLinkClick('delegate-registration')}
-            className="hidden min-h-[38px] items-center justify-center rounded-full bg-[#C9A84C] px-5 py-1.5 text-xs font-semibold tracking-wide text-[#060608] whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-[#E6D399] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E6D399] md:inline-flex"
-          >
-            Register
-          </button>
+          <MagneticInteractive>
+            <button
+              type="button"
+              onClick={() => handleLinkClick('delegate-registration')}
+              className="hidden min-h-[38px] items-center justify-center rounded-full bg-[#C9A84C] px-5 py-1.5 text-xs font-semibold tracking-wide text-[#060608] whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-[#E6D399] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E6D399] md:inline-flex"
+            >
+              Register
+            </button>
+          </MagneticInteractive>
 
           <button
             type="button"

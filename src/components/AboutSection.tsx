@@ -1,7 +1,7 @@
 import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
 import { OdometerNumber, ScrollIlluminatedLineup } from './aceternity/TextGenerateEffect';
-import { MaskedLine } from './motion/EditorialPrimitives';
+import { WordRevealHeading } from './motion/EditorialPrimitives';
 import { useIsTouchDevice } from '../hooks/useIsMobileViewport';
 
 const AuroraAstrolabe3D = lazy(() => import('./three/AuroraAstrolabe3D'));
@@ -100,11 +100,11 @@ export const AboutSection = React.memo(function AboutSection() {
           <p className="font-mono text-[11px] font-medium tracking-[0.22em] uppercase text-[#C9A84C]">
             01 // THE DIPLOMATIC MANDATE
           </p>
-          <MaskedLine delay={0.08}>
-            <h2 className="mt-4 font-serif text-4xl leading-[1.08] font-medium tracking-tight text-[#F3EFE6] sm:text-5xl [text-wrap:balance]">
-              About Aurora Summit 1.0
-            </h2>
-          </MaskedLine>
+          <WordRevealHeading
+            text="About Aurora Summit 1.0"
+            as="h2"
+            className="mt-4 font-serif text-4xl leading-[1.08] font-medium tracking-tight text-[#F3EFE6] sm:text-5xl [text-wrap:balance]"
+          />
 
           <div className="mt-7 space-y-5">
             <p className="font-serif text-xl leading-relaxed text-[#F3EFE6] sm:text-2xl">

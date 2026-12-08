@@ -157,8 +157,16 @@ html.lenis body {
   will-change: transform;
 }
 
+.animate-marquee-slow {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 48s linear infinite;
+  will-change: transform;
+}
+
 .marquee-group:hover .animate-marquee-3d,
-.marquee-group:hover .animate-marquee-3d-reverse {
+.marquee-group:hover .animate-marquee-3d-reverse,
+.marquee-group:hover .animate-marquee-slow {
   animation-play-state: paused;
 }
 
@@ -212,7 +220,8 @@ html.lenis body {
   .shimmer-sweep-bar,
   .hero-gold-shimmer,
   .animate-marquee-3d,
-  .animate-marquee-3d-reverse {
+  .animate-marquee-3d-reverse,
+  .animate-marquee-slow {
     animation: none;
   }
   .hero-gold-shimmer {

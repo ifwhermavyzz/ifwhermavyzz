@@ -1,3 +1,6 @@
+import { useRef } from 'react';
+import { useInView, useReducedMotion } from 'motion/react';
+
 interface Marquee3DProps {
   text?: string;
 }
@@ -38,13 +41,19 @@ function MarqueeTrack({
 }
 
 /**
- * Low-contrast editorial marquee band with hairline rules and hover pause.
+ * Low-contrast editorial marquee band that pauses off-screen and respects reduced motion.
  */
 export function Marquee3D({
   text = 'AURORA SUMMIT 1.0 • A CONSTELLATION OF VOICES',
 }: Marquee3DProps) {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const isInView = useInView(containerRef, { amount: 0.01 });
+  const prefersReducedMotion = useReducedMotion();
+  const playState = !isInView || prefersReducedMotion ? 'paused' : 'running';
+
   return (
     <div
+      ref={containerRef}
       aria-label={text}
       className="marquee-group relative w-full overflow-hidden border-y border-white/[0.08] bg-[#060608]/90 py-5 sm:py-7"
     >
@@ -58,12 +67,15 @@ export function Marquee3D({
       />
 
       <div className="space-y-2.5">
-        <div className="animate-marquee-3d">
+        <div style={{ animationPlayState: playState }} className="animate-marquee-3d">
           <MarqueeTrack text={text} primary prefix="r1-a" />
           <MarqueeTrack text={text} primary prefix="r1-b" />
         </div>
 
-        <div className="animate-marquee-3d-reverse opacity-45">
+        <div
+          style={{ animationPlayState: playState }}
+          className="animate-marquee-3d-reverse opacity-45"
+        >
           <MarqueeTrack text={text} primary={false} prefix="r2-a" />
           <MarqueeTrack text={text} primary={false} prefix="r2-b" />
         </div>

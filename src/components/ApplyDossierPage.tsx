@@ -15,6 +15,7 @@ import { BRAND_ASSETS } from '../data/committees';
 import { getDelegationFeeDisplay } from '../data/fees';
 import { submitRegistration, type GoogleAppsScriptPayload } from '../lib/api';
 import { GOOGLE_APPS_SCRIPT_URL } from '../lib/config';
+import { MagneticInteractive } from './motion/EditorialPrimitives';
 
 export type DelegationTab = 'single' | 'double' | 'triple';
 
@@ -610,6 +611,7 @@ export function ApplyDossierPage({
 }: ApplyDossierPageProps) {
   const baseId = useId();
   const prefersReducedMotion = useReducedMotion();
+  const [showWipe, setShowWipe] = useState<boolean>(() => !prefersReducedMotion);
   const [isFolderOpen, setIsFolderOpen] = useState<boolean>(
     Boolean(preselectedTarget?.committee || preselectedTarget?.tab)
   );
@@ -949,6 +951,31 @@ export function ApplyDossierPage({
 
   return (
     <div className="dossier-desk-bg relative min-h-screen overflow-x-clip text-[#F3EFE6]">
+      {/* Manila Cover Screen Wipe on /apply Entry */}
+      {showWipe && !prefersReducedMotion && (
+        <motion.div
+          aria-hidden="true"
+          initial={{ x: '-100%' }}
+          animate={{ x: ['-100%', '0%', '100%'] }}
+          transition={{
+            duration: 0.72,
+            times: [0, 0.42, 1],
+            ease: [0.22, 1, 0.36, 1],
+          }}
+          onAnimationComplete={() => setShowWipe(false)}
+          className="dossier-paper pointer-events-none fixed inset-0 z-50 flex items-center justify-center border-x-2 border-[#C9A84C]/55 shadow-[0_0_90px_rgba(0,0,0,0.9)] will-change-transform"
+        >
+          <div className="flex flex-col items-center gap-3 text-center">
+            <span className="border-2 border-[#8E2A1E] px-4 py-1 font-typewriter text-sm font-bold tracking-[0.26em] uppercase text-[#8E2A1E] -rotate-6">
+              CLASSIFIED // AS-01
+            </span>
+            <span className="font-serif text-xl font-semibold text-[#1C1710] sm:text-2xl">
+              Opening Official Dossier
+            </span>
+          </div>
+        </motion.div>
+      )}
+
       {/* Subtle static archival film grain */}
       <div
         aria-hidden="true"
@@ -958,14 +985,16 @@ export function ApplyDossierPage({
       {/* Minimal Dossier Desk Header */}
       <header className="relative z-20 border-b border-[#C9A84C]/25 bg-[#0B0907]/95">
         <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6 sm:py-3.5 lg:px-8">
-          <button
-            type="button"
-            onClick={onBackToHome}
-            className="inline-flex min-h-[42px] items-center gap-2 border border-white/[0.12] px-3 py-1.5 font-typewriter text-[11px] tracking-[0.12em] uppercase text-[#F3EFE6] whitespace-nowrap transition-colors hover:border-[#C9A84C] hover:text-[#C9A84C] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C9A84C] sm:min-h-[44px] sm:px-3.5 sm:text-xs"
-          >
-            <ArrowLeft className="h-3.5 w-3.5 text-[#C9A84C]" aria-hidden="true" />
-            <span>Back to Dossier</span>
-          </button>
+          <MagneticInteractive>
+            <button
+              type="button"
+              onClick={onBackToHome}
+              className="inline-flex min-h-[42px] items-center gap-2 border border-white/[0.12] px-3 py-1.5 font-typewriter text-[11px] tracking-[0.12em] uppercase text-[#F3EFE6] whitespace-nowrap transition-colors hover:border-[#C9A84C] hover:text-[#C9A84C] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C9A84C] sm:min-h-[44px] sm:px-3.5 sm:text-xs"
+            >
+              <ArrowLeft className="h-3.5 w-3.5 text-[#C9A84C]" aria-hidden="true" />
+              <span>Back to Dossier</span>
+            </button>
+          </MagneticInteractive>
 
           <button
             type="button"
@@ -990,7 +1019,16 @@ export function ApplyDossierPage({
       </header>
 
       {/* Main Desk Stage */}
-      <main className="relative z-10 mx-auto w-full max-w-5xl px-4 pt-4 pb-20 sm:px-6 sm:pt-10 sm:pb-24 lg:px-8">
+      <motion.main
+        initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{
+          duration: prefersReducedMotion ? 0 : 0.45,
+          delay: prefersReducedMotion ? 0 : 0.34,
+          ease: [0.16, 1, 0.3, 1],
+        }}
+        className="relative z-10 mx-auto w-full max-w-5xl px-4 pt-4 pb-20 will-change-transform sm:px-6 sm:pt-10 sm:pb-24 lg:px-8"
+      >
         <div className="mb-4 text-center sm:mb-9">
           <p className="font-typewriter text-[11px] tracking-[0.22em] uppercase text-[#C9A84C] sm:text-xs">
             CASE INTAKE // DELEGATE CREDENTIALING
@@ -1648,26 +1686,28 @@ export function ApplyDossierPage({
                             credentialing.
                           </p>
 
-                          <button
-                            type="submit"
-                            disabled={isSubmitting}
-                            className="group inline-flex min-h-[48px] w-full items-center justify-center gap-2 border border-[#1C1710] bg-[#1C1710] px-8 py-3 font-typewriter text-xs tracking-[0.14em] uppercase text-[#E9DFC7] whitespace-nowrap transition-colors duration-150 hover:border-[#C9A84C] hover:text-[#C9A84C] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C9A84C] disabled:pointer-events-none disabled:opacity-60 sm:w-auto"
-                          >
-                            {isSubmitting ? (
-                              <>
-                                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                                <span>Filing Entry...</span>
-                              </>
-                            ) : (
-                              <>
-                                <span>Submit Application</span>
-                                <ArrowUpRight
-                                  className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                                  aria-hidden="true"
-                                />
-                              </>
-                            )}
-                          </button>
+                          <MagneticInteractive className="w-full sm:w-auto">
+                            <button
+                              type="submit"
+                              disabled={isSubmitting}
+                              className="group inline-flex min-h-[48px] w-full items-center justify-center gap-2 border border-[#1C1710] bg-[#1C1710] px-8 py-3 font-typewriter text-xs tracking-[0.14em] uppercase text-[#E9DFC7] whitespace-nowrap transition-colors duration-150 hover:border-[#C9A84C] hover:text-[#C9A84C] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C9A84C] disabled:pointer-events-none disabled:opacity-60 sm:w-auto"
+                            >
+                              {isSubmitting ? (
+                                <>
+                                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                                  <span>Filing Entry...</span>
+                                </>
+                              ) : (
+                                <>
+                                  <span>Submit Application</span>
+                                  <ArrowUpRight
+                                    className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                                    aria-hidden="true"
+                                  />
+                                </>
+                              )}
+                            </button>
+                          </MagneticInteractive>
                         </div>
 
                         {/* Post-Submit Process Steps */}
@@ -1697,7 +1737,7 @@ export function ApplyDossierPage({
             )}
           </AnimatePresence>
         </div>
-      </main>
+      </motion.main>
     </div>
   );
 }
