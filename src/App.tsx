@@ -1,4 +1,5 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
+import Lenis from 'lenis';
 import { MotionConfig } from 'motion/react';
 import { Preloader } from './components/Preloader';
 import { BackgroundSpotlight } from './components/BackgroundSpotlight';
@@ -48,6 +49,7 @@ export default function App() {
   const [registrationTarget, setRegistrationTarget] = useState<RegistrationTarget | null>(null);
   const mainRef = useRef<HTMLElement | null>(null);
   const gameSentinelRef = useRef<HTMLDivElement | null>(null);
+  const lenisRef = useRef<Lenis | null>(null);
 
   const isApplyRoute = pathname === '/apply';
 
@@ -58,6 +60,49 @@ export default function App() {
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
+
+  // Initialize Lenis smooth scrolling on home page (syncTouch: false, respects prefers-reduced-motion)
+  useEffect(() => {
+    if (isApplyRoute) {
+      lenisRef.current?.destroy();
+      lenisRef.current = null;
+      return;
+    }
+
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const lenis = new Lenis({
+      smoothWheel: !mq.matches,
+      syncTouch: false,
+      lerp: mq.matches ? 1 : 0.088,
+      wheelMultiplier: 0.95,
+      autoToggle: true,
+      allowNestedScroll: true,
+      stopInertiaOnNavigate: true,
+    });
+    lenisRef.current = lenis;
+
+    let rafId = 0;
+    const onRaf = (time: number) => {
+      if (!document.hidden) {
+        lenis.raf(time);
+      }
+      rafId = window.requestAnimationFrame(onRaf);
+    };
+    rafId = window.requestAnimationFrame(onRaf);
+
+    const onMotionChange = () => {
+      lenis.options.smoothWheel = !mq.matches;
+      lenis.options.lerp = mq.matches ? 1 : 0.088;
+    };
+    mq.addEventListener('change', onMotionChange);
+
+    return () => {
+      mq.removeEventListener('change', onMotionChange);
+      window.cancelAnimationFrame(rafId);
+      lenis.destroy();
+      lenisRef.current = null;
+    };
+  }, [isApplyRoute]);
 
   const navigateToApply = useCallback((target: RegistrationTarget | null = null) => {
     setRegistrationTarget(target);
@@ -100,8 +145,28 @@ export default function App() {
     if (id === 'game') setShouldLoadGame(true);
     const el = document.getElementById(id);
     if (!el) return;
-    const top = Math.max(0, el.getBoundingClientRect().top + window.scrollY - 76);
-    window.scrollTo({ top, behavior: 'smooth' });
+    const lenis = lenisRef.current;
+    if (lenis) {
+      lenis.scrollTo(el, { offset: -76, duration: 1.05 });
+    } else {
+      const top = Math.max(0, el.getBoundingClientRect().top + window.scrollY - 76);
+      window.scrollTo({ top, behavior: 'smooth' });
+    }
+  }, []);
+
+  const scrollToCommittee = useCallback((committeeId: Committee['id']) => {
+    setActiveSection('committees');
+    const el =
+      document.getElementById(`committee-${committeeId}`) ||
+      document.getElementById('committees');
+    if (!el) return;
+    const lenis = lenisRef.current;
+    if (lenis) {
+      lenis.scrollTo(el, { offset: -76, duration: 1.15 });
+    } else {
+      const top = Math.max(0, el.getBoundingClientRect().top + window.scrollY - 76);
+      window.scrollTo({ top, behavior: 'smooth' });
+    }
   }, []);
 
   useEffect(() => {
@@ -181,8 +246,8 @@ export default function App() {
           {/* Preloader Curtain */}
           <Preloader />
 
-          {/* Pure Black Backdrop + Star Constellation */}
-          <SpaceParallaxBackground />
+          {/* Pure Black Backdrop + Continuous Lower-Section Twinkling Stars */}
+          <SpaceParallaxBackground paused={isApplyRoute} />
 
           {/* Global Cursor-Following Subtle Gold Spotlight (Desktop only) */}
           {!isMobile && <BackgroundSpotlight />}
@@ -200,6 +265,8 @@ export default function App() {
               onRegisterClick={handleRegisterClick}
               onPlayGameClick={() => scrollToSection('game')}
               onExploreAbout={() => scrollToSection('about')}
+              onSelectCommittee={scrollToCommittee}
+              paused={isApplyRoute}
             />
 
             {/* Drone Hover Stage & Illuminated "Delegate Applications are LIVE" Light */}

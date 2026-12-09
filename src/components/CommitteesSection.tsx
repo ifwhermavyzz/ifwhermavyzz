@@ -76,6 +76,11 @@ function StickyCommitteeCard({
 
   return (
     <>
+      <span
+        id={`committee-${committee.id}`}
+        aria-hidden="true"
+        className="pointer-events-none block h-0 w-full scroll-mt-20"
+      />
       <div
         style={{
           position: 'sticky',
@@ -332,6 +337,7 @@ export const CommitteesSection = React.memo(function CommitteesSection({
               exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.97, y: 8 }}
               transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
               onClick={(e) => e.stopPropagation()}
+              data-lenis-prevent
               className="relative max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-3xl bg-[#100B08]/98 p-6 shadow-[0_32px_100px_rgba(0,0,0,0.98)] sm:p-9"
             >
               <button

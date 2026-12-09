@@ -1,5 +1,5 @@
-import React, { useRef, useState } from 'react';
-import { motion, useInView, useReducedMotion } from 'motion/react';
+import React, { useState } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 import {
   ArrowUpRight,
   Award,
@@ -40,29 +40,8 @@ function HighlightIcon({ name }: { name: ExperienceHighlight['icon'] }) {
   }
 }
 
-function HighlightsMarquee({
-  isPaused,
-  reducedMotion,
-}: {
-  isPaused: boolean;
-  reducedMotion: boolean;
-}) {
+function HighlightsMarquee({ reducedMotion }: { reducedMotion: boolean }) {
   const titles = CONFERENCE_HIGHLIGHTS.map((item) => item.title);
-
-  if (reducedMotion) {
-    return (
-      <div className="mb-10 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 py-4">
-        {titles.map((title) => (
-          <span
-            key={title}
-            className="font-serif text-lg font-medium tracking-[0.1em] text-[#C9A84C]/85 whitespace-nowrap"
-          >
-            {title}
-          </span>
-        ))}
-      </div>
-    );
-  }
 
   return (
     <div
@@ -79,7 +58,10 @@ function HighlightsMarquee({
       />
 
       <div
-        style={{ animationPlayState: isPaused ? 'paused' : 'running' }}
+        style={{
+          animationPlayState: 'running',
+          animationDuration: reducedMotion ? '96s' : '48s',
+        }}
         className="animate-marquee-slow"
       >
         {[0, 1].map((loopIdx) => (
@@ -107,8 +89,6 @@ export const ExperienceSection = React.memo(function ExperienceSection() {
   const [twistDecoded, setTwistDecoded] = useState(false);
   const prefersReducedMotion = Boolean(useReducedMotion());
   const isTouch = useIsTouchDevice();
-  const marqueeContainerRef = useRef<HTMLDivElement | null>(null);
-  const isMarqueeInView = useInView(marqueeContainerRef, { amount: 0.01 });
 
   return (
     <section
@@ -134,11 +114,8 @@ export const ExperienceSection = React.memo(function ExperienceSection() {
       </div>
 
       {/* Slow Looping Highlight Names Marquee (borderless) */}
-      <div ref={marqueeContainerRef}>
-        <HighlightsMarquee
-          isPaused={!isMarqueeInView}
-          reducedMotion={prefersReducedMotion}
-        />
+      <div>
+        <HighlightsMarquee reducedMotion={prefersReducedMotion} />
       </div>
 
       {/* Oversized Borderless Index of All 8 Highlights */}

@@ -1,5 +1,4 @@
-import { useRef } from 'react';
-import { useInView, useReducedMotion } from 'motion/react';
+import { useReducedMotion } from 'motion/react';
 
 interface Marquee3DProps {
   text?: string;
@@ -41,39 +40,45 @@ function MarqueeTrack({
 }
 
 /**
- * Borderless warm gold marquee band that pauses off-screen and respects reduced motion.
+ * Borderless warm gold marquee band using continuous CSS animation on all devices,
+ * running at half speed when prefers-reduced-motion is set.
  */
 export function Marquee3D({
   text = 'AURORA SUMMIT 1.0 • A CONSTELLATION OF VOICES',
 }: Marquee3DProps) {
-  const containerRef = useRef<HTMLDivElement | null>(null);
-  const isInView = useInView(containerRef, { amount: 0.01 });
-  const prefersReducedMotion = useReducedMotion();
-  const playState = !isInView || prefersReducedMotion ? 'paused' : 'running';
+  const prefersReducedMotion = Boolean(useReducedMotion());
 
   return (
     <div
-      ref={containerRef}
       aria-label={text}
       className="marquee-group relative w-full overflow-hidden bg-transparent py-5 sm:py-7"
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 bg-gradient-to-r from-[#080604] to-transparent sm:w-28"
+        className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 bg-gradient-to-r from-black to-transparent sm:w-28"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 bg-gradient-to-l from-[#080604] to-transparent sm:w-28"
+        className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 bg-gradient-to-l from-black to-transparent sm:w-28"
       />
 
       <div className="space-y-2">
-        <div style={{ animationPlayState: playState }} className="animate-marquee-3d">
+        <div
+          style={{
+            animationPlayState: 'running',
+            animationDuration: prefersReducedMotion ? '60s' : '30s',
+          }}
+          className="animate-marquee-3d"
+        >
           <MarqueeTrack text={text} primary prefix="r1-a" />
           <MarqueeTrack text={text} primary prefix="r1-b" />
         </div>
 
         <div
-          style={{ animationPlayState: playState }}
+          style={{
+            animationPlayState: 'running',
+            animationDuration: prefersReducedMotion ? '76s' : '38s',
+          }}
           className="animate-marquee-3d-reverse opacity-50"
         >
           <MarqueeTrack text={text} primary={false} prefix="r2-a" />

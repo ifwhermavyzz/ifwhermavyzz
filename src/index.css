@@ -197,15 +197,19 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .shimmer-sweep-bar,
-  .hero-gold-shimmer,
-  .animate-marquee-3d,
-  .animate-marquee-3d-reverse,
-  .animate-marquee-slow {
+  .shimmer-sweep-bar {
     animation: none;
   }
+  .animate-marquee-3d {
+    animation-duration: 60s;
+  }
+  .animate-marquee-3d-reverse {
+    animation-duration: 76s;
+  }
+  .animate-marquee-slow {
+    animation-duration: 96s;
+  }
   .hero-gold-shimmer {
-    -webkit-text-fill-color: #E6D399;
-    color: #E6D399;
+    animation-duration: 10s;
   }
 }

@@ -66,10 +66,14 @@ const ParticleAndBubbleField = React.memo(function ParticleAndBubbleField({
   starCount,
   bubbleCount,
   isMobile,
+  reducedMotion,
+  paused,
 }: {
   starCount: number;
   bubbleCount: number;
   isMobile: boolean;
+  reducedMotion: boolean;
+  paused: boolean;
 }) {
   const starsRef = useRef<THREE.Points>(null);
   const bubblesRef = useRef<THREE.Points>(null);
@@ -82,6 +86,13 @@ const ParticleAndBubbleField = React.memo(function ParticleAndBubbleField({
   }, [gl]);
 
   useEffect(() => {
+    if (reducedMotion) {
+      pointerTarget.current.x = 0;
+      pointerTarget.current.y = 0;
+      scrollTarget.current = 0;
+      return;
+    }
+
     const onScroll = () => {
       scrollTarget.current = window.scrollY * 0.0018;
     };
@@ -100,18 +111,30 @@ const ParticleAndBubbleField = React.memo(function ParticleAndBubbleField({
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('scroll', onScroll);
     };
-  }, [isMobile]);
+  }, [isMobile, reducedMotion]);
 
   const aspectSpreadX = useMemo(() => {
     const aspect = size.width / Math.max(1, size.height);
     return Math.max(14, Math.min(28, aspect * 15));
   }, [size.width, size.height]);
 
-  const { starGeo, starTex, bubbleGeo, bubbleTex, bubbleSpeeds } = useMemo(() => {
-    // 1. 3D Starfield Geometry
+  const {
+    starGeo,
+    starTex,
+    baseStarColors,
+    twinklePhases,
+    twinkleSpeeds,
+    bubbleGeo,
+    bubbleTex,
+    bubbleSpeeds,
+  } = useMemo(() => {
+    // 1. 3D Starfield Geometry with Per-Star Twinkle Attributes
     const sGeo = new THREE.BufferGeometry();
     const sPos = new Float32Array(starCount * 3);
     const sCol = new Float32Array(starCount * 3);
+    const baseColors = new Float32Array(starCount * 3);
+    const phases = new Float32Array(starCount);
+    const speedsTwinkle = new Float32Array(starCount);
 
     const goldBright = new THREE.Color('#FFFBF0');
     const goldRich = new THREE.Color('#E6D399');
@@ -129,9 +152,15 @@ const ParticleAndBubbleField = React.memo(function ParticleAndBubbleField({
       else if (t < 0.85) temp.copy(goldRich);
       else temp.copy(warmAmber);
 
+      baseColors[i3] = temp.r;
+      baseColors[i3 + 1] = temp.g;
+      baseColors[i3 + 2] = temp.b;
       sCol[i3] = temp.r;
       sCol[i3 + 1] = temp.g;
       sCol[i3 + 2] = temp.b;
+
+      phases[i] = Math.random() * Math.PI * 2;
+      speedsTwinkle[i] = 1.4 + Math.random() * 2.4;
     }
 
     sGeo.setAttribute('position', new THREE.BufferAttribute(sPos, 3));
@@ -153,6 +182,9 @@ const ParticleAndBubbleField = React.memo(function ParticleAndBubbleField({
     return {
       starGeo: sGeo,
       starTex: createStarTexture(),
+      baseStarColors: baseColors,
+      twinklePhases: phases,
+      twinkleSpeeds: speedsTwinkle,
       bubbleGeo: bGeo,
       bubbleTex: createBubbleTexture(),
       bubbleSpeeds: speeds,
@@ -169,52 +201,80 @@ const ParticleAndBubbleField = React.memo(function ParticleAndBubbleField({
   }, [starGeo, starTex, bubbleGeo, bubbleTex]);
 
   useFrame((state, delta) => {
+    if (paused) return;
     const dt = Math.min(delta, 0.05);
+    const t = state.clock.elapsedTime;
     const stars = starsRef.current;
     const bubbles = bubblesRef.current;
 
+    // Continuous requestAnimationFrame star twinkling on ALL devices (including reduced motion)
+    const colorAttr = starGeo.getAttribute('color') as THREE.BufferAttribute;
+    const colorArr = colorAttr.array as Float32Array;
+    const twinkleTempo = reducedMotion ? 0.65 : 1;
+    for (let i = 0; i < starCount; i++) {
+      const i3 = i * 3;
+      const pulse =
+        0.52 + 0.48 * Math.sin(t * twinkleSpeeds[i] * twinkleTempo + twinklePhases[i]);
+      colorArr[i3] = baseStarColors[i3] * pulse;
+      colorArr[i3 + 1] = baseStarColors[i3 + 1] * pulse;
+      colorArr[i3 + 2] = baseStarColors[i3 + 2] * pulse;
+    }
+    colorAttr.needsUpdate = true;
+
     if (stars) {
-      stars.rotation.y += dt * 0.032;
-      stars.rotation.x = THREE.MathUtils.damp(
-        stars.rotation.x,
-        pointerTarget.current.y * 0.12 + scrollTarget.current * 0.28,
-        3.2,
-        dt
-      );
-      stars.rotation.z = THREE.MathUtils.damp(
-        stars.rotation.z,
-        -pointerTarget.current.x * 0.1,
-        3.2,
-        dt
-      );
-      stars.position.y = Math.sin(state.clock.elapsedTime * 0.35) * 0.18;
+      if (reducedMotion) {
+        // Reduce large parallax/rotation transforms when prefers-reduced-motion is set
+        stars.rotation.x = THREE.MathUtils.damp(stars.rotation.x, 0, 3.2, dt);
+        stars.rotation.z = THREE.MathUtils.damp(stars.rotation.z, 0, 3.2, dt);
+        stars.position.y = THREE.MathUtils.damp(stars.position.y, 0, 3.2, dt);
+      } else {
+        stars.rotation.y += dt * 0.032;
+        stars.rotation.x = THREE.MathUtils.damp(
+          stars.rotation.x,
+          pointerTarget.current.y * 0.12 + scrollTarget.current * 0.28,
+          3.2,
+          dt
+        );
+        stars.rotation.z = THREE.MathUtils.damp(
+          stars.rotation.z,
+          -pointerTarget.current.x * 0.1,
+          3.2,
+          dt
+        );
+        stars.position.y = Math.sin(t * 0.35) * 0.18;
+      }
     }
 
     if (bubbles) {
-      const attr = bubbleGeo.getAttribute('position') as THREE.BufferAttribute;
-      const arr = attr.array as Float32Array;
-      for (let i = 0; i < bubbleCount; i++) {
-        const i3 = i * 3;
-        arr[i3 + 1] += bubbleSpeeds[i] * dt;
-        arr[i3] += Math.sin(state.clock.elapsedTime * 0.5 + i) * dt * 0.06;
-        if (arr[i3 + 1] > 7.5) {
-          arr[i3 + 1] = -7.5;
+      if (!reducedMotion) {
+        const attr = bubbleGeo.getAttribute('position') as THREE.BufferAttribute;
+        const arr = attr.array as Float32Array;
+        for (let i = 0; i < bubbleCount; i++) {
+          const i3 = i * 3;
+          arr[i3 + 1] += bubbleSpeeds[i] * dt;
+          arr[i3] += Math.sin(t * 0.5 + i) * dt * 0.06;
+          if (arr[i3 + 1] > 7.5) {
+            arr[i3 + 1] = -7.5;
+          }
         }
-      }
-      attr.needsUpdate = true;
+        attr.needsUpdate = true;
 
-      bubbles.position.x = THREE.MathUtils.damp(
-        bubbles.position.x,
-        pointerTarget.current.x * 0.36,
-        2.8,
-        dt
-      );
-      bubbles.position.y = THREE.MathUtils.damp(
-        bubbles.position.y,
-        pointerTarget.current.y * 0.24,
-        2.8,
-        dt
-      );
+        bubbles.position.x = THREE.MathUtils.damp(
+          bubbles.position.x,
+          pointerTarget.current.x * 0.36,
+          2.8,
+          dt
+        );
+        bubbles.position.y = THREE.MathUtils.damp(
+          bubbles.position.y,
+          pointerTarget.current.y * 0.24,
+          2.8,
+          dt
+        );
+      } else {
+        bubbles.position.x = THREE.MathUtils.damp(bubbles.position.x, 0, 3.2, dt);
+        bubbles.position.y = THREE.MathUtils.damp(bubbles.position.y, 0, 3.2, dt);
+      }
     }
   });
 
@@ -249,7 +309,11 @@ const ParticleAndBubbleField = React.memo(function ParticleAndBubbleField({
   );
 });
 
-const GoldenSpaceParticles = React.memo(function GoldenSpaceParticles() {
+const GoldenSpaceParticles = React.memo(function GoldenSpaceParticles({
+  paused = false,
+}: {
+  paused?: boolean;
+}) {
   const isMobile = useIsMobileViewport();
   const prefersReducedMotion = useReducedMotion();
   const [isTabActive, setIsTabActive] = useState(
@@ -264,6 +328,7 @@ const GoldenSpaceParticles = React.memo(function GoldenSpaceParticles() {
 
   const starCount = isMobile ? 90 : 320;
   const bubbleCount = isMobile ? 10 : 32;
+  const active = isTabActive && !paused;
 
   return (
     <div
@@ -272,8 +337,8 @@ const GoldenSpaceParticles = React.memo(function GoldenSpaceParticles() {
     >
       <WebGLErrorBoundary>
         <Canvas
-          frameloop={isTabActive && !prefersReducedMotion ? 'always' : 'demand'}
-          dpr={isMobile ? [1, 1] : [1, 2]}
+          frameloop={active ? 'always' : 'demand'}
+          dpr={isMobile ? [1, 1] : [1, 1.5]}
           camera={{ position: [0, 0, 6.2], fov: 56 }}
           gl={{
             alpha: true,
@@ -286,6 +351,8 @@ const GoldenSpaceParticles = React.memo(function GoldenSpaceParticles() {
             starCount={starCount}
             bubbleCount={bubbleCount}
             isMobile={isMobile}
+            reducedMotion={Boolean(prefersReducedMotion)}
+            paused={!active}
           />
         </Canvas>
       </WebGLErrorBoundary>

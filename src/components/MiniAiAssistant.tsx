@@ -190,7 +190,10 @@ export const MiniAiAssistant = React.memo(function MiniAiAssistant() {
   }, [messages, chatState, open, isThinking]);
 
   useEffect(() => {
+    const onOpenEvent = () => setOpen(true);
+    window.addEventListener('aurora:open-mini-ai', onOpenEvent);
     return () => {
+      window.removeEventListener('aurora:open-mini-ai', onOpenEvent);
       abortRef.current?.abort();
     };
   }, []);

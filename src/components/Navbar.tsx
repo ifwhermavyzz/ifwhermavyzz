@@ -117,6 +117,7 @@ export function Navbar({ activeSection, onNavigate, onOpenApply }: NavbarProps) 
                 'radial-gradient(ellipse 68% 50% at 50% 24%, rgba(201, 168, 76, 0.08), rgba(0, 0, 0, 0.98) 72%)',
             }}
             className="fixed inset-0 z-[70] flex flex-col justify-between overflow-y-auto bg-black/98 px-6 py-6 backdrop-blur-xl sm:px-10 sm:py-8"
+            data-lenis-prevent
           >
             {/* Top Bar */}
             <div className="mx-auto flex w-full max-w-6xl items-center justify-between pb-4">
