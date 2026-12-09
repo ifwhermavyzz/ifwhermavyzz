@@ -302,6 +302,7 @@ const QuadcopterModel = React.memo(function QuadcopterModel({
   const gimbalRef = useRef<THREE.Group>(null);
   const rotorRefs = useRef<(THREE.Group | null)[]>([null, null, null, null]);
   const folderRef = useRef<THREE.Group>(null);
+  const liveTargetElRef = useRef<HTMLElement | null>(null);
   const searchlightEmittedRef = useRef(false);
 
   const pointerRef = useRef({ x: 0, y: 0 });
@@ -327,6 +328,7 @@ const QuadcopterModel = React.memo(function QuadcopterModel({
     }
 
     const refreshAnchors = () => {
+      liveTargetElRef.current = document.getElementById('drone-hover-target');
       anchorsRef.current = measureScrollAnchors();
     };
     refreshAnchors();
@@ -399,26 +401,37 @@ const QuadcopterModel = React.memo(function QuadcopterModel({
     const outerSideX = isNarrow
       ? Math.max(0.54, visHalfW - 0.42)
       : Math.min(visHalfW - 0.48, Math.max(2.45, visHalfW * 0.78));
-    const baseScale = isPhone ? 0.34 : isNarrow ? 0.54 : 0.82;
-    const heroY = isPhone ? 1.54 : isNarrow ? 1.56 : 1.62;
+    const baseScale = isPhone ? 0.36 : isNarrow ? 0.54 : 0.78;
     const topSafeCorridorY = isPhone ? 1.68 : 1.62;
 
+    if (!liveTargetElRef.current && typeof document !== 'undefined') {
+      liveTargetElRef.current = document.getElementById('drone-hover-target');
+    }
+
+    const liveRect = liveTargetElRef.current?.getBoundingClientRect();
+    const viewportH = Math.max(1, typeof window !== 'undefined' ? window.innerHeight : height);
+    const liveCenterVpY = liveRect
+      ? (liveRect.top + liveRect.height * 0.48) / viewportH
+      : 0.9;
+    // Map normalized screen Y (0 top -> 1 bottom) at z=0.25 into camera world Y
+    const liveWorldY = THREE.MathUtils.clamp(0.2 + (0.5 - liveCenterVpY) * 4.0, -2.55, 2.1);
+
     let targetX = 0;
-    let targetY = heroY;
+    let targetY = liveWorldY;
     let targetZ = 0.25;
     let targetYaw = 0.06;
     let targetScale = baseScale;
     let folderDrop = 0;
 
-    if (s < a.about * 0.65) {
-      const k = s / Math.max(0.01, a.about * 0.65);
-      targetX = lerpRange(0, outerSideX, k);
-      targetY = lerpRange(heroY, topSafeCorridorY, k);
-      targetZ = lerpRange(0.25, -0.1, k);
-      targetYaw = lerpRange(0.06, -0.38, k);
-      targetScale = lerpRange(baseScale, isNarrow ? 0.25 : 0.68, k);
+    if (s < a.about * 0.82 && liveCenterVpY > 0.14) {
+      const peelK = THREE.MathUtils.clamp((0.28 - liveCenterVpY) / 0.14, 0, 1);
+      targetX = lerpRange(0, outerSideX, peelK);
+      targetY = lerpRange(liveWorldY, topSafeCorridorY, peelK);
+      targetZ = lerpRange(0.25, -0.1, peelK);
+      targetYaw = lerpRange(0.06, -0.38, peelK);
+      targetScale = lerpRange(baseScale, isNarrow ? 0.25 : 0.68, peelK);
     } else if (s < a.committees) {
-      const k = (s - a.about * 0.65) / Math.max(0.01, a.committees - a.about * 0.65);
+      const k = (s - a.about * 0.82) / Math.max(0.01, a.committees - a.about * 0.82);
       targetX = isNarrow
         ? lerpRange(outerSideX, -outerSideX * 0.92, k)
         : lerpRange(outerSideX, outerSideX * 0.92, k);
@@ -462,9 +475,9 @@ const QuadcopterModel = React.memo(function QuadcopterModel({
       folderDrop = 1;
     }
 
-    const flyInZ = lerpRange(-12, targetZ, introEase);
-    const flyInY = lerpRange(2.6, targetY, introEase);
-    const flyInScale = lerpRange(0.2, targetScale, introEase);
+    const flyInZ = lerpRange(-9, targetZ, introEase);
+    const flyInY = targetY;
+    const flyInScale = lerpRange(0.25, targetScale, introEase);
 
     const root = droneRootRef.current;
     if (root) {
@@ -555,7 +568,7 @@ const QuadcopterModel = React.memo(function QuadcopterModel({
   ];
 
   return (
-    <group ref={droneRootRef} position={[0, 1.56, 0.25]}>
+    <group ref={droneRootRef} position={[0, -1.8, 0.25]}>
       {/* Stealth Matte-Black Hull + Gold Perimeter Trim */}
       <mesh geometry={assets.hullGeo} material={assets.materials.matteBlack} />
       <mesh
@@ -654,7 +667,7 @@ const QuadcopterModel = React.memo(function QuadcopterModel({
           position={[0, -0.01, 0.078]}
         />
 
-        <group position={[0, -0.04, 0.06]} rotation={[0.32, 0, 0]}>
+        <group position={[0, -0.04, 0.06]} rotation={[0.16, 0, 0]}>
           <mesh
             geometry={assets.beamGeo}
             material={assets.materials.searchlightBeam}
@@ -760,8 +773,8 @@ export const AuroraReconDrone = React.memo(function AuroraReconDrone({
           style={{ width: '100%', height: '100%', display: 'block', pointerEvents: 'none' }}
         >
           <PhoneFpsDriver isPhone={isPhone} paused={isPaused} />
-          <ambientLight intensity={0.68} color="#2A180D" />
-          <hemisphereLight args={['#F4E9D2', '#080604', 1.2]} />
+          <ambientLight intensity={0.62} color="#18120B" />
+          <hemisphereLight args={['#F4E9D2', '#000000', 1.2]} />
           <directionalLight position={[4, 6, 5]} intensity={2.6} color="#F4E9D2" />
           {/* Brighter Warm Gold Rim Lights */}
           <directionalLight position={[-5, 2.5, 3]} intensity={2.25} color="#E6C36A" />

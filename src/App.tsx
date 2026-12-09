@@ -1,11 +1,11 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowUpRight } from 'lucide-react';
 import { MotionConfig } from 'motion/react';
 import { Preloader } from './components/Preloader';
 import { BackgroundSpotlight } from './components/BackgroundSpotlight';
 import { SpaceParallaxBackground } from './components/SpaceParallaxBackground';
 import { Navbar, NavSectionId } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
+import { DroneLiveSection } from './components/DroneLiveSection';
 import { AboutSection } from './components/AboutSection';
 import { CommitteesSection } from './components/CommitteesSection';
 import { ExperienceSection } from './components/ExperienceSection';
@@ -177,11 +177,11 @@ export default function App() {
           onBackToHome={navigateToHome}
         />
       ) : (
-        <div className="relative min-h-screen bg-[#080604] text-[#F4E9D2]">
+        <div className="relative min-h-screen bg-black text-[#F4E9D2]">
           {/* Preloader Curtain */}
           <Preloader />
 
-          {/* Deep Black #080604 Backdrop + Soft Golden-Brown Glows + Star Constellation */}
+          {/* Pure Black Backdrop + Star Constellation */}
           <SpaceParallaxBackground />
 
           {/* Global Cursor-Following Subtle Gold Spotlight (Desktop only) */}
@@ -202,42 +202,8 @@ export default function App() {
               onExploreAbout={() => scrollToSection('about')}
             />
 
-            {/* Borderless Open Announcement Strip */}
-            <div
-              role="region"
-              aria-label="Delegate applications announcement"
-              className="relative z-10 mx-auto w-full max-w-4xl px-4 pb-6 sm:px-6 lg:px-8"
-            >
-              <a
-                href="/apply"
-                onClick={(e) => {
-                  e.preventDefault();
-                  handleRegisterClick();
-                }}
-                className="group flex flex-col items-center justify-between gap-3 px-4 py-3 transition-opacity duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C9A84C] sm:flex-row sm:px-6"
-                style={{
-                  background:
-                    'radial-gradient(ellipse 75% 100% at 50% 50%, rgba(120, 82, 34, 0.11), transparent 72%)',
-                }}
-              >
-                <div className="flex flex-wrap items-center justify-center gap-3 text-center sm:justify-start sm:text-left">
-                  <span className="inline-block -rotate-3 font-typewriter text-[11px] font-bold tracking-[0.22em] uppercase text-[#D85648]">
-                    OPEN
-                  </span>
-                  <span className="font-sans text-sm font-medium text-[#F4E9D2] sm:text-base">
-                    Delegate applications are now open.
-                  </span>
-                </div>
-
-                <span className="inline-flex shrink-0 items-center gap-1.5 font-typewriter text-xs font-semibold tracking-[0.12em] uppercase text-[#C9A84C] transition-colors group-hover:text-[#F4E9D2]">
-                  <span>Open your file</span>
-                  <ArrowUpRight
-                    className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                    aria-hidden="true"
-                  />
-                </span>
-              </a>
-            </div>
+            {/* Drone Hover Stage & Illuminated "Delegate Applications are LIVE" Light */}
+            <DroneLiveSection onOpenApply={handleRegisterClick} />
 
             <AboutSection />
 

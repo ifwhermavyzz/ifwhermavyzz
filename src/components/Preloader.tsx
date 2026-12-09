@@ -45,7 +45,7 @@ export function Preloader() {
           initial={{ y: 0, opacity: 1 }}
           exit={{ y: '-100%', opacity: 0.96 }}
           transition={{ duration: 0.68, ease: [0.76, 0, 0.24, 1] }}
-          className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#080604]"
+          className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-black"
         >
           <motion.div
             initial={{ scale: 0.94, opacity: 0 }}

@@ -65,8 +65,8 @@ export function Navbar({ activeSection, onNavigate, onOpenApply }: NavbarProps) 
 
   return (
     <>
-      {/* Minimal Borderless Header on Soft Top Dark Fade */}
-      <header className="pointer-events-none fixed inset-x-0 top-0 z-50 bg-gradient-to-b from-[#080604]/92 via-[#080604]/55 to-transparent px-4 pt-3.5 pb-6 sm:px-8 sm:pt-5">
+      {/* Minimal Borderless Header on Soft Top Black Fade */}
+      <header className="pointer-events-none fixed inset-x-0 top-0 z-50 bg-gradient-to-b from-black/92 via-black/55 to-transparent px-4 pt-3.5 pb-6 sm:px-8 sm:pt-5">
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between">
           {/* Logo + Aurora Summit */}
           <button
@@ -114,9 +114,9 @@ export function Navbar({ activeSection, onNavigate, onOpenApply }: NavbarProps) 
             transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
             style={{
               background:
-                'radial-gradient(ellipse 68% 50% at 50% 24%, rgba(120, 82, 34, 0.18), rgba(8, 6, 4, 0.98) 72%)',
+                'radial-gradient(ellipse 68% 50% at 50% 24%, rgba(201, 168, 76, 0.08), rgba(0, 0, 0, 0.98) 72%)',
             }}
-            className="fixed inset-0 z-[70] flex flex-col justify-between overflow-y-auto bg-[#080604]/98 px-6 py-6 backdrop-blur-xl sm:px-10 sm:py-8"
+            className="fixed inset-0 z-[70] flex flex-col justify-between overflow-y-auto bg-black/98 px-6 py-6 backdrop-blur-xl sm:px-10 sm:py-8"
           >
             {/* Top Bar */}
             <div className="mx-auto flex w-full max-w-6xl items-center justify-between pb-4">
