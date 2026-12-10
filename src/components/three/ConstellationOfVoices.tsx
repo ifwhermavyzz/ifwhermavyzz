@@ -110,6 +110,7 @@ interface ConstellationOfVoicesProps {
   paused?: boolean;
   heroRef?: React.RefObject<HTMLElement | null>;
   hoveredCommitteeId?: Committee['id'] | null;
+  baseOpacity?: number;
 }
 
 function detectSoftwareWebGL(): boolean {
@@ -735,6 +736,7 @@ export const ConstellationOfVoices = React.memo(function ConstellationOfVoices({
   paused = false,
   heroRef,
   hoveredCommitteeId = null,
+  baseOpacity = 0.35,
 }: ConstellationOfVoicesProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const isMobile = useIsTouchDevice();
@@ -747,6 +749,9 @@ export const ConstellationOfVoices = React.memo(function ConstellationOfVoices({
 
   const reducedMotionRef = useRef(prefersReducedMotion);
   reducedMotionRef.current = prefersReducedMotion;
+
+  const baseOpacityRef = useRef(baseOpacity);
+  baseOpacityRef.current = baseOpacity;
 
   const hoveredSectorIdx = hoveredCommitteeId
     ? HERO_COMMITTEE_ANCHORS.findIndex((c) => c.id === hoveredCommitteeId)
@@ -828,7 +833,7 @@ export const ConstellationOfVoices = React.memo(function ConstellationOfVoices({
     const bloomUniforms = {
       uTime: { value: 0 },
       uReducedMotion: { value: reducedMotionRef.current ? 1.0 : 0.0 },
-      uScrollFade: { value: 1.0 },
+      uScrollFade: { value: baseOpacityRef.current },
     };
     const bloomMat = new THREE.ShaderMaterial({
       uniforms: bloomUniforms,
@@ -851,7 +856,7 @@ export const ConstellationOfVoices = React.memo(function ConstellationOfVoices({
       uReducedMotion: { value: reducedMotionRef.current ? 1.0 : 0.0 },
       uPixelRatio: { value: dpr },
       uBaseSize: { value: isMobile ? 7.6 : 8.4 },
-      uScrollFade: { value: 1.0 },
+      uScrollFade: { value: baseOpacityRef.current },
       uMassScale: { value: massScaleVec },
       uTextCenter: { value: textCenterVec },
       uTextRadius: { value: textRadiusVec },
@@ -892,16 +897,16 @@ export const ConstellationOfVoices = React.memo(function ConstellationOfVoices({
 
     let worldHalfW = 6;
     let worldHalfH = 5;
-    let scrollFadeTarget = 1.0;
+    let scrollFadeTarget = baseOpacityRef.current;
 
     const updateScrollFadeTarget = () => {
       const targetEl = heroRef?.current || container;
       const rect = targetEl.getBoundingClientRect();
       const h = Math.max(1, rect.height);
       const rawProgress = Math.min(1, Math.max(0, -rect.top / h));
-      const t = rawProgress <= 0.05 ? 0 : rawProgress >= 0.85 ? 1 : (rawProgress - 0.05) / 0.8;
+      const t = rawProgress <= 0.05 ? 0 : rawProgress >= 0.82 ? 1 : (rawProgress - 0.05) / 0.77;
       const smooth = t * t * (3 - 2 * t);
-      scrollFadeTarget = 1.0 - 0.75 * smooth;
+      scrollFadeTarget = baseOpacityRef.current * (1.0 - smooth);
     };
 
     const syncLayout = () => {
