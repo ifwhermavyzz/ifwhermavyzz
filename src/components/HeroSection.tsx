@@ -1,6 +1,6 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
-import { motion, useReducedMotion } from 'motion/react';
+import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
 import { BRAND_ASSETS } from '../data/committees';
 import type { Committee } from '../data/committees';
 import { MagneticInteractive, MaskedLine } from './motion/EditorialPrimitives';
@@ -21,6 +21,31 @@ export function HeroSection({
   const heroRef = useRef<HTMLElement | null>(null);
   const prefersReducedMotion = useReducedMotion();
   const [imgFailed, setImgFailed] = useState(false);
+  const [isHeroInView, setIsHeroInView] = useState(true);
+
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ['start start', 'end start'],
+  });
+  const constellationOpacity = useTransform(scrollYProgress, [0, 0.85, 1], [0.2, 0.04, 0]);
+
+  useEffect(() => {
+    const el = heroRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setIsHeroInView(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        setIsHeroInView(entries.some((entry) => entry.isIntersecting));
+      },
+      { threshold: 0 }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   const handleOpenMiniAi = () => {
     window.dispatchEvent(new CustomEvent('aurora:open-mini-ai'));
@@ -32,30 +57,20 @@ export function HeroSection({
       id="home"
       className="relative flex min-h-[680px] w-full flex-col items-center justify-center overflow-hidden bg-black px-4 pt-20 pb-14 sm:min-h-[100svh] sm:px-6 sm:pt-28 sm:pb-20"
     >
-      {/* Quiet ~35% opacity background constellation layer that fades smoothly on scroll */}
-      <ConstellationOfVoices
-        paused={paused}
-        heroRef={heroRef}
-        baseOpacity={0.35}
-      />
-
-      {/* Perimeter black fade + localized text-legibility scrim */}
-      <div
+      {/* Very faint ConstellationOfVoices background layer (0.2 opacity fading to 0 on scroll) */}
+      <motion.div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-[1]"
-        style={{
-          background:
-            'linear-gradient(to bottom, rgba(0,0,0,0.48) 0%, transparent 16%, transparent 80%, rgba(0,0,0,0.96) 100%)',
-        }}
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-[2]"
-        style={{
-          background:
-            'radial-gradient(ellipse 68% 64% at 50% 48%, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.36) 52%, rgba(0, 0, 0, 0) 82%)',
-        }}
-      />
+        className="pointer-events-none absolute inset-0 z-0"
+        style={{ opacity: constellationOpacity }}
+      >
+        <ConstellationOfVoices
+          paused={paused || !isHeroInView}
+          heroRef={heroRef}
+          baseOpacity={1}
+          fadeOnScroll={false}
+          disablePointerEffects
+        />
+      </motion.div>
 
       {/* Centered Editorial MUN Hero */}
       <div className="relative z-10 mx-auto flex w-full max-w-4xl flex-col items-center text-center">
@@ -118,17 +133,24 @@ export function HeroSection({
           )}
         </motion.div>
 
-        {/* Eyebrow Line */}
-        <p className="mt-6 font-mono text-[10px] font-medium tracking-[0.22em] uppercase text-[#C9A84C] sm:mt-7 sm:text-[11px] [text-wrap:balance]">
-          AURORA SUMMIT 1.0 · MODEL UNITED NATIONS · 6 CHAMBERS &amp; SURPRISE COMMITTEES
+        {/* 3-line Spaced Mono Eyebrow */}
+        <p className="mt-6 font-mono text-[10px] leading-[1.9] font-medium tracking-[0.24em] uppercase text-[#C9A84C] sm:mt-7 sm:text-[11px]">
+          AURORA SUMMIT 1.0
+          <br />
+          MODEL UNITED NATIONS
+          <br />
+          6 CHAMBERS &amp; SURPRISE COMMITTEES
         </p>
 
         {/* Main Display Title */}
-        <h1 className="mt-4 font-serif text-[clamp(2.25rem,5.4vw,4.4rem)] leading-[1.06] font-medium tracking-[-0.02em] text-[#F4E9D2] sm:mt-5 [text-wrap:balance]">
+        <h1 className="mt-4 font-serif text-[clamp(2.25rem,5.4vw,4.4rem)] leading-[1.05] font-medium tracking-[-0.02em] text-[#F4E9D2] sm:mt-5">
           <MaskedLine delay={prefersReducedMotion ? 0 : 0.05}>
-            The Aurora Summit —
+            The Aurora
           </MaskedLine>
-          <MaskedLine delay={prefersReducedMotion ? 0 : 0.14}>
+          <MaskedLine delay={prefersReducedMotion ? 0 : 0.1}>
+            Summit —
+          </MaskedLine>
+          <MaskedLine delay={prefersReducedMotion ? 0 : 0.16}>
             <span className="hero-gold-shimmer italic">A Constellation of Voices</span>
           </MaskedLine>
         </h1>
@@ -136,7 +158,7 @@ export function HeroSection({
         {/* Editorial Lead Copy */}
         <p className="mt-5 max-w-2xl text-sm leading-relaxed text-[#B6A38C] sm:mt-6 sm:text-base">
           Convene beneath celestial gold across UNEP, UNCSW, IPL, CBI, IPC, and AIPPM — where
-          diplomacy meets forensic mystery, franchise strategy, and fearless journalism.
+          diplomacy, crisis strategy, and editorial storytelling meet.
         </p>
 
         {/* Primary & Secondary Action Row */}

@@ -111,6 +111,8 @@ interface ConstellationOfVoicesProps {
   heroRef?: React.RefObject<HTMLElement | null>;
   hoveredCommitteeId?: Committee['id'] | null;
   baseOpacity?: number;
+  disablePointerEffects?: boolean;
+  fadeOnScroll?: boolean;
 }
 
 function detectSoftwareWebGL(): boolean {
@@ -737,6 +739,8 @@ export const ConstellationOfVoices = React.memo(function ConstellationOfVoices({
   heroRef,
   hoveredCommitteeId = null,
   baseOpacity = 0.35,
+  disablePointerEffects = false,
+  fadeOnScroll = true,
 }: ConstellationOfVoicesProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const isMobile = useIsTouchDevice();
@@ -752,6 +756,9 @@ export const ConstellationOfVoices = React.memo(function ConstellationOfVoices({
 
   const baseOpacityRef = useRef(baseOpacity);
   baseOpacityRef.current = baseOpacity;
+
+  const fadeOnScrollRef = useRef(fadeOnScroll);
+  fadeOnScrollRef.current = fadeOnScroll;
 
   const hoveredSectorIdx = hoveredCommitteeId
     ? HERO_COMMITTEE_ANCHORS.findIndex((c) => c.id === hoveredCommitteeId)
@@ -900,6 +907,10 @@ export const ConstellationOfVoices = React.memo(function ConstellationOfVoices({
     let scrollFadeTarget = baseOpacityRef.current;
 
     const updateScrollFadeTarget = () => {
+      if (!fadeOnScrollRef.current) {
+        scrollFadeTarget = baseOpacityRef.current;
+        return;
+      }
       const targetEl = heroRef?.current || container;
       const rect = targetEl.getBoundingClientRect();
       const h = Math.max(1, rect.height);
@@ -998,10 +1009,12 @@ export const ConstellationOfVoices = React.memo(function ConstellationOfVoices({
       pointerActiveTarget = 0;
     };
 
-    window.addEventListener('pointermove', onPointerMove, { passive: true });
-    window.addEventListener('pointerdown', onPointerDown, { passive: true });
-    window.addEventListener('touchmove', onTouchMove, { passive: true });
-    document.addEventListener('pointerleave', onPointerLeave, { passive: true });
+    if (!disablePointerEffects) {
+      window.addEventListener('pointermove', onPointerMove, { passive: true });
+      window.addEventListener('pointerdown', onPointerDown, { passive: true });
+      window.addEventListener('touchmove', onTouchMove, { passive: true });
+      document.addEventListener('pointerleave', onPointerLeave, { passive: true });
+    }
 
     const onContextLost = (e: Event) => {
       e.preventDefault();
@@ -1118,7 +1131,7 @@ export const ConstellationOfVoices = React.memo(function ConstellationOfVoices({
         container.removeChild(canvas);
       }
     };
-  }, [isMobile, paused, contextLost]);
+  }, [isMobile, paused, contextLost, disablePointerEffects]);
 
   return (
     <div
