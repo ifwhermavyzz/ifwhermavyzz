@@ -69,37 +69,41 @@ export const HERO_COMMITTEE_ANCHORS: readonly HeroCommitteeAnchor[] = [
   },
 ];
 
-// Requested 10-color palette (gold dominant at core -> blended cleanly across interconnected clusters & streams)
+// Toned palette: ~70% gold & warm brown shades, ~30% split across copper, teal & plum at lower opacity
 const PALETTE = {
   gold: new THREE.Color('#E0B04A'),
-  goldHot: new THREE.Color('#FFF5D6'),
+  goldWarm: new THREE.Color('#C9983A'),
+  goldSoft: new THREE.Color('#F5E2B8'),
+  warmBrown: new THREE.Color('#8B5A2B'),
+  deepBronze: new THREE.Color('#5E3A1A'),
   copper: new THREE.Color('#B76E79'),
-  amber: new THREE.Color('#D99A3D'),
-  ember: new THREE.Color('#D9703A'),
   teal: new THREE.Color('#6FB3B8'),
-  sage: new THREE.Color('#8FA68A'),
   plum: new THREE.Color('#8E6A8F'),
-  violet: new THREE.Color('#7A6FD0'),
-  sky: new THREE.Color('#6FA8E0'),
-  emerald: new THREE.Color('#4FA37A'),
 };
 
-const CLUSTER_BASE_COLORS: readonly THREE.Color[] = [
-  PALETTE.copper,   // 0 UNCSW
-  PALETTE.sage,     // 1 UNEP
-  PALETTE.amber,    // 2 AIPPM
-  PALETTE.ember,    // 3 IPL
-  PALETTE.teal,     // 4 CBI
-  PALETTE.plum,     // 5 IPC
+const GOLD_BROWN_SHADES: readonly THREE.Color[] = [
+  PALETTE.gold,
+  PALETTE.goldWarm,
+  PALETTE.warmBrown,
+  PALETTE.deepBronze,
+  PALETTE.goldSoft,
 ];
 
-const CLUSTER_ACCENT_COLORS: readonly THREE.Color[] = [
-  PALETTE.violet,   // 0 UNCSW blends copper <-> violet
-  PALETTE.emerald,  // 1 UNEP blends sage <-> emerald
-  PALETTE.gold,     // 2 AIPPM blends amber <-> gold
-  PALETTE.copper,   // 3 IPL blends ember <-> copper
-  PALETTE.sky,      // 4 CBI blends teal <-> sky
-  PALETTE.violet,   // 5 IPC blends plum <-> violet
+// Even split across copper, teal, and plum for the 30% secondary accent nodes
+const ACCENT_TRIO: readonly THREE.Color[] = [
+  PALETTE.copper,
+  PALETTE.teal,
+  PALETTE.plum,
+];
+
+// Affinity mapping so cluster lobes still carry subtle thematic tinting across the 3 secondary colors
+const CLUSTER_ACCENT_COLOR: readonly THREE.Color[] = [
+  PALETTE.copper, // 0 UNCSW
+  PALETTE.teal,   // 1 UNEP
+  PALETTE.plum,   // 2 AIPPM
+  PALETTE.copper, // 3 IPL
+  PALETTE.teal,   // 4 CBI
+  PALETTE.plum,   // 5 IPC
 ];
 
 interface ConstellationOfVoicesProps {
@@ -134,6 +138,7 @@ const CORE_STARBURST_VERTEX_SHADER = /* glsl */ `
 const CORE_STARBURST_FRAGMENT_SHADER = /* glsl */ `
   uniform float uTime;
   uniform float uReducedMotion;
+  uniform float uScrollFade;
   varying vec2 vUv;
 
   void main() {
@@ -142,23 +147,24 @@ const CORE_STARBURST_FRAGMENT_SHADER = /* glsl */ `
     if (r > 1.0) discard;
 
     float ang = atan(p.y, p.x);
-    float pulse = 1.0 + 0.06 * sin(uTime * mix(1.4, 0.7, uReducedMotion));
+    float pulse = 1.0 + 0.05 * sin(uTime * mix(1.4, 0.7, uReducedMotion));
 
-    // Explosive blazing white-gold core + sharp optical diffraction rays like the video starburst
-    float coreWhite = exp(-r * r * 26.0) * 1.15;
-    float innerGold = exp(-r * r * 7.8) * 0.85 * pulse;
-    float outerNebula = pow(max(0.0, 1.0 - r), 2.6) * 0.42;
+    // Toned ~25% softer warm-gold starburst + gentle center dim behind title text
+    float centerTitleCalm = mix(0.64, 1.0, smoothstep(0.06, 0.36, r));
+    float coreWhite = exp(-r * r * 26.0) * 0.82 * centerTitleCalm;
+    float innerGold = exp(-r * r * 7.8) * 0.62 * pulse * mix(0.76, 1.0, smoothstep(0.08, 0.42, r));
+    float outerNebula = pow(max(0.0, 1.0 - r), 2.7) * 0.31;
 
-    float ray4 = pow(abs(cos(ang * 2.0 + 0.12)), 26.0) * exp(-r * 3.1) * 0.55;
-    float rayFine = pow(abs(sin(ang * 7.0 - uTime * 0.08 * mix(1.0, 0.2, uReducedMotion))), 36.0) * exp(-r * 2.8) * 0.28;
+    float ray4 = pow(abs(cos(ang * 2.0 + 0.12)), 26.0) * exp(-r * 3.1) * 0.40;
+    float rayFine = pow(abs(sin(ang * 7.0 - uTime * 0.08 * mix(1.0, 0.2, uReducedMotion))), 36.0) * exp(-r * 2.8) * 0.20;
 
-    vec3 cWhite = vec3(1.0, 0.99, 0.94);
+    vec3 cWhite = vec3(1.0, 0.98, 0.92);
     vec3 cGold = vec3(0.878, 0.690, 0.290);    // #E0B04A
-    vec3 cBronze = vec3(0.60, 0.36, 0.14);
+    vec3 cBronze = vec3(0.545, 0.353, 0.169);  // warm bronze-brown
 
-    vec3 col = cBronze * outerNebula + cGold * (innerGold + ray4 * 0.85 + rayFine) + cWhite * (coreWhite + ray4 * 0.45);
-    float alpha = clamp(coreWhite + innerGold + outerNebula + ray4 + rayFine, 0.0, 1.0);
-    gl_FragColor = vec4(col, alpha);
+    vec3 col = cBronze * outerNebula + cGold * (innerGold + ray4 * 0.82 + rayFine) + cWhite * (coreWhite + ray4 * 0.38);
+    float alpha = clamp(coreWhite + innerGold + outerNebula + ray4 + rayFine, 0.0, 0.78) * uScrollFade;
+    gl_FragColor = vec4(col * uScrollFade, alpha);
   }
 `;
 
@@ -171,6 +177,7 @@ const POINTS_VERTEX_SHADER = /* glsl */ `
   uniform float uReducedMotion;
   uniform float uPixelRatio;
   uniform float uBaseSize;
+  uniform float uScrollFade;
   uniform vec2 uMassScale;
   uniform vec2 uTextCenter;
   uniform vec2 uTextRadius;
@@ -211,24 +218,24 @@ const POINTS_VERTEX_SHADER = /* glsl */ `
 
     float sectorMatch = (uHoveredSector >= 0.0 && abs(aSector - uHoveredSector) < 0.3) ? 1.0 : 0.0;
 
-    // Gentle dimming strictly behind central letters so the radiant core burst still wraps the title closely
+    // Stronger dimming behind central title and Delegate Registration button so text stays the focus
     float textDist = length((pos.xy - uTextCenter) / max(uTextRadius, vec2(0.3)));
-    float textDim = mix(0.32, 1.0, smoothstep(0.35, 1.15, textDist));
+    float textDim = mix(0.11, 1.0, smoothstep(0.42, 1.24, textDist));
 
     float twinkleTempo = mix(1.0, 0.68, uReducedMotion);
     float twinkle = 0.6 + 0.4 * sin(uTime * (1.3 + aSeed.y) * twinkleTempo + aSeed.x);
 
     float boost = clamp(prox + ptrPulse + sectorMatch * 0.85, 0.0, 1.25);
     vColor = aColor;
-    vHot = clamp(synapticPulse * 0.45 + boost * 0.8, 0.0, 1.0);
-    vAlpha = (0.40 + 0.32 * twinkle + 0.38 * synapticPulse + boost * 0.5) * aSeed.w * textDim;
+    vHot = clamp(synapticPulse * 0.36 + boost * 0.7, 0.0, 1.0);
+    vAlpha = (0.30 + 0.24 * twinkle + 0.28 * synapticPulse + boost * 0.42) * aSeed.w * textDim * uScrollFade;
 
     vec4 mvPos = modelViewMatrix * vec4(pos, 1.0);
     gl_Position = projectionMatrix * mvPos;
 
-    float sizeScale = aSeed.z * (0.88 + 0.28 * twinkle + 0.42 * synapticPulse + boost * 0.68);
+    float sizeScale = aSeed.z * (0.85 + 0.24 * twinkle + 0.36 * synapticPulse + boost * 0.62);
     float pSize = uBaseSize * sizeScale * uPixelRatio * (12.0 / max(4.2, -mvPos.z));
-    gl_PointSize = clamp(pSize, 1.6, 22.0);
+    gl_PointSize = clamp(pSize, 1.5, 20.0);
   }
 `;
 
@@ -243,12 +250,12 @@ const POINTS_FRAGMENT_SHADER = /* glsl */ `
     if (r > 1.0) discard;
 
     float core = exp(-r * r * 8.2);
-    float halo = pow(max(0.0, 1.0 - r), 2.2) * 0.52;
+    float halo = pow(max(0.0, 1.0 - r), 2.3) * 0.40;
     float shape = clamp(core + halo, 0.0, 1.0);
 
-    vec3 whiteSpark = vec3(1.0, 0.97, 0.88);
-    vec3 col = mix(vColor, whiteSpark, clamp(core * 0.5 + vHot * 0.55, 0.0, 1.0));
-    gl_FragColor = vec4(col, clamp(shape * vAlpha, 0.0, 0.98));
+    vec3 whiteSpark = vec3(1.0, 0.96, 0.86);
+    vec3 col = mix(vColor, whiteSpark, clamp(core * 0.34 + vHot * 0.42, 0.0, 1.0));
+    gl_FragColor = vec4(col, clamp(shape * vAlpha, 0.0, 0.76));
   }
 `;
 
@@ -259,6 +266,7 @@ const LINES_VERTEX_SHADER = /* glsl */ `
 
   uniform float uTime;
   uniform float uReducedMotion;
+  uniform float uScrollFade;
   uniform vec2 uMassScale;
   uniform vec2 uTextCenter;
   uniform vec2 uTextRadius;
@@ -295,14 +303,15 @@ const LINES_VERTEX_SHADER = /* glsl */ `
 
     float sectorMatch = (uHoveredSector >= 0.0 && abs(aSector - uHoveredSector) < 0.3) ? 1.0 : 0.0;
 
+    // Stronger edge dimming behind central title & button
     float textDist = length((pos.xy - uTextCenter) / max(uTextRadius, vec2(0.3)));
-    float textDim = mix(0.28, 1.0, smoothstep(0.38, 1.18, textDist));
+    float textDim = mix(0.09, 1.0, smoothstep(0.45, 1.28, textDist));
 
-    float totalPulse = clamp(wavePulse + ptrRing + prox * 0.78 + sectorMatch * 0.88, 0.0, 1.3);
+    float totalPulse = clamp(wavePulse + ptrRing + prox * 0.72 + sectorMatch * 0.85, 0.0, 1.25);
     vColor = aColor;
     vPulse = clamp(totalPulse, 0.0, 1.0);
-    // Crisp spiky polygon mesh lines (~0.17 base) brightening sharply when pulses/cursor travel through
-    vAlpha = (0.17 + totalPulse * 0.42) * aSeed.w * textDim;
+    // ~25% toned down edge intensity with smooth scroll fade
+    vAlpha = (0.125 + totalPulse * 0.31) * aSeed.w * textDim * uScrollFade;
 
     gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
   }
@@ -315,9 +324,9 @@ const LINES_FRAGMENT_SHADER = /* glsl */ `
 
   void main() {
     if (vAlpha < 0.01) discard;
-    vec3 goldWhite = vec3(1.0, 0.94, 0.76);
-    vec3 col = mix(vColor, goldWhite, vPulse * 0.58);
-    gl_FragColor = vec4(col, clamp(vAlpha, 0.0, 0.78));
+    vec3 goldWhite = vec3(1.0, 0.93, 0.75);
+    vec3 col = mix(vColor, goldWhite, vPulse * 0.48);
+    gl_FragColor = vec4(col, clamp(vAlpha, 0.0, 0.58));
   }
 `;
 
@@ -330,8 +339,9 @@ interface NeuralNetworkAssets {
 }
 
 function buildNeuralNetworkAssets(isMobile: boolean): NeuralNetworkAssets {
-  const maxPoints = isMobile ? 3000 : 7000;
-  const minPoints = isMobile ? 900 : 1800;
+  // ~40% fewer points than previous 7000 / 3000 counts
+  const maxPoints = isMobile ? 1800 : 4200;
+  const minPoints = isMobile ? 540 : 1080;
 
   const posArr = new Float32Array(maxPoints * 3);
   const colArr = new Float32Array(maxPoints * 3);
@@ -355,55 +365,61 @@ function buildNeuralNetworkAssets(isMobile: boolean): NeuralNetworkAssets {
   const coreIndices: number[] = [];
   const rayTipIndices: number[] = [];
 
-  // Predefined graceful sweeping Bezier stream curves passing across frame & around core
+  // Sweeping Bezier stream curves: ~70% gold/warm-brown, ~30% muted copper/teal/plum
   const streamCurves: Array<{
     p0: [number, number];
     p1: [number, number];
     p2: [number, number];
     colA: THREE.Color;
     colB: THREE.Color;
+    isAccent: boolean;
   }> = [
     {
       p0: [-1.45, -0.58],
       p1: [0.05, -0.18],
       p2: [1.45, -0.44],
       colA: PALETTE.gold,
-      colB: PALETTE.emerald,
+      colB: PALETTE.warmBrown,
+      isAccent: false,
     },
     {
       p0: [-1.42, 0.08],
       p1: [-0.08, -0.02],
       p2: [1.45, 0.16],
-      colA: PALETTE.copper,
-      colB: PALETTE.teal,
+      colA: PALETTE.goldWarm,
+      colB: PALETTE.deepBronze,
+      isAccent: false,
     },
     {
       p0: [-1.38, 0.56],
       p1: [0.06, 0.18],
       p2: [1.4, -0.22],
-      colA: PALETTE.violet,
-      colB: PALETTE.amber,
+      colA: PALETTE.copper,
+      colB: PALETTE.plum,
+      isAccent: true,
     },
     {
       p0: [-0.92, -1.05],
       p1: [-0.06, 0.04],
       p2: [1.18, 0.88],
-      colA: PALETTE.ember,
-      colB: PALETTE.sky,
+      colA: PALETTE.goldSoft,
+      colB: PALETTE.warmBrown,
+      isAccent: false,
     },
     {
       p0: [1.22, -0.96],
       p1: [0.08, -0.05],
       p2: [-1.12, 0.96],
-      colA: PALETTE.sage,
-      colB: PALETTE.plum,
+      colA: PALETTE.teal,
+      colB: PALETTE.copper,
+      isAccent: true,
     },
   ];
 
   // Track evenly spaced t per curve
   const streamCursor = [0, 0, 0, 0, 0];
   const approxStreamCount = Math.floor((maxPoints * 2) / 25);
-  const perCurveCount = Math.max(12, Math.floor(approxStreamCount / streamCurves.length));
+  const perCurveCount = Math.max(10, Math.floor(approxStreamCount / streamCurves.length));
 
   for (let i = 0; i < maxPoints; i++) {
     const i3 = i * 3;
@@ -429,14 +445,22 @@ function buildNeuralNetworkAssets(isMobile: boolean): NeuralNetworkAssets {
       posArr[i3 + 1] = y;
       posArr[i3 + 2] = z;
 
-      // Smoothly blend cluster hue toward #E0B04A gold near core + accent hue toward outer rim
+      // ~70% global gold & warm-brown shades / ~30% global muted copper, teal, or plum at lower opacity
       const distFromCore = Math.hypot(x, y);
-      const goldBlend = Math.max(0, Math.min(1, 1.0 - distFromCore / 0.42));
-      const accentBlend = Math.random() * 0.45;
-      tmpCol
-        .copy(CLUSTER_BASE_COLORS[c])
-        .lerp(CLUSTER_ACCENT_COLORS[c], accentBlend)
-        .lerp(PALETTE.gold, goldBlend * 0.85);
+      const useSecondaryAccent = Math.random() < 0.36;
+      if (useSecondaryAccent) {
+        // Split evenly across copper, teal, plum while preserving cluster affinity
+        const accentColor =
+          Math.random() < 0.65 ? CLUSTER_ACCENT_COLOR[c] : ACCENT_TRIO[i % ACCENT_TRIO.length];
+        tmpCol.copy(accentColor).lerp(PALETTE.warmBrown, 0.14);
+        seedArr[i4 + 3] = 0.36 + Math.random() * 0.18;
+      } else {
+        const shadeA = GOLD_BROWN_SHADES[i % GOLD_BROWN_SHADES.length];
+        const shadeB = GOLD_BROWN_SHADES[(i + 2) % GOLD_BROWN_SHADES.length];
+        const coreWarmth = Math.max(0, Math.min(1, 1.0 - distFromCore / 0.5));
+        tmpCol.copy(shadeA).lerp(shadeB, Math.random() * 0.6).lerp(PALETTE.gold, coreWarmth * 0.55);
+        seedArr[i4 + 3] = 0.72 + Math.random() * 0.22;
+      }
 
       colArr[i3] = tmpCol.r;
       colArr[i3 + 1] = tmpCol.g;
@@ -445,33 +469,33 @@ function buildNeuralNetworkAssets(isMobile: boolean): NeuralNetworkAssets {
 
       seedArr[i4] = Math.random() * Math.PI * 2;
       seedArr[i4 + 1] = 0.75 + Math.random() * 0.7;
-      const isHotVertex = Math.random() < 0.1;
-      seedArr[i4 + 2] = isHotVertex ? 1.5 + Math.random() * 0.45 : 0.7 + Math.random() * 0.6;
-      seedArr[i4 + 3] = 0.82 + Math.random() * 0.18;
+      const isHotVertex = !useSecondaryAccent && Math.random() < 0.08;
+      seedArr[i4 + 2] = isHotVertex ? 1.42 + Math.random() * 0.38 : 0.68 + Math.random() * 0.55;
     } else if (kind === 7) {
-      // Glowing Gold Core + Long Radial Starburst Ray Endpoints
+      // Glowing Gold / Warm-Bronze Core + Long Radial Starburst Ray Endpoints (100% gold/warm-brown family)
       const isOuterRayTip = coreIndices.length % 5 === 0;
       const angle = Math.random() * Math.PI * 2;
 
       if (isOuterRayTip) {
-        // Endpoints placed out across 0.75..1.55 so straight rays burst across the entire sky like the video!
         rayTipIndices.push(i);
         const rayR = 0.78 + Math.random() * 0.78;
         posArr[i3] = Math.cos(angle) * rayR * 1.18;
         posArr[i3 + 1] = Math.sin(angle) * rayR * 0.94;
         posArr[i3 + 2] = (Math.random() - 0.5) * 0.6;
-        tmpCol.copy(Math.random() < 0.5 ? PALETTE.gold : PALETTE.goldHot);
-        seedArr[i4 + 2] = 0.85 + Math.random() * 0.4;
-        seedArr[i4 + 3] = 0.72;
+        tmpCol.copy(Math.random() < 0.6 ? PALETTE.goldWarm : PALETTE.warmBrown);
+        seedArr[i4 + 2] = 0.8 + Math.random() * 0.36;
+        seedArr[i4 + 3] = 0.64;
       } else {
         coreIndices.push(i);
         const rCore = Math.pow(Math.random(), 0.78) * 0.34;
         posArr[i3] = Math.cos(angle) * rCore * 1.15;
         posArr[i3 + 1] = Math.sin(angle) * rCore * 0.92;
         posArr[i3 + 2] = (Math.random() - 0.5) * 0.5;
-        tmpCol.copy(PALETTE.gold).lerp(PALETTE.goldHot, Math.random() * 0.75);
-        seedArr[i4 + 2] = 1.0 + Math.random() * 0.9;
-        seedArr[i4 + 3] = 0.96;
+        tmpCol
+          .copy(Math.random() < 0.3 ? PALETTE.warmBrown : PALETTE.gold)
+          .lerp(PALETTE.goldSoft, Math.random() * 0.45);
+        seedArr[i4 + 2] = 0.92 + Math.random() * 0.72;
+        seedArr[i4 + 3] = 0.84;
       }
 
       colArr[i3] = tmpCol.r;
@@ -482,7 +506,7 @@ function buildNeuralNetworkAssets(isMobile: boolean): NeuralNetworkAssets {
       seedArr[i4] = Math.random() * Math.PI * 2;
       seedArr[i4 + 1] = 0.7 + Math.random() * 0.7;
     } else if (kind === 6) {
-      // Sweeping glowing beaded orbital arc streams (like the dotted emerald/gold/pink/cyan tracks in the video!)
+      // Sweeping beaded orbital arc streams (mostly gold/warm-brown with muted copper/teal/plum accents)
       const curveIdx = i % streamCurves.length;
       const stepIdx = streamCursor[curveIdx]++;
       const t = ((stepIdx % perCurveCount) + Math.random() * 0.25) / perCurveCount;
@@ -501,27 +525,26 @@ function buildNeuralNetworkAssets(isMobile: boolean): NeuralNetworkAssets {
       colArr[i3 + 2] = tmpCol.b;
       sectorArr[i] = 6;
 
-      seedArr[i4] = t * Math.PI * 2; // Ordered phase so pulses travel sequentially along the curve!
+      seedArr[i4] = t * Math.PI * 2;
       seedArr[i4 + 1] = 0.95;
-      seedArr[i4 + 2] = 1.15 + Math.random() * 0.35;
-      seedArr[i4 + 3] = 0.92;
+      seedArr[i4 + 2] = 1.05 + Math.random() * 0.3;
+      seedArr[i4 + 3] = curve.isAccent ? 0.44 : 0.78;
     } else {
-      // Ambient sparkling stars filling peripheral dark space
+      // Ambient stars: 70% gold/warm-brown, 30% lower-opacity copper/teal/plum
       const ang = Math.random() * Math.PI * 2;
       const rad = 0.75 + Math.random() * 0.85;
       posArr[i3] = Math.cos(ang) * rad * 1.25;
       posArr[i3 + 1] = Math.sin(ang) * rad * 1.05;
       posArr[i3 + 2] = -0.8 - Math.random() * 1.4;
 
-      const paletteList = [
-        PALETTE.gold,
-        PALETTE.sky,
-        PALETTE.sage,
-        PALETTE.copper,
-        PALETTE.teal,
-        PALETTE.violet,
-      ];
-      tmpCol.copy(paletteList[i % paletteList.length]).lerp(PALETTE.goldHot, 0.25);
+      const isAccentStar = Math.random() < 0.35;
+      if (isAccentStar) {
+        tmpCol.copy(ACCENT_TRIO[i % ACCENT_TRIO.length]);
+        seedArr[i4 + 3] = 0.36;
+      } else {
+        tmpCol.copy(GOLD_BROWN_SHADES[i % GOLD_BROWN_SHADES.length]);
+        seedArr[i4 + 3] = 0.62;
+      }
       colArr[i3] = tmpCol.r;
       colArr[i3 + 1] = tmpCol.g;
       colArr[i3 + 2] = tmpCol.b;
@@ -529,14 +552,13 @@ function buildNeuralNetworkAssets(isMobile: boolean): NeuralNetworkAssets {
 
       seedArr[i4] = Math.random() * Math.PI * 2;
       seedArr[i4 + 1] = 0.65 + Math.random() * 0.85;
-      seedArr[i4 + 2] = 0.62 + Math.random() * 0.55;
-      seedArr[i4 + 3] = 0.68;
+      seedArr[i4 + 2] = 0.6 + Math.random() * 0.48;
     }
   }
 
   // Static k-nearest-neighbor edges (k = 3) across cluster + core nodes via fast spatial hash grid
   const kNeighbors = 3;
-  const cellSize = isMobile ? 0.14 : 0.11;
+  const cellSize = isMobile ? 0.16 : 0.13;
   const grid = new Map<string, number[]>();
 
   // Index cluster + core nodes cleanly for crisp spiky polygonal filament webs
@@ -638,13 +660,13 @@ function buildNeuralNetworkAssets(isMobile: boolean): NeuralNetworkAssets {
     }
   }
 
-  // Dense multi-strand committee-to-committee network & committee-to-core synaptic bridges
+  // Committee-to-committee network & committee-to-core synaptic bridges (~40% fewer bridge strands)
   for (let c = 0; c < 6; c++) {
     const nodesA = clusterIndices[c];
     if (!nodesA.length) continue;
 
-    // 1. Multiple crisp lines linking each committee cluster directly into the glowing Core
-    for (let s = 0; s < 5; s++) {
+    // 1. Crisp lines linking each committee cluster directly into the glowing Core
+    for (let s = 0; s < 3; s++) {
       const ca = nodesA[(s * 7) % Math.min(nodesA.length, 80)];
       const coreAnchor = coreIndices[(c * 5 + s) % coreIndices.length];
       if (ca !== undefined && coreAnchor !== undefined) {
@@ -657,7 +679,7 @@ function buildNeuralNetworkAssets(isMobile: boolean): NeuralNetworkAssets {
       const cNext = (c + step) % 6;
       const nodesB = clusterIndices[cNext];
       if (!nodesB.length) continue;
-      const strands = step === 1 ? 5 : 2;
+      const strands = step === 1 ? 3 : 1;
       for (let s = 0; s < strands; s++) {
         const a = nodesA[(s * 11 + step) % Math.min(nodesA.length, 90)];
         const b = nodesB[(s * 13 + c) % Math.min(nodesB.length, 90)];
@@ -738,7 +760,7 @@ export const ConstellationOfVoices = React.memo(function ConstellationOfVoices({
     return () => document.removeEventListener('visibilitychange', onVisChange);
   }, []);
 
-  // Pause completely when hero section leaves viewport
+  // Pause rendering immediately once hero section is fully off screen
   useEffect(() => {
     if (paused) return;
     const el = heroRef?.current || containerRef.current;
@@ -750,7 +772,7 @@ export const ConstellationOfVoices = React.memo(function ConstellationOfVoices({
       (entries) => {
         setIsOnScreen(entries.some((entry) => entry.isIntersecting));
       },
-      { rootMargin: '60px 0px', threshold: 0 }
+      { rootMargin: '0px', threshold: 0 }
     );
     observer.observe(el);
     return () => observer.disconnect();
@@ -806,6 +828,7 @@ export const ConstellationOfVoices = React.memo(function ConstellationOfVoices({
     const bloomUniforms = {
       uTime: { value: 0 },
       uReducedMotion: { value: reducedMotionRef.current ? 1.0 : 0.0 },
+      uScrollFade: { value: 1.0 },
     };
     const bloomMat = new THREE.ShaderMaterial({
       uniforms: bloomUniforms,
@@ -820,14 +843,15 @@ export const ConstellationOfVoices = React.memo(function ConstellationOfVoices({
 
     const massScaleVec = new THREE.Vector2(4.4, 3.2);
     const textCenterVec = new THREE.Vector2(0, 0.08);
-    const textRadiusVec = new THREE.Vector2(2.0, 1.05);
+    const textRadiusVec = new THREE.Vector2(2.4, 1.38);
     const pointerWorldVec = new THREE.Vector2(0, 0);
 
     const sharedUniforms = {
       uTime: { value: 0 },
       uReducedMotion: { value: reducedMotionRef.current ? 1.0 : 0.0 },
       uPixelRatio: { value: dpr },
-      uBaseSize: { value: isMobile ? 8.2 : 9.0 },
+      uBaseSize: { value: isMobile ? 7.6 : 8.4 },
+      uScrollFade: { value: 1.0 },
       uMassScale: { value: massScaleVec },
       uTextCenter: { value: textCenterVec },
       uTextRadius: { value: textRadiusVec },
@@ -862,8 +886,23 @@ export const ConstellationOfVoices = React.memo(function ConstellationOfVoices({
     scene.add(linesMesh);
     scene.add(pointsMesh);
 
+    if (!isSoftware) {
+      renderer.compile(scene, camera);
+    }
+
     let worldHalfW = 6;
     let worldHalfH = 5;
+    let scrollFadeTarget = 1.0;
+
+    const updateScrollFadeTarget = () => {
+      const targetEl = heroRef?.current || container;
+      const rect = targetEl.getBoundingClientRect();
+      const h = Math.max(1, rect.height);
+      const rawProgress = Math.min(1, Math.max(0, -rect.top / h));
+      const t = rawProgress <= 0.05 ? 0 : rawProgress >= 0.85 ? 1 : (rawProgress - 0.05) / 0.8;
+      const smooth = t * t * (3 - 2 * t);
+      scrollFadeTarget = 1.0 - 0.75 * smooth;
+    };
 
     const syncLayout = () => {
       const w = Math.max(1, container.clientWidth || window.innerWidth);
@@ -890,17 +929,20 @@ export const ConstellationOfVoices = React.memo(function ConstellationOfVoices({
       const centerY = phoneLayout ? worldHalfH * 0.06 : worldHalfH * 0.02;
       textCenterVec.set(0, centerY);
 
-      // Compact center exclusion so surrounding core burst & rays stay vivid around the text
-      const excludeRx = phoneLayout ? Math.min(worldHalfW * 0.56, 1.75) : Math.min(worldHalfW * 0.28, 2.25);
-      const excludeRy = phoneLayout ? 1.15 : 1.1;
+      // Wider center dimming behind title, subtitle & Delegate Registration button
+      const excludeRx = phoneLayout ? Math.min(worldHalfW * 0.68, 2.15) : Math.min(worldHalfW * 0.35, 2.75);
+      const excludeRy = phoneLayout ? 1.48 : 1.42;
       textRadiusVec.set(excludeRx, excludeRy);
 
-      const bloomScale = phoneLayout ? 4.2 : 5.6;
+      const bloomScale = phoneLayout ? 3.8 : 5.0;
       bloomMesh.position.set(0, centerY, -0.4);
       bloomMesh.scale.set(bloomScale, bloomScale * 0.92, 1);
+
+      updateScrollFadeTarget();
     };
 
     syncLayout();
+    window.addEventListener('scroll', updateScrollFadeTarget, { passive: true });
     window.addEventListener('resize', syncLayout, { passive: true });
     let resizeObs: ResizeObserver | null = null;
     if (typeof ResizeObserver !== 'undefined') {
@@ -1018,6 +1060,14 @@ export const ConstellationOfVoices = React.memo(function ConstellationOfVoices({
         7.5,
         dt
       );
+      const dampedScrollFade = THREE.MathUtils.damp(
+        sharedUniforms.uScrollFade.value,
+        scrollFadeTarget,
+        10.0,
+        dt
+      );
+      sharedUniforms.uScrollFade.value = dampedScrollFade;
+      bloomUniforms.uScrollFade.value = dampedScrollFade;
 
       renderer.render(scene, camera);
       if (isRunningRef.current) {
@@ -1027,6 +1077,7 @@ export const ConstellationOfVoices = React.memo(function ConstellationOfVoices({
 
     const startLoop = () => {
       if (rafId || !isRunningRef.current) return;
+      updateScrollFadeTarget();
       lastTime = performance.now();
       fpsFrames = 0;
       fpsElapsed = 0;
@@ -1041,6 +1092,7 @@ export const ConstellationOfVoices = React.memo(function ConstellationOfVoices({
       if (rafId) window.cancelAnimationFrame(rafId);
       resizeObs?.disconnect();
       window.clearTimeout(touchTimer);
+      window.removeEventListener('scroll', updateScrollFadeTarget);
       window.removeEventListener('resize', syncLayout);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerdown', onPointerDown);
