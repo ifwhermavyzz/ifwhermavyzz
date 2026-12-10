@@ -71,7 +71,7 @@ export function HeroSection({
           className="pointer-events-none absolute -inset-x-6 -inset-y-5 -z-10"
           style={{
             background:
-              'radial-gradient(ellipse 62% 58% at 50% 48%, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.36) 48%, transparent 78%)',
+              'radial-gradient(ellipse 64% 60% at 50% 48%, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0.28) 46%, rgba(0, 0, 0, 0) 76%)',
           }}
         />
 
@@ -137,10 +137,10 @@ export function HeroSection({
                 top: `${pos.yPct}%`,
                 color: committee.color,
                 textShadow:
-                  '0 1px 14px rgba(0, 0, 0, 0.98), 0 0 22px rgba(0, 0, 0, 0.92)',
+                  '0 0 18px rgba(0, 0, 0, 1), 0 0 10px rgba(0, 0, 0, 0.96), 0 2px 6px rgba(0, 0, 0, 0.98)',
               }}
               aria-label={`Jump to ${committee.label} committee`}
-              className="pointer-events-auto absolute z-20 inline-flex min-h-[44px] min-w-[64px] -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center px-2.5 py-1 font-mono text-[11px] font-semibold tracking-[0.18em] uppercase transition-all duration-200 hover:scale-110 hover:brightness-125 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E0B04A] sm:text-xs sm:tracking-[0.22em]"
+              className="pointer-events-auto absolute z-20 inline-flex min-h-[44px] min-w-[68px] -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center px-2.5 py-1 font-mono text-[14px] font-bold tracking-[0.18em] uppercase transition-all duration-200 hover:scale-110 hover:brightness-125 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E0B04A] sm:text-[15px] sm:tracking-[0.2em]"
             >
               {committee.label}
             </button>

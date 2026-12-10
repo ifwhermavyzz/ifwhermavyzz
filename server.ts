@@ -1,10 +1,17 @@
 import 'dotenv/config';
+import fs from 'fs';
 import express from 'express';
 import path from 'path';
+import { fileURLToPath } from 'url';
 import { GoogleGenAI, ThinkingLevel } from '@google/genai';
 
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const DIST_DIR = path.resolve(__dirname, 'dist');
+const HAS_DIST_BUILD = fs.existsSync(path.join(DIST_DIR, 'index.html'));
 const PORT = Number(process.env.PORT) || 3000;
-const IS_PROD = process.env.NODE_ENV === 'production';
+const IS_PROD =
+  process.env.NODE_ENV === 'production' ||
+  (process.env.NODE_ENV !== 'development' && HAS_DIST_BUILD);
 
 const SYSTEM_INSTRUCTION = `You are Mini Aura AI, the official diplomatic assistant for "Aurora Summit 1.0 — A Constellation of Voices", a premier Model United Nations (MUN) conclave.
 
@@ -65,7 +72,12 @@ function getAiClient(): GoogleGenAI | null {
 
 async function startServer() {
   const app = express();
+  app.set('trust proxy', 1);
   app.use(express.json({ limit: '1mb' }));
+
+  app.get('/api/health', (_req, res) => {
+    res.status(200).json({ ok: true });
+  });
 
   app.post('/api/aura-chat', async (req, res) => {
     const rawBody = req.body as {
@@ -159,11 +171,10 @@ async function startServer() {
     }
   });
 
-  if (IS_PROD) {
-    const distDir = path.resolve(import.meta.dirname, 'dist');
-    app.use(express.static(distDir));
-    app.get('/{*splat}', (_req, res) => {
-      res.sendFile(path.join(distDir, 'index.html'));
+  if (IS_PROD && HAS_DIST_BUILD) {
+    app.use(express.static(DIST_DIR));
+    app.get('*', (_req, res) => {
+      res.sendFile(path.join(DIST_DIR, 'index.html'));
     });
   } else {
     const { createServer: createViteServer } = await import('vite');
@@ -174,9 +185,20 @@ async function startServer() {
     app.use(vite.middlewares);
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
+  const server = app.listen(PORT, '0.0.0.0', () => {
     console.log(`Aurora Summit server listening on http://0.0.0.0:${PORT}`);
   });
+
+  const shutdown = () => {
+    server.close(() => {
+      process.exit(0);
+    });
+  };
+  process.on('SIGTERM', shutdown);
+  process.on('SIGINT', shutdown);
 }
 
-void startServer();
+startServer().catch((error) => {
+  console.error('Failed to start Aurora Summit server:', error);
+  process.exit(1);
+});
