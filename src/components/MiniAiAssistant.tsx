@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Loader2, RotateCcw, Send, X } from 'lucide-react';
 import { COMMITTEES } from '../data/committees';
+import { EVENT_INFO } from '../eventInfo';
 
 type ChatState =
   | 'welcome'
@@ -217,8 +218,12 @@ export const MiniAiAssistant = React.memo(function MiniAiAssistant() {
     }
 
     if (isVenueOrDateQuery(trimmed)) {
+      const venuePhrase =
+        EVENT_INFO.venueStatus === 'TBD'
+          ? 'Exact venue is To Be Announced (TBA)'
+          : `Venue: ${EVENT_INFO.venueStatus}`;
       return {
-        text: 'The official venue and dates are currently To Be Announced (TBA). Follow our Instagram for the big reveal! 📅',
+        text: `Aurora Summit 1.0 takes place on ${EVENT_INFO.dates} in ${EVENT_INFO.city}. ${venuePhrase} — follow our Instagram for updates! 📅`,
       };
     }
 

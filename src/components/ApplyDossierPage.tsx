@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { BRAND_ASSETS } from '../data/committees';
 import { getDelegationFeeDisplay } from '../data/fees';
+import { EVENT_INFO } from '../eventInfo';
 import { submitRegistration, type GoogleAppsScriptPayload } from '../lib/api';
 import { GOOGLE_APPS_SCRIPT_URL } from '../lib/config';
 import { MagneticInteractive } from './motion/EditorialPrimitives';
@@ -1280,6 +1281,13 @@ export function ApplyDossierPage({
           <p className="mx-auto mt-1.5 max-w-xl font-sans text-xs leading-relaxed text-[#9A958C] sm:mt-2.5 sm:text-base">
             Open the classified dossier below, choose your delegation format tab, and file your
             portfolio preferences with UPI payment reference.
+          </p>
+          <p className="mt-2 font-typewriter text-[11px] tracking-[0.14em] uppercase text-[#C9A84C]">
+            <span className="whitespace-nowrap">{EVENT_INFO.dates}</span> · {EVENT_INFO.city} ·{' '}
+            <span className="whitespace-nowrap">
+              Venue:{' '}
+              {EVENT_INFO.venueStatus === 'TBD' ? EVENT_INFO.venueLabel : EVENT_INFO.venueStatus}
+            </span>
           </p>
         </div>
 

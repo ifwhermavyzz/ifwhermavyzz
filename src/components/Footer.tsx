@@ -1,5 +1,6 @@
 import { Instagram, ArrowUpRight } from 'lucide-react';
 import { BRAND_ASSETS } from '../data/committees';
+import { EVENT_INFO } from '../eventInfo';
 import { Marquee3D } from './aceternity/Marquee3D';
 import { NavSectionId } from './Navbar';
 
@@ -25,7 +26,16 @@ export function Footer({ onNavigate }: FooterProps) {
               <div className="font-serif text-lg font-medium text-[#F4E9D2]">
                 The Aurora Summit
               </div>
-              <p className="font-mono text-[11px] text-[#B6A38C]">
+              <p className="mt-0.5 font-mono text-[11px] tracking-[0.08em] text-[#C9A84C]/90">
+                <span className="whitespace-nowrap">{EVENT_INFO.dates}</span> · {EVENT_INFO.city} ·{' '}
+                <span className="whitespace-nowrap">
+                  Venue:{' '}
+                  {EVENT_INFO.venueStatus === 'TBD'
+                    ? EVENT_INFO.venueLabel
+                    : EVENT_INFO.venueStatus}
+                </span>
+              </p>
+              <p className="mt-0.5 font-mono text-[11px] text-[#B6A38C]">
                 &copy; 2026 Aurora Summit 1.0. All rights reserved.
               </p>
             </div>

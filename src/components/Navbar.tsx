@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { ArrowUpRight, X } from 'lucide-react';
 import { BRAND_ASSETS } from '../data/committees';
+import { EVENT_INFO } from '../eventInfo';
 import { MagneticInteractive } from './motion/EditorialPrimitives';
 
 export type NavSectionId =
@@ -209,8 +210,12 @@ export function Navbar({ activeSection, onNavigate, onOpenApply }: NavbarProps) 
 
             {/* Bottom Action Bar */}
             <div className="mx-auto flex w-full max-w-6xl flex-col items-center justify-between gap-4 pt-5 sm:flex-row">
-              <p className="font-mono text-[11px] tracking-[0.16em] text-[#B6A38C]">
-                Date and venue: to be announced
+              <p className="font-mono text-[11px] tracking-[0.14em] text-[#B6A38C]">
+                <span className="whitespace-nowrap">{EVENT_INFO.dates}</span> · {EVENT_INFO.city} ·{' '}
+                <span className="whitespace-nowrap">
+                  Venue:{' '}
+                  {EVENT_INFO.venueStatus === 'TBD' ? EVENT_INFO.venueLabel : EVENT_INFO.venueStatus}
+                </span>
               </p>
 
               <MagneticInteractive>

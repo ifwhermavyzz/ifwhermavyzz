@@ -6,6 +6,7 @@ import { BackgroundSpotlight } from './components/BackgroundSpotlight';
 import { SpaceParallaxBackground } from './components/SpaceParallaxBackground';
 import { Navbar, NavSectionId } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
+import { SaveTheDateSection } from './components/SaveTheDateSection';
 import { DroneLiveSection } from './components/DroneLiveSection';
 import { AboutSection } from './components/AboutSection';
 import { CommitteesSection } from './components/CommitteesSection';
@@ -268,6 +269,9 @@ export default function App() {
               onSelectCommittee={scrollToCommittee}
               paused={isApplyRoute}
             />
+
+            {/* Slim Save the Date Strip */}
+            <SaveTheDateSection />
 
             {/* Drone Hover Stage & Illuminated "Delegate Applications are LIVE" Light */}
             <DroneLiveSection onOpenApply={handleRegisterClick} />

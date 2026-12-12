@@ -3,8 +3,32 @@ import { ArrowUpRight } from 'lucide-react';
 import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
 import { BRAND_ASSETS } from '../data/committees';
 import type { Committee } from '../data/committees';
+import { EVENT_INFO } from '../eventInfo';
 import { MagneticInteractive, MaskedLine } from './motion/EditorialPrimitives';
 import ConstellationOfVoices from './three/ConstellationOfVoices';
+
+interface CountdownRemaining {
+  days: number;
+  hours: number;
+  minutes: number;
+  isLive: boolean;
+}
+
+function getCountdownRemaining(targetIso: string): CountdownRemaining {
+  const targetMs = Date.parse(targetIso);
+  if (!Number.isFinite(targetMs)) {
+    return { days: 0, hours: 0, minutes: 0, isLive: false };
+  }
+  const diffMs = Math.max(0, targetMs - Date.now());
+  if (diffMs === 0) {
+    return { days: 0, hours: 0, minutes: 0, isLive: true };
+  }
+  const totalMinutes = Math.floor(diffMs / 60_000);
+  const days = Math.floor(totalMinutes / (60 * 24));
+  const hours = Math.floor((totalMinutes % (60 * 24)) / 60);
+  const minutes = totalMinutes % 60;
+  return { days, hours, minutes, isLive: false };
+}
 
 interface HeroSectionProps {
   onRegisterClick: () => void;
@@ -22,12 +46,24 @@ export function HeroSection({
   const prefersReducedMotion = useReducedMotion();
   const [imgFailed, setImgFailed] = useState(false);
   const [isHeroInView, setIsHeroInView] = useState(true);
+  const [countdown, setCountdown] = useState<CountdownRemaining>(() =>
+    getCountdownRemaining(EVENT_INFO.startIsoIst)
+  );
 
   const { scrollYProgress } = useScroll({
     target: heroRef,
     offset: ['start start', 'end start'],
   });
   const constellationOpacity = useTransform(scrollYProgress, [0, 0.85, 1], [0.2, 0.04, 0]);
+
+  useEffect(() => {
+    const updateCountdown = () => {
+      setCountdown(getCountdownRemaining(EVENT_INFO.startIsoIst));
+    };
+    updateCountdown();
+    const timer = window.setInterval(updateCountdown, 30_000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     const el = heroRef.current;
@@ -155,6 +191,43 @@ export function HeroSection({
           </MaskedLine>
         </h1>
 
+        {/* Editorial Event Date & City Display */}
+        <motion.div
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.65, delay: prefersReducedMotion ? 0 : 0.22, ease: [0.16, 1, 0.3, 1] }}
+          className="mt-6 flex flex-col items-center sm:mt-7"
+        >
+          <div
+            aria-hidden="true"
+            className="h-px w-24 bg-gradient-to-r from-transparent via-[#C9A84C]/45 to-transparent sm:w-32"
+          />
+
+          <div className="px-2 py-3 text-center sm:py-3.5">
+            <p className="font-display-tall text-[clamp(1.75rem,6.4vw,2.7rem)] leading-none font-normal tracking-[0.06em] uppercase text-[#E6D399] whitespace-nowrap drop-shadow-[0_0_18px_rgba(201,168,76,0.28)]">
+              {EVENT_INFO.datesDisplay}
+            </p>
+            <p className="mt-2 flex flex-wrap items-baseline justify-center gap-x-2 text-base leading-snug sm:text-lg">
+              <span className="font-serif font-medium tracking-[0.05em] text-[#F4E9D2]/95">
+                {EVENT_INFO.city}
+              </span>
+              <span aria-hidden="true" className="text-[#C9A84C]/55">
+                ·
+              </span>
+              <span className="font-serif italic text-[#B6A38C]">
+                {EVENT_INFO.venueStatus === 'TBD'
+                  ? 'Venue to be announced'
+                  : EVENT_INFO.venueStatus}
+              </span>
+            </p>
+          </div>
+
+          <div
+            aria-hidden="true"
+            className="h-px w-24 bg-gradient-to-r from-transparent via-[#C9A84C]/45 to-transparent sm:w-32"
+          />
+        </motion.div>
+
         {/* Editorial Lead Copy */}
         <p className="mt-5 max-w-2xl text-sm leading-relaxed text-[#B6A38C] sm:mt-6 sm:text-base">
           Convene beneath celestial gold across UNEP, UNCSW, IPL, CBI, IPC, and AIPPM — where
@@ -199,9 +272,11 @@ export function HeroSection({
           </MagneticInteractive>
         </div>
 
-        {/* Date & Venue Status */}
-        <p className="mt-5 font-mono text-[11px] tracking-[0.16em] text-[#B6A38C] sm:mt-6">
-          Date and venue: to be announced
+        {/* Understated IST Countdown */}
+        <p className="mt-5 font-serif text-sm italic tracking-[0.04em] text-[#B6A38C]/85 tabular-nums sm:mt-6">
+          {countdown.isLive
+            ? 'Opening Session · IST'
+            : `${countdown.days} days · ${String(countdown.hours).padStart(2, '0')} hrs · ${String(countdown.minutes).padStart(2, '0')} mins to gavel`}
         </p>
       </div>
     </section>
