@@ -1,4 +1,11 @@
 export const EARLY_BIRD_ACTIVE = true;
+export const EARLY_BIRD_END_LABEL = 'Stage 1 ends 1 Jan 2027';
+
+export const STAGE_LABELS = {
+  stage1: 'Stage 1 · Recruit',
+  stage2: 'Stage 2 · Infiltrate',
+  stage3Note: 'Stage 3 · Launch: final seats, announced later',
+} as const;
 
 export const REGISTRATION_FEES = {
   single: {
@@ -22,6 +29,7 @@ export interface DelegationFeeDisplay {
   struckAmount: number | null;
   unit: string | null;
   isEarlyBird: boolean;
+  stageLabel: string;
 }
 
 export function getDelegationFeeDisplay(tab: DelegationFeeKey): DelegationFeeDisplay {
@@ -32,6 +40,7 @@ export function getDelegationFeeDisplay(tab: DelegationFeeKey): DelegationFeeDis
         struckAmount: REGISTRATION_FEES.single.regular,
         unit: null,
         isEarlyBird: true,
+        stageLabel: STAGE_LABELS.stage1,
       };
     }
     return {
@@ -39,6 +48,7 @@ export function getDelegationFeeDisplay(tab: DelegationFeeKey): DelegationFeeDis
       struckAmount: null,
       unit: null,
       isEarlyBird: false,
+      stageLabel: STAGE_LABELS.stage2,
     };
   }
 
@@ -48,5 +58,6 @@ export function getDelegationFeeDisplay(tab: DelegationFeeKey): DelegationFeeDis
     struckAmount: null,
     unit: teamFee.unit,
     isEarlyBird: false,
+    stageLabel: STAGE_LABELS.stage2,
   };
 }

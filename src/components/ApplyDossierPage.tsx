@@ -15,7 +15,11 @@ import {
   X,
 } from 'lucide-react';
 import { BRAND_ASSETS } from '../data/committees';
-import { getDelegationFeeDisplay } from '../data/fees';
+import {
+  EARLY_BIRD_END_LABEL,
+  STAGE_LABELS,
+  getDelegationFeeDisplay,
+} from '../data/fees';
 import { EVENT_INFO } from '../eventInfo';
 import { submitRegistration, type GoogleAppsScriptPayload } from '../lib/api';
 import { GOOGLE_APPS_SCRIPT_URL } from '../lib/config';
@@ -760,8 +764,21 @@ function PaymentSection({
               </span>
             </p>
             {fee.isEarlyBird && (
-              <span className="mt-1 font-typewriter text-[10px] tracking-[0.14em] uppercase text-[#8E2A1E]">
-                Early Bird (Single Delegation)
+              <>
+                <span className="mt-1 font-typewriter text-[10px] tracking-[0.14em] uppercase text-[#8E2A1E]">
+                  Early Bird (Single Delegation)
+                </span>
+                <span className="mt-0.5 font-typewriter text-[10px] tracking-[0.14em] uppercase text-[#8E2A1E]/90">
+                  {fee.stageLabel}
+                </span>
+                <span className="mt-0.5 font-typewriter text-[10px] tracking-[0.1em] text-[#1C1710]/70">
+                  {EARLY_BIRD_END_LABEL}
+                </span>
+              </>
+            )}
+            {!fee.isEarlyBird && (
+              <span className="mt-1 font-typewriter text-[10px] tracking-[0.14em] uppercase text-[#1C1710]/75">
+                {fee.stageLabel}
               </span>
             )}
             {fee.unit && (
@@ -769,6 +786,9 @@ function PaymentSection({
                 {fee.unit}
               </span>
             )}
+            <span className="mt-1.5 font-sans text-[11px] italic text-[#1C1710]/65">
+              {STAGE_LABELS.stage3Note}
+            </span>
           </div>
 
           <div className="relative border border-[#1C1710]/25 bg-[#FBF7EC] p-3 shadow-[0_10px_24px_rgba(28,23,16,0.18)]">
@@ -1486,6 +1506,18 @@ export function ApplyDossierPage({
                               </span>
                             )}
                           </span>
+                          <span
+                            className={`mt-1 font-typewriter text-[9px] tracking-[0.1em] uppercase leading-tight sm:text-[10px] ${
+                              fee.isEarlyBird ? 'text-[#8E2A1E]' : 'text-[#1C1710]/70'
+                            }`}
+                          >
+                            {fee.stageLabel}
+                          </span>
+                          {fee.isEarlyBird && (
+                            <span className="mt-0.5 font-typewriter text-[9px] leading-tight text-[#1C1710]/65">
+                              {EARLY_BIRD_END_LABEL}
+                            </span>
+                          )}
                         </button>
                       );
                     })}
@@ -1499,6 +1531,11 @@ export function ApplyDossierPage({
                     Close Folder
                   </button>
                 </div>
+
+                {/* Stage 3 Plain-Text Note Below Tabs */}
+                <p className="mt-2 mb-2 px-1 font-sans text-[11px] italic text-[#B6A38C] sm:text-xs">
+                  {STAGE_LABELS.stage3Note}
+                </p>
 
                 {/* Archival Ruled Paper Sheet */}
                 <div className="dossier-ruled-sheet relative border border-[#1C1710]/30 p-5 shadow-[0_28px_70px_rgba(0,0,0,0.85)] sm:p-9 sm:pl-14 lg:p-11 lg:pl-16">

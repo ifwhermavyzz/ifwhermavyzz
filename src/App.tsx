@@ -21,6 +21,7 @@ import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
 import { MiniAiAssistant } from './components/MiniAiAssistant';
 import { CustomGlowingCursor } from './components/CustomGlowingCursor';
+import { AuroraEasterEggOverlay } from './components/AuroraEasterEggOverlay';
 import { Marquee3D } from './components/aceternity/Marquee3D';
 import { useIsTouchDevice } from './hooks/useIsMobileViewport';
 import type { Committee } from './data/committees';
@@ -232,6 +233,7 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
+      <AuroraEasterEggOverlay />
       {/* Keep Drone cached & strictly paused when on /apply */}
       <Suspense fallback={null}>
         <AuroraReconDrone paused={isApplyRoute} />

@@ -2,6 +2,12 @@ import { useRef } from 'react';
 import { motion, useMotionValue, useReducedMotion, useSpring } from 'motion/react';
 import { ArrowUpRight } from 'lucide-react';
 import { BRAND_ASSETS } from '../data/committees';
+import {
+  EARLY_BIRD_ACTIVE,
+  EARLY_BIRD_END_LABEL,
+  REGISTRATION_FEES,
+  STAGE_LABELS,
+} from '../data/fees';
 import { MagneticInteractive, WordRevealHeading } from './motion/EditorialPrimitives';
 import { useIsTouchDevice } from '../hooks/useIsMobileViewport';
 
@@ -104,6 +110,40 @@ export function RegistrationTeaserSection({ onOpenFile }: RegistrationTeaserSect
                 <span className="inline-block -rotate-6 font-typewriter text-xl font-bold tracking-[0.24em] uppercase text-[#8E2A1E] opacity-90 sm:text-2xl">
                   CLASSIFIED
                 </span>
+              </div>
+
+              {/* Fee Tiers & Stage Labels (plain text, no extra boxes or borders) */}
+              <div className="mb-6 w-full max-w-sm space-y-2.5 text-center font-typewriter text-[#1C1710]">
+                {EARLY_BIRD_ACTIVE && (
+                  <div>
+                    <p className="text-[10px] tracking-[0.16em] uppercase text-[#8E2A1E]">
+                      {STAGE_LABELS.stage1}
+                    </p>
+                    <p className="text-xs tracking-[0.06em] sm:text-sm">
+                      Early Bird (Single){' '}
+                      <span className="font-bold text-[#8E2A1E] tabular-nums">
+                        Rs {REGISTRATION_FEES.single.earlyBird}
+                      </span>
+                    </p>
+                    <p className="mt-0.5 text-[10px] tracking-[0.1em] text-[#1C1710]/70">
+                      {EARLY_BIRD_END_LABEL}
+                    </p>
+                  </div>
+                )}
+
+                <div className="space-y-1">
+                  <p className="text-[10px] tracking-[0.16em] uppercase text-[#1C1710]/70">
+                    {STAGE_LABELS.stage2}
+                  </p>
+                  <p className="text-xs tracking-[0.04em] tabular-nums sm:text-[13px]">
+                    Single Rs {REGISTRATION_FEES.single.regular} · Double Rs{' '}
+                    {REGISTRATION_FEES.double.amount} · Triple Rs {REGISTRATION_FEES.triple.amount}
+                  </p>
+                </div>
+
+                <p className="pt-1 font-sans text-[11px] italic text-[#1C1710]/70">
+                  {STAGE_LABELS.stage3Note}
+                </p>
               </div>
 
               <MagneticInteractive className="w-full sm:w-auto">

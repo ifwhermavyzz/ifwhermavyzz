@@ -83,6 +83,27 @@ export function HeroSection({
     return () => observer.disconnect();
   }, []);
 
+  const crestTapRef = useRef<{ count: number; lastTap: number }>({
+    count: 0,
+    lastTap: 0,
+  });
+
+  const handleCrestTap = () => {
+    const now = Date.now();
+    if (now - crestTapRef.current.lastTap > 2000) {
+      crestTapRef.current.count = 1;
+    } else {
+      crestTapRef.current.count += 1;
+    }
+    crestTapRef.current.lastTap = now;
+
+    if (crestTapRef.current.count >= 5) {
+      crestTapRef.current.count = 0;
+      crestTapRef.current.lastTap = 0;
+      window.dispatchEvent(new CustomEvent('aurora:open-easter-egg'));
+    }
+  };
+
   const handleOpenMiniAi = () => {
     window.dispatchEvent(new CustomEvent('aurora:open-mini-ai'));
   };
@@ -115,7 +136,8 @@ export function HeroSection({
           initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.92 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-          className="relative flex h-28 w-28 items-center justify-center sm:h-36 sm:w-36 md:h-40 md:w-40"
+          onClick={handleCrestTap}
+          className="relative flex h-28 w-28 select-none touch-manipulation items-center justify-center sm:h-36 sm:w-36 md:h-40 md:w-40"
         >
           {/* Ambient gold glow behind crest */}
           <div
@@ -159,8 +181,9 @@ export function HeroSection({
               src={BRAND_ASSETS.logo}
               alt="Aurora Summit 1.0 Crest"
               referrerPolicy="no-referrer"
+              draggable={false}
               onError={() => setImgFailed(true)}
-              className="relative h-20 w-20 rounded-full object-cover shadow-[0_18px_55px_rgba(0,0,0,0.92)] ring-1 ring-[#C9A84C]/35 sm:h-24 sm:w-24 md:h-28 md:w-28"
+              className="relative h-20 w-20 select-none rounded-full object-cover shadow-[0_18px_55px_rgba(0,0,0,0.92)] ring-1 ring-[#C9A84C]/35 sm:h-24 sm:w-24 md:h-28 md:w-28"
             />
           ) : (
             <div className="relative flex h-20 w-20 items-center justify-center rounded-full border border-[#C9A84C]/45 bg-[#120D08] font-serif text-2xl font-medium text-[#F4E9D2] sm:h-24 sm:w-24 md:h-28 md:w-28">
