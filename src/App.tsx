@@ -22,6 +22,7 @@ import { Footer } from './components/Footer';
 import { MiniAiAssistant } from './components/MiniAiAssistant';
 import { CustomGlowingCursor } from './components/CustomGlowingCursor';
 import { AuroraEasterEggOverlay } from './components/AuroraEasterEggOverlay';
+import { WatchDialScrollProgress } from './components/WatchDialScrollProgress';
 import { Marquee3D } from './components/aceternity/Marquee3D';
 import { useIsTouchDevice } from './hooks/useIsMobileViewport';
 import type { Committee } from './data/committees';
@@ -324,6 +325,11 @@ export default function App() {
           </main>
 
           <Footer onNavigate={scrollToSection} />
+
+          {/* Watch-Dial Scroll Progress Chronometer (bottom-left opposite Mini Aura AI) */}
+          {introReady && (
+            <WatchDialScrollProgress onScrollTop={() => scrollToSection('home')} />
+          )}
 
           {/* Floating Mini AI Assistant (hidden on /apply; compact round icon on mobile) */}
           <MiniAiAssistant />

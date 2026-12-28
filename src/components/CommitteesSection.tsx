@@ -109,8 +109,24 @@ function StickyCommitteeCard({
   onRegister: (id: Committee['id']) => void;
 }) {
   const dwellRef = useRef<HTMLDivElement | null>(null);
+  const dustRef = useRef<HTMLDivElement | null>(null);
   const prefersReducedMotion = useReducedMotion();
   const idxNum = String(index + 1).padStart(2, '0');
+
+  const handleCardPointerMove = (e: React.PointerEvent<HTMLElement>) => {
+    const el = dustRef.current;
+    if (!el) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    el.style.setProperty('--card-spot-x', `${e.clientX - rect.left}px`);
+    el.style.setProperty('--card-spot-y', `${e.clientY - rect.top}px`);
+    el.style.opacity = '1';
+  };
+
+  const handleCardPointerLeave = () => {
+    if (dustRef.current) {
+      dustRef.current.style.opacity = '0';
+    }
+  };
 
   const { scrollYProgress } = useScroll({
     target: dwellRef,
@@ -136,13 +152,38 @@ function StickyCommitteeCard({
       >
         <motion.article
           style={prefersReducedMotion || !hasDwellSpacer ? undefined : { scale, opacity }}
+          onPointerMove={handleCardPointerMove}
+          onPointerLeave={handleCardPointerLeave}
           className="group relative flex max-h-[calc(100dvh-4.75rem)] flex-col overflow-hidden rounded-3xl bg-[#0C0906]/98 p-3.5 shadow-[0_-28px_70px_rgba(8,6,4,0.96),0_32px_90px_rgba(0,0,0,0.98)] transition-transform duration-300 will-change-transform sm:max-h-[calc(100dvh-5.75rem)] sm:p-5"
         >
+          {/* Cursor-Reactive Golden Dust Spotlight (zero React re-renders) */}
+          <div
+            ref={dustRef}
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-[1] opacity-0 transition-opacity duration-500"
+            style={{
+              background:
+                'radial-gradient(300px circle at var(--card-spot-x, 50%) var(--card-spot-y, 50%), rgba(230, 184, 90, 0.14) 0%, rgba(154, 94, 32, 0.04) 48%, transparent 72%)',
+            }}
+          />
+
           {/* Soft Warm Eclipse Rim & Ambient Glow behind card (Video 4 inspired) */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-[#E6B85A]/55 to-transparent"
+            className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-[#E6B85A]/55 to-transparent transition-opacity duration-300 group-hover:via-[#F7DDA0]/85"
           />
+          {!prefersReducedMotion && (
+            <>
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute top-2.5 left-[22%] z-10 h-1 w-1 rounded-full bg-[#F7DDA0]/75 opacity-0 shadow-[0_0_8px_rgba(224,176,74,0.9)] transition-all duration-700 group-hover:-translate-y-1.5 group-hover:opacity-100"
+              />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute top-3 right-[20%] z-10 h-1 w-1 rounded-full bg-[#E0B04A]/80 opacity-0 shadow-[0_0_8px_rgba(224,176,74,0.9)] transition-all delay-100 duration-700 group-hover:-translate-y-2 group-hover:opacity-100"
+              />
+            </>
+          )}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -top-20 left-1/2 h-48 w-4/5 -translate-x-1/2"
@@ -157,7 +198,7 @@ function StickyCommitteeCard({
             type="button"
             onClick={() => onSelect(committee)}
             aria-label={`Inspect ${committee.acronym} — ${committee.name} dossier`}
-            className="relative block w-full shrink-0 cursor-pointer overflow-hidden rounded-2xl bg-[#080604] text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C9A84C]"
+            className="relative z-10 block w-full shrink-0 cursor-pointer overflow-hidden rounded-2xl bg-[#080604] text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C9A84C]"
           >
             <div className="relative flex h-[27dvh] min-h-[155px] max-h-[250px] w-full items-center justify-center overflow-hidden rounded-2xl bg-[#080604] sm:h-[31dvh] sm:max-h-[290px]">
               <img

@@ -2,6 +2,7 @@ import React, { useRef } from 'react';
 import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
 import { OdometerNumber, ScrollIlluminatedLineup } from './aceternity/TextGenerateEffect';
 import { WordRevealHeading } from './motion/EditorialPrimitives';
+import { ParticleChamberMorph } from './ParticleChamberMorph';
 import { useIsTouchDevice } from '../hooks/useIsMobileViewport';
 
 const STARRING_CHAMBERS = ['UNEP', 'UNCSW', 'IPL', 'CBI', 'IPC', 'AIPPM', 'SURPRISE'];
@@ -138,6 +139,7 @@ export const AboutSection = React.memo(function AboutSection() {
         <p className="font-mono text-[11px] font-medium tracking-[0.24em] uppercase text-[#B6A38C]">
           Featuring Chambers
         </p>
+        <ParticleChamberMorph />
         <ScrollIlluminatedLineup items={STARRING_CHAMBERS} />
       </div>
     </section>
