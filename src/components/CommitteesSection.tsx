@@ -16,23 +16,69 @@ interface CommitteesSectionProps {
 }
 
 function ConstellationCenterpiece() {
+  const prefersReducedMotion = useReducedMotion();
+
   return (
     <div className="relative z-10 mx-auto mb-10 flex max-w-md flex-col items-center py-4 text-center sm:mb-14">
-      <div className="relative flex h-20 w-20 items-center justify-center sm:h-24 sm:w-24">
+      <div className="relative flex h-24 w-24 items-center justify-center sm:h-28 sm:w-28">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -inset-7 rounded-full"
+          className="pointer-events-none absolute -inset-8 rounded-full"
           style={{
             background:
-              'radial-gradient(circle, rgba(201, 168, 76, 0.16) 0%, rgba(90, 55, 23, 0.08) 46%, transparent 72%)',
+              'radial-gradient(circle, rgba(201, 168, 76, 0.2) 0%, rgba(90, 55, 23, 0.08) 48%, transparent 74%)',
           }}
         />
+
+        {/* Video 3 Inspired Watch-Dial Ticked Orbital Rings */}
+        <motion.svg
+          aria-hidden="true"
+          viewBox="0 0 120 120"
+          animate={prefersReducedMotion ? undefined : { rotate: 360 }}
+          transition={
+            prefersReducedMotion
+              ? undefined
+              : { duration: 42, repeat: Infinity, ease: 'linear' }
+          }
+          className="pointer-events-none absolute inset-0 h-full w-full will-change-transform"
+        >
+          <circle
+            cx="60"
+            cy="60"
+            r="56"
+            fill="none"
+            stroke="rgba(224, 176, 74, 0.42)"
+            strokeWidth="1.2"
+            strokeDasharray="1.8 6.2"
+          />
+        </motion.svg>
+        <motion.svg
+          aria-hidden="true"
+          viewBox="0 0 120 120"
+          animate={prefersReducedMotion ? undefined : { rotate: -360 }}
+          transition={
+            prefersReducedMotion
+              ? undefined
+              : { duration: 28, repeat: Infinity, ease: 'linear' }
+          }
+          className="pointer-events-none absolute inset-1.5 h-[calc(100%-12px)] w-[calc(100%-12px)] will-change-transform"
+        >
+          <circle
+            cx="60"
+            cy="60"
+            r="52"
+            fill="none"
+            stroke="rgba(244, 233, 210, 0.24)"
+            strokeWidth="0.9"
+            strokeDasharray="14 26"
+          />
+        </motion.svg>
 
         <img
           src={BRAND_ASSETS.logo}
           alt="Aurora Summit Official Crest"
           referrerPolicy="no-referrer"
-          className="relative h-16 w-16 rounded-full object-cover shadow-[0_18px_45px_rgba(0,0,0,0.92)] sm:h-20 sm:w-20"
+          className="relative h-16 w-16 rounded-full object-cover shadow-[0_18px_45px_rgba(0,0,0,0.92)] ring-1 ring-[#C9A84C]/35 sm:h-20 sm:w-20"
         />
       </div>
 
@@ -92,13 +138,17 @@ function StickyCommitteeCard({
           style={prefersReducedMotion || !hasDwellSpacer ? undefined : { scale, opacity }}
           className="group relative flex max-h-[calc(100dvh-4.75rem)] flex-col overflow-hidden rounded-3xl bg-[#0C0906]/98 p-3.5 shadow-[0_-28px_70px_rgba(8,6,4,0.96),0_32px_90px_rgba(0,0,0,0.98)] transition-transform duration-300 will-change-transform sm:max-h-[calc(100dvh-5.75rem)] sm:p-5"
         >
-          {/* Soft Warm Ambient Glow behind card */}
+          {/* Soft Warm Eclipse Rim & Ambient Glow behind card (Video 4 inspired) */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-[#E6B85A]/55 to-transparent"
+          />
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -top-20 left-1/2 h-48 w-4/5 -translate-x-1/2"
             style={{
               background:
-                'radial-gradient(ellipse, rgba(132, 92, 42, 0.14) 0%, transparent 72%)',
+                'radial-gradient(ellipse, rgba(201, 148, 62, 0.2) 0%, rgba(132, 92, 42, 0.09) 42%, transparent 74%)',
             }}
           />
 

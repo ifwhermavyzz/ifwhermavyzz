@@ -19,21 +19,35 @@ export function SaveTheDateSection() {
     <section
       id="save-the-date"
       aria-label="Save the date"
-      className="relative z-10 w-full bg-black px-4 py-8 sm:px-6 sm:py-10 lg:px-8"
+      className="relative z-10 w-full overflow-hidden bg-black px-4 py-12 sm:px-6 sm:py-16 lg:px-8"
     >
+      {/* Video 4 Inspired Curved Golden-Amber Eclipse Horizon */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 -top-6 flex justify-center overflow-hidden"
+      >
+        <div
+          className="h-36 w-[135%] max-w-[1400px] shrink-0 rounded-[100%] sm:h-44"
+          style={{
+            background:
+              'radial-gradient(ellipse 64% 68% at 50% 100%, rgba(224, 152, 58, 0.28) 0%, rgba(138, 72, 22, 0.14) 38%, transparent 72%)',
+            boxShadow: '0 -1px 42px rgba(224, 160, 66, 0.24)',
+          }}
+        />
+      </div>
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute top-0 left-1/2 h-px w-full max-w-4xl -translate-x-1/2 bg-gradient-to-r from-transparent via-[#E6B85A]/55 to-transparent"
+      />
+
       <motion.div
         initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.25 }}
-        transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-        className="mx-auto max-w-5xl"
+        transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+        className="relative z-10 mx-auto max-w-5xl"
       >
-        <div
-          aria-hidden="true"
-          className="h-px w-full bg-gradient-to-r from-transparent via-[#C9A84C]/30 to-transparent"
-        />
-
-        <div className="py-6 sm:py-7">
+        <div className="py-5 sm:py-6">
           <p className="mb-5 text-center font-serif text-xs italic tracking-[0.22em] uppercase text-[#C9A84C]">
             Save the Date
           </p>

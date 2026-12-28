@@ -36,11 +36,13 @@ interface HeroSectionProps {
   onExploreAbout?: () => void;
   onSelectCommittee?: (committeeId: Committee['id']) => void;
   paused?: boolean;
+  introReady?: boolean;
 }
 
 export function HeroSection({
   onRegisterClick,
   paused = false,
+  introReady = true,
 }: HeroSectionProps) {
   const heroRef = useRef<HTMLElement | null>(null);
   const prefersReducedMotion = useReducedMotion();
@@ -129,13 +131,40 @@ export function HeroSection({
         />
       </motion.div>
 
+      {/* Ambient Drifting Golden Cloud / Nebula Mist (pure GPU CSS gradients, zero lag) */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[1] overflow-hidden">
+        <div
+          className="aurora-cloud-drift-a absolute -top-24 -left-1/4 h-[68%] w-[85%] rounded-full"
+          style={{
+            background:
+              'radial-gradient(ellipse 65% 58% at 50% 50%, rgba(201, 148, 62, 0.14) 0%, rgba(112, 66, 24, 0.06) 46%, transparent 74%)',
+          }}
+        />
+        <div
+          className="aurora-cloud-drift-b absolute -right-1/4 bottom-[-12%] h-[62%] w-[82%] rounded-full"
+          style={{
+            background:
+              'radial-gradient(ellipse 68% 58% at 50% 50%, rgba(224, 176, 74, 0.11) 0%, rgba(92, 52, 18, 0.05) 48%, transparent 76%)',
+          }}
+        />
+      </div>
+
       {/* Centered Editorial MUN Hero */}
-      <div className="relative z-10 mx-auto flex w-full max-w-4xl flex-col items-center text-center">
+      <motion.div
+        initial={false}
+        animate={
+          prefersReducedMotion || introReady
+            ? { opacity: 1, y: 0, scale: 1 }
+            : { opacity: 0.12, y: 18, scale: 0.97 }
+        }
+        transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
+        className="relative z-10 mx-auto flex w-full max-w-4xl flex-col items-center text-center will-change-transform"
+      >
         {/* Large Centred Aurora Summit Crest with Rotating Concentric Rings */}
         <motion.div
-          initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.92 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+          initial={prefersReducedMotion ? false : { opacity: 0.85, scale: 0.94 }}
+          animate={{ opacity: 1, scale: introReady ? 1 : 0.96 }}
+          transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
           onClick={handleCrestTap}
           className="relative flex h-28 w-28 select-none touch-manipulation items-center justify-center sm:h-36 sm:w-36 md:h-40 md:w-40"
         >
@@ -301,7 +330,7 @@ export function HeroSection({
             ? 'Opening Session · IST'
             : `${countdown.days} days · ${String(countdown.hours).padStart(2, '0')} hrs · ${String(countdown.minutes).padStart(2, '0')} mins to gavel`}
         </p>
-      </div>
+      </motion.div>
     </section>
   );
 }

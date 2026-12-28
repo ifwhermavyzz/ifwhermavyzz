@@ -48,6 +48,7 @@ export default function App() {
   );
   const [activeSection, setActiveSection] = useState<NavSectionId>('home');
   const [shouldLoadGame, setShouldLoadGame] = useState(false);
+  const [introReady, setIntroReady] = useState(false);
   const [registrationTarget, setRegistrationTarget] = useState<RegistrationTarget | null>(null);
   const mainRef = useRef<HTMLElement | null>(null);
   const gameSentinelRef = useRef<HTMLDivElement | null>(null);
@@ -247,7 +248,7 @@ export default function App() {
       ) : (
         <div className="relative min-h-screen bg-black text-[#F4E9D2]">
           {/* Preloader Curtain */}
-          <Preloader />
+          <Preloader onRevealStart={() => setIntroReady(true)} />
 
           {/* Pure Black Backdrop + Continuous Lower-Section Twinkling Stars */}
           <SpaceParallaxBackground paused={isApplyRoute} />
@@ -270,6 +271,7 @@ export default function App() {
               onExploreAbout={() => scrollToSection('about')}
               onSelectCommittee={scrollToCommittee}
               paused={isApplyRoute}
+              introReady={introReady}
             />
 
             {/* Slim Save the Date Strip */}

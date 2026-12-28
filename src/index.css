@@ -213,4 +213,58 @@
   .hero-gold-shimmer {
     animation-duration: 10s;
   }
+  .aurora-cloud-drift-a,
+  .aurora-cloud-drift-b,
+  .aurora-eclipse-spin {
+    animation: none;
+  }
+}
+
+/* Soft Drifting Golden Nebula Clouds & Eclipse Ring Motion (pure GPU transform/opacity) */
+@keyframes aurora-cloud-a {
+  0%,
+  100% {
+    transform: translate3d(-4%, -2%, 0) scale(1);
+    opacity: 0.72;
+  }
+  50% {
+    transform: translate3d(5%, 3%, 0) scale(1.08);
+    opacity: 0.96;
+  }
+}
+
+@keyframes aurora-cloud-b {
+  0%,
+  100% {
+    transform: translate3d(4%, 2%, 0) scale(1.05);
+    opacity: 0.62;
+  }
+  50% {
+    transform: translate3d(-5%, -3%, 0) scale(0.98);
+    opacity: 0.88;
+  }
+}
+
+@keyframes aurora-eclipse-rotate {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.aurora-cloud-drift-a {
+  animation: aurora-cloud-a 16s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.aurora-cloud-drift-b {
+  animation: aurora-cloud-b 21s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.aurora-eclipse-spin {
+  animation: aurora-eclipse-rotate 18s linear infinite;
+  will-change: transform;
 }
