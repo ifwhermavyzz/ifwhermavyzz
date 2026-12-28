@@ -43,7 +43,7 @@ function smoothRange(t: number, start: number, end: number): number {
 }
 
 /**
- * Full-screen GPU-rendered Three.js WebGL Intro (28,000 desktop / 14,000 mobile particles):
+ * Full-screen GPU-rendered Three.js WebGL Intro (20,000 desktop / 14,000 mobile particles):
  * 1) Logarithmic Spiral Galaxy (0.0s – 1.85s)
  * 2) Gravitational Golden Eclipse / Accretion Disk (1.85s – 3.6s)
  * 3) Precision MUN Globe + Counter-Rotating Astrolabe Watch-Rings + North Star (3.6s – 5.65s)
@@ -100,16 +100,23 @@ export function Preloader({ onRevealStart, onComplete }: PreloaderProps) {
     try {
       renderer = new THREE.WebGLRenderer({
         alpha: true,
-        antialias: !isSoftwareGl,
+        antialias: false,
         powerPreference: 'high-performance',
+        stencil: false,
       });
     } catch {
       finishImmediately();
       return;
     }
 
-    const dpr = isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2);
-    renderer.setPixelRatio(dpr);
+    // Cap DPR tighter on large desktop/laptop screens to avoid Retina fill-rate hitches
+    const rawDpr = window.devicePixelRatio || 1;
+    let currentDpr = isSoftwareGl
+      ? 1
+      : isMobile
+        ? Math.min(rawDpr, 1.75)
+        : Math.min(rawDpr, 1.35);
+    renderer.setPixelRatio(currentDpr);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.setClearColor(0x040302, 0);
     renderer.autoClear = false;
@@ -142,16 +149,16 @@ export function Preloader({ onRevealStart, onComplete }: PreloaderProps) {
     const nebulaMesh = new THREE.Mesh(nebulaGeo, nebulaMat);
     bgScene.add(nebulaMesh);
 
-    // 2. Main 3D GPU Particle Scene (28,000 desktop / 14,000 mobile)
+    // 2. Main 3D GPU Particle Scene (20,000 desktop / 14,000 mobile — dense & crisp at 60fps)
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(48, 1, 0.1, 40);
     camera.position.set(0, 0.25, 7.6);
 
-    const particleCount = isMobile ? 14000 : 28000;
+    const particleCount = isMobile ? 14000 : 20000;
     const particleGeo = buildIntroParticleGeometry(particleCount);
     const particleUniforms = {
       uTime: { value: 0 },
-      uPixelRatio: { value: dpr },
+      uPixelRatio: { value: currentDpr },
       uStageGalToEcl: { value: 0 },
       uStageEclToGlobe: { value: 0 },
       uStageGlobeToBurst: { value: 0 },
@@ -183,12 +190,21 @@ export function Preloader({ onRevealStart, onComplete }: PreloaderProps) {
     if (!isSoftwareGl) {
       renderer.compile(bgScene, bgCamera);
       renderer.compile(scene, camera);
+      // Warm up one initial draw so shader compilation never causes a startup hitch
+      renderer.clear();
+      renderer.render(bgScene, bgCamera);
+      renderer.clearDepth();
+      renderer.render(scene, camera);
     }
 
     let frameId = 0;
     let disposed = false;
     let currentCaption: IntroCaption = 'origin';
-    const startMs = performance.now();
+    let startMs = performance.now();
+    let lastFrameMs = startMs;
+    let sampleCount = 0;
+    let slowFrameCount = 0;
+    let didAdaptDpr = false;
 
     function afterDraw(cb: () => void) {
       const gl = renderer.getContext() as WebGL2RenderingContext;
@@ -217,7 +233,26 @@ export function Preloader({ onRevealStart, onComplete }: PreloaderProps) {
     const tick = () => {
       if (disposed) return;
 
-      const t = (performance.now() - startMs) / 1000;
+      const nowMs = performance.now();
+      const frameDeltaMs = nowMs - lastFrameMs;
+      lastFrameMs = nowMs;
+
+      // Auto-adapt pixel ratio down to 1.0 if an integrated laptop GPU struggles on early frames
+      if (!isSoftwareGl && !didAdaptDpr && currentDpr > 1.05 && sampleCount < 16) {
+        sampleCount += 1;
+        if (sampleCount > 2 && frameDeltaMs > 28) {
+          slowFrameCount += 1;
+          if (slowFrameCount >= 3) {
+            didAdaptDpr = true;
+            currentDpr = 1;
+            renderer.setPixelRatio(1);
+            particleUniforms.uPixelRatio.value = 1;
+            syncSize();
+          }
+        }
+      }
+
+      const t = (nowMs - startMs) / 1000;
 
       // Sync caption milestones without excessive React re-renders
       const nextCaption: IntroCaption =

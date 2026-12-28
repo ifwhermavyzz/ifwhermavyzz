@@ -19,7 +19,7 @@ export const INTRO_NEBULA_VERTEX_SHADER = /* glsl */ `
 `;
 
 export const INTRO_NEBULA_FRAGMENT_SHADER = /* glsl */ `
-  precision highp float;
+  precision mediump float;
   uniform float uTime;
   uniform float uOpacity;
   uniform float uPhase;
@@ -41,11 +41,11 @@ export const INTRO_NEBULA_FRAGMENT_SHADER = /* glsl */ `
     );
   }
 
-  float fbm(vec2 p) {
+  float fbm3(vec2 p) {
     float val = 0.0;
-    float amp = 0.5;
+    float amp = 0.52;
     mat2 rot = mat2(0.80, 0.60, -0.60, 0.80);
-    for (int i = 0; i < 4; i++) {
+    for (int i = 0; i < 3; i++) {
       val += amp * noise(p);
       p = rot * p * 2.04 + vec2(1.7, 9.2);
       amp *= 0.5;
@@ -59,15 +59,16 @@ export const INTRO_NEBULA_FRAGMENT_SHADER = /* glsl */ `
     uv.x *= aspect;
     float r = length(uv);
 
-    // Swirling volumetric golden-amber cloud field (Video 2 & Video 4 nebula)
+    // Swirling volumetric golden-amber cloud field (optimized for laptop fill-rate)
     float swirlAngle = 1.6 / (r + 0.55) + uTime * 0.14;
     float ca = cos(swirlAngle);
     float sa = sin(swirlAngle);
     vec2 suv = mat2(ca, -sa, sa, ca) * uv;
 
-    float n1 = fbm(suv * 1.15 + vec2(uTime * 0.06, -uTime * 0.04));
-    float n2 = fbm(uv * 2.1 - vec2(uTime * 0.05, uTime * 0.07) + n1 * 0.85);
-    float cloud = smoothstep(0.18, 0.88, n1 * 0.55 + n2 * 0.45);
+    float n1 = fbm3(suv * 1.15 + vec2(uTime * 0.06, -uTime * 0.04));
+    float n2 = noise(uv * 2.05 - vec2(uTime * 0.05, uTime * 0.07) + n1 * 0.85) * 0.65
+             + noise(uv * 4.1 + vec2(uTime * 0.04, -uTime * 0.05)) * 0.35;
+    float cloud = smoothstep(0.18, 0.88, n1 * 0.58 + n2 * 0.42);
 
     // Curved horizon glow during late phase
     float radialCore = exp(-r * r * 1.25);
@@ -208,10 +209,10 @@ export const INTRO_PARTICLES_VERTEX_SHADER = /* glsl */ `
     float twinkle = 0.72 + 0.28 * sin(uTime * (2.6 + fract(seed * 13.7) * 2.4) + seed * 31.4);
     float depth = max(0.75, -mvPos.z);
 
-    // Keep sizes razor-crisp and luminous across desktop & mobile
-    float transitionBoost = 1.0 + mid1 * 0.22 + mid2 * 0.28 + warpFlash * 0.45;
-    float pointPx = baseSize * uPixelRatio * (18.5 / depth) * transitionBoost;
-    gl_PointSize = clamp(pointPx, 1.35, 22.0);
+    // Keep sizes razor-crisp and prevent giant additive overdraw on large laptop screens
+    float transitionBoost = 1.0 + mid1 * 0.18 + mid2 * 0.24 + warpFlash * 0.34;
+    float pointPx = baseSize * uPixelRatio * (16.5 / depth) * transitionBoost;
+    gl_PointSize = clamp(pointPx, 1.25, 13.5);
 
     float nearFade = smoothstep(0.45, 1.65, -mvPos.z);
     float galWarmth = clamp(1.0 - galRad * 0.22, 0.25, 1.0);

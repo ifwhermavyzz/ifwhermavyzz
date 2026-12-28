@@ -235,10 +235,12 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <AuroraEasterEggOverlay />
-      {/* Keep Drone cached & strictly paused when on /apply */}
-      <Suspense fallback={null}>
-        <AuroraReconDrone paused={isApplyRoute} />
-      </Suspense>
+      {/* Defer 3D Drone mount until intro handoff begins; keep strictly paused on /apply */}
+      {introReady && (
+        <Suspense fallback={null}>
+          <AuroraReconDrone paused={isApplyRoute} />
+        </Suspense>
+      )}
 
       {isApplyRoute ? (
         <ApplyDossierPage
@@ -251,7 +253,7 @@ export default function App() {
           <Preloader onRevealStart={() => setIntroReady(true)} />
 
           {/* Pure Black Backdrop + Continuous Lower-Section Twinkling Stars */}
-          <SpaceParallaxBackground paused={isApplyRoute} />
+          <SpaceParallaxBackground paused={isApplyRoute || !introReady} />
 
           {/* Global Cursor-Following Subtle Gold Spotlight (Desktop only) */}
           {!isMobile && <BackgroundSpotlight />}
@@ -270,7 +272,7 @@ export default function App() {
               onPlayGameClick={() => scrollToSection('game')}
               onExploreAbout={() => scrollToSection('about')}
               onSelectCommittee={scrollToCommittee}
-              paused={isApplyRoute}
+              paused={isApplyRoute || !introReady}
               introReady={introReady}
             />
 
