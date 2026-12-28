@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   motion,
   AnimatePresence,
+  MotionConfig,
   useInView,
   useReducedMotion,
   useScroll,
@@ -16,63 +17,54 @@ interface CommitteesSectionProps {
 }
 
 function ConstellationCenterpiece() {
-  const prefersReducedMotion = useReducedMotion();
-
   return (
-    <div className="relative z-10 mx-auto mb-10 flex max-w-md flex-col items-center py-4 text-center sm:mb-14">
-      <div className="relative flex h-24 w-24 items-center justify-center sm:h-28 sm:w-28">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -inset-8 rounded-full"
-          style={{
-            background:
-              'radial-gradient(circle, rgba(201, 168, 76, 0.2) 0%, rgba(90, 55, 23, 0.08) 48%, transparent 74%)',
-          }}
-        />
+    <MotionConfig reducedMotion="never">
+      <div className="relative z-10 mx-auto mb-10 flex max-w-md flex-col items-center py-4 text-center sm:mb-14">
+        <div className="relative flex h-24 w-24 items-center justify-center sm:h-28 sm:w-28">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -inset-8 rounded-full"
+            style={{
+              background:
+                'radial-gradient(circle, rgba(201, 168, 76, 0.2) 0%, rgba(90, 55, 23, 0.08) 48%, transparent 74%)',
+            }}
+          />
 
-        {/* Video 3 Inspired Watch-Dial Ticked Orbital Rings */}
-        <motion.svg
-          aria-hidden="true"
-          viewBox="0 0 120 120"
-          animate={prefersReducedMotion ? undefined : { rotate: 360 }}
-          transition={
-            prefersReducedMotion
-              ? undefined
-              : { duration: 42, repeat: Infinity, ease: 'linear' }
-          }
-          className="pointer-events-none absolute inset-0 h-full w-full will-change-transform"
-        >
-          <circle
-            cx="60"
-            cy="60"
-            r="56"
-            fill="none"
-            stroke="rgba(224, 176, 74, 0.42)"
-            strokeWidth="1.2"
-            strokeDasharray="1.8 6.2"
-          />
-        </motion.svg>
-        <motion.svg
-          aria-hidden="true"
-          viewBox="0 0 120 120"
-          animate={prefersReducedMotion ? undefined : { rotate: -360 }}
-          transition={
-            prefersReducedMotion
-              ? undefined
-              : { duration: 28, repeat: Infinity, ease: 'linear' }
-          }
-          className="pointer-events-none absolute inset-1.5 h-[calc(100%-12px)] w-[calc(100%-12px)] will-change-transform"
-        >
-          <circle
-            cx="60"
-            cy="60"
-            r="52"
-            fill="none"
-            stroke="rgba(244, 233, 210, 0.24)"
-            strokeWidth="0.9"
-            strokeDasharray="14 26"
-          />
-        </motion.svg>
+          {/* Video 3 Inspired Watch-Dial Ticked Orbital Rings */}
+          <motion.svg
+            aria-hidden="true"
+            viewBox="0 0 120 120"
+            animate={{ rotate: 360 }}
+            transition={{ duration: 42, repeat: Infinity, ease: 'linear' }}
+            className="pointer-events-none absolute inset-0 h-full w-full will-change-transform"
+          >
+            <circle
+              cx="60"
+              cy="60"
+              r="56"
+              fill="none"
+              stroke="rgba(224, 176, 74, 0.42)"
+              strokeWidth="1.2"
+              strokeDasharray="1.8 6.2"
+            />
+          </motion.svg>
+          <motion.svg
+            aria-hidden="true"
+            viewBox="0 0 120 120"
+            animate={{ rotate: -360 }}
+            transition={{ duration: 28, repeat: Infinity, ease: 'linear' }}
+            className="pointer-events-none absolute inset-1.5 h-[calc(100%-12px)] w-[calc(100%-12px)] will-change-transform"
+          >
+            <circle
+              cx="60"
+              cy="60"
+              r="52"
+              fill="none"
+              stroke="rgba(244, 233, 210, 0.24)"
+              strokeWidth="0.9"
+              strokeDasharray="14 26"
+            />
+          </motion.svg>
 
         <img
           src={BRAND_ASSETS.logo}
@@ -91,7 +83,8 @@ function ConstellationCenterpiece() {
       <p className="mt-1.5 font-mono text-[10px] tracking-[0.2em] uppercase text-[#B6A38C] tabular-nums">
         260+ Seats · 6+ Chambers
       </p>
-    </div>
+      </div>
+    </MotionConfig>
   );
 }
 
@@ -110,7 +103,6 @@ function StickyCommitteeCard({
 }) {
   const dwellRef = useRef<HTMLDivElement | null>(null);
   const dustRef = useRef<HTMLDivElement | null>(null);
-  const prefersReducedMotion = useReducedMotion();
   const idxNum = String(index + 1).padStart(2, '0');
 
   const handleCardPointerMove = (e: React.PointerEvent<HTMLElement>) => {
@@ -137,7 +129,7 @@ function StickyCommitteeCard({
   const opacity = useTransform(scrollYProgress, [0, 1], [1, 0.22]);
 
   return (
-    <>
+    <MotionConfig reducedMotion="never">
       <span
         id={`committee-${committee.id}`}
         aria-hidden="true"
@@ -151,7 +143,7 @@ function StickyCommitteeCard({
         className="top-16 sm:top-20"
       >
         <motion.article
-          style={prefersReducedMotion || !hasDwellSpacer ? undefined : { scale, opacity }}
+          style={!hasDwellSpacer ? undefined : { scale, opacity }}
           onPointerMove={handleCardPointerMove}
           onPointerLeave={handleCardPointerLeave}
           className="group relative flex max-h-[calc(100dvh-4.75rem)] flex-col overflow-hidden rounded-3xl bg-[#0C0906]/98 p-3.5 shadow-[0_-28px_70px_rgba(8,6,4,0.96),0_32px_90px_rgba(0,0,0,0.98)] transition-transform duration-300 will-change-transform sm:max-h-[calc(100dvh-5.75rem)] sm:p-5"
@@ -172,18 +164,14 @@ function StickyCommitteeCard({
             aria-hidden="true"
             className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-[#E6B85A]/55 to-transparent transition-opacity duration-300 group-hover:via-[#F7DDA0]/85"
           />
-          {!prefersReducedMotion && (
-            <>
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute top-2.5 left-[22%] z-10 h-1 w-1 rounded-full bg-[#F7DDA0]/75 opacity-0 shadow-[0_0_8px_rgba(224,176,74,0.9)] transition-all duration-700 group-hover:-translate-y-1.5 group-hover:opacity-100"
-              />
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute top-3 right-[20%] z-10 h-1 w-1 rounded-full bg-[#E0B04A]/80 opacity-0 shadow-[0_0_8px_rgba(224,176,74,0.9)] transition-all delay-100 duration-700 group-hover:-translate-y-2 group-hover:opacity-100"
-              />
-            </>
-          )}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute top-2.5 left-[22%] z-10 h-1 w-1 rounded-full bg-[#F7DDA0]/75 opacity-0 shadow-[0_0_8px_rgba(224,176,74,0.9)] transition-all duration-700 group-hover:-translate-y-1.5 group-hover:opacity-100"
+          />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute top-3 right-[20%] z-10 h-1 w-1 rounded-full bg-[#E0B04A]/80 opacity-0 shadow-[0_0_8px_rgba(224,176,74,0.9)] transition-all delay-100 duration-700 group-hover:-translate-y-2 group-hover:opacity-100"
+          />
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -top-20 left-1/2 h-48 w-4/5 -translate-x-1/2"
@@ -253,7 +241,7 @@ function StickyCommitteeCard({
 
       {/* Scroll Dwell Spacer: keeps card fully readable before the next card starts covering it */}
       {hasDwellSpacer && <div ref={dwellRef} aria-hidden="true" className="h-[58dvh]" />}
-    </>
+    </MotionConfig>
   );
 }
 

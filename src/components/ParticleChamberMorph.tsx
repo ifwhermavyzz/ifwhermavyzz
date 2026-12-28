@@ -110,6 +110,7 @@ export function ParticleChamberMorph() {
       const targets = sampleWordTargets(WORDS[idx], width, height, particleCount);
       if (targets.length === 0) return;
 
+      const burstScale = prefersReducedMotion ? 0.52 : 1;
       for (let i = 0; i < particleCount; i++) {
         const p = particles[i];
         const t = targets[i % targets.length];
@@ -117,7 +118,7 @@ export function ParticleChamberMorph() {
         p.ty = t.y + (Math.random() - 0.5) * 1.4;
         if (burst) {
           const ang = Math.random() * Math.PI * 2;
-          const spd = 2.4 + Math.random() * 4.5;
+          const spd = (2.4 + Math.random() * 4.5) * burstScale;
           p.vx += Math.cos(ang) * spd;
           p.vy += Math.sin(ang) * spd;
         }
@@ -142,16 +143,18 @@ export function ParticleChamberMorph() {
       applyTargets(currentIdx, burst);
     };
 
-    advanceRef.current = () => {
+    const startCycle = () => {
       window.clearInterval(cycleTimer);
+      cycleTimer = window.setInterval(() => {
+        if (isVisible && !document.hidden) {
+          stepWord(true);
+        }
+      }, 3100);
+    };
+
+    advanceRef.current = () => {
       stepWord(true);
-      if (!prefersReducedMotion) {
-        cycleTimer = window.setInterval(() => {
-          if (isVisible && !document.hidden) {
-            stepWord(true);
-          }
-        }, 3100);
-      }
+      startCycle();
     };
 
     resize();
@@ -180,28 +183,6 @@ export function ParticleChamberMorph() {
     canvas.addEventListener('pointermove', onPointerMove, { passive: true });
     canvas.addEventListener('pointerleave', onPointerLeave, { passive: true });
 
-    // Reduced-motion static crisp render
-    if (prefersReducedMotion) {
-      ctx.clearRect(0, 0, width, height);
-      for (let i = 0; i < particleCount; i++) {
-        const p = particles[i];
-        p.x = p.tx;
-        p.y = p.ty;
-        const r = p.size;
-        ctx.fillStyle = p.warmth > 0.6 ? 'rgba(255, 244, 214, 0.92)' : 'rgba(218, 174, 78, 0.85)';
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      return () => {
-        disposed = true;
-        observer.disconnect();
-        window.removeEventListener('resize', onResize);
-        canvas.removeEventListener('pointermove', onPointerMove);
-        canvas.removeEventListener('pointerleave', onPointerLeave);
-      };
-    }
-
     // Snap first word into place cleanly on mount
     for (let i = 0; i < particleCount; i++) {
       const p = particles[i];
@@ -209,11 +190,7 @@ export function ParticleChamberMorph() {
       p.y = p.ty + (Math.random() - 0.5) * 22;
     }
 
-    cycleTimer = window.setInterval(() => {
-      if (isVisible && !document.hidden) {
-        stepWord(true);
-      }
-    }, 3100);
+    startCycle();
 
     let time = 0;
     const draw = () => {

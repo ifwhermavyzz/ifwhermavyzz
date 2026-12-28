@@ -214,9 +214,11 @@
     animation-duration: 10s;
   }
   .aurora-cloud-drift-a,
-  .aurora-cloud-drift-b,
+  .aurora-cloud-drift-b {
+    animation-duration: 36s;
+  }
   .aurora-eclipse-spin {
-    animation: none;
+    animation-duration: 64s;
   }
 }
 

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
-import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
+import { motion, MotionConfig, useScroll, useTransform } from 'motion/react';
 import { BRAND_ASSETS } from '../data/committees';
 import type { Committee } from '../data/committees';
 import { EVENT_INFO } from '../eventInfo';
@@ -45,7 +45,6 @@ export function HeroSection({
   introReady = true,
 }: HeroSectionProps) {
   const heroRef = useRef<HTMLElement | null>(null);
-  const prefersReducedMotion = useReducedMotion();
   const [imgFailed, setImgFailed] = useState(false);
   const [isHeroInView, setIsHeroInView] = useState(true);
   const [countdown, setCountdown] = useState<CountdownRemaining>(() =>
@@ -150,10 +149,11 @@ export function HeroSection({
       </div>
 
       {/* Centered Editorial MUN Hero */}
+      <MotionConfig reducedMotion="never">
       <motion.div
         initial={false}
         animate={
-          prefersReducedMotion || introReady
+          introReady
             ? { opacity: 1, y: 0, scale: 1 }
             : { opacity: 0.12, y: 18, scale: 0.97 }
         }
@@ -162,7 +162,7 @@ export function HeroSection({
       >
         {/* Large Centred Aurora Summit Crest with Rotating Concentric Rings */}
         <motion.div
-          initial={prefersReducedMotion ? false : { opacity: 0.85, scale: 0.94 }}
+          initial={{ opacity: 0.85, scale: 0.94 }}
           animate={{ opacity: 1, scale: introReady ? 1 : 0.96 }}
           transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
           onClick={handleCrestTap}
@@ -181,24 +181,16 @@ export function HeroSection({
           {/* Outer slowly rotating ring */}
           <motion.div
             aria-hidden="true"
-            animate={prefersReducedMotion ? undefined : { rotate: 360 }}
-            transition={
-              prefersReducedMotion
-                ? undefined
-                : { duration: 38, repeat: Infinity, ease: 'linear' }
-            }
+            animate={{ rotate: 360 }}
+            transition={{ duration: 38, repeat: Infinity, ease: 'linear' }}
             className="pointer-events-none absolute inset-0 rounded-full border border-dashed border-[#C9A84C]/35 will-change-transform"
           />
 
           {/* Inner counter-rotating orbital ring */}
           <motion.div
             aria-hidden="true"
-            animate={prefersReducedMotion ? undefined : { rotate: -360 }}
-            transition={
-              prefersReducedMotion
-                ? undefined
-                : { duration: 26, repeat: Infinity, ease: 'linear' }
-            }
+            animate={{ rotate: -360 }}
+            transition={{ duration: 26, repeat: Infinity, ease: 'linear' }}
             className="pointer-events-none absolute inset-2.5 rounded-full border border-[#F4E9D2]/22 sm:inset-3 will-change-transform"
           >
             <span className="absolute -top-1 left-1/2 h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-[#C9A84C]/80" />
@@ -232,22 +224,22 @@ export function HeroSection({
 
         {/* Main Display Title */}
         <h1 className="mt-4 font-serif text-[clamp(2.25rem,5.4vw,4.4rem)] leading-[1.05] font-medium tracking-[-0.02em] text-[#F4E9D2] sm:mt-5">
-          <MaskedLine delay={prefersReducedMotion ? 0 : 0.05}>
+          <MaskedLine delay={0.05}>
             The Aurora
           </MaskedLine>
-          <MaskedLine delay={prefersReducedMotion ? 0 : 0.1}>
+          <MaskedLine delay={0.1}>
             Summit —
           </MaskedLine>
-          <MaskedLine delay={prefersReducedMotion ? 0 : 0.16}>
+          <MaskedLine delay={0.16}>
             <span className="hero-gold-shimmer italic">A Constellation of Voices</span>
           </MaskedLine>
         </h1>
 
         {/* Editorial Event Date & City Display */}
         <motion.div
-          initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+          initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.65, delay: prefersReducedMotion ? 0 : 0.22, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 0.65, delay: 0.22, ease: [0.16, 1, 0.3, 1] }}
           className="mt-6 flex flex-col items-center sm:mt-7"
         >
           <div
@@ -331,6 +323,7 @@ export function HeroSection({
             : `${countdown.days} days · ${String(countdown.hours).padStart(2, '0')} hrs · ${String(countdown.minutes).padStart(2, '0')} mins to gavel`}
         </p>
       </motion.div>
+      </MotionConfig>
     </section>
   );
 }
